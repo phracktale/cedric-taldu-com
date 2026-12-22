@@ -153,7 +153,7 @@ final class ContactTest extends FunctionalTestCase
             'oeuvre' => 'articulation',
         ]);
 
-        $this->assertSame($artworkId, (int) $this->valeur('SELECT artwork_id FROM contact_messages'));
+        $this->assertSame('artwork:' . $artworkId, $this->valeur('SELECT context_ref FROM contact_messages'));
     }
 
     public function test_un_honeypot_rempli_ne_cree_aucun_message(): void

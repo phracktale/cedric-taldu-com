@@ -7,9 +7,11 @@ namespace Tests\Unit\Service\StaticSite;
 use APress\Core\StaticSite\GenerationStore;
 use APress\Core\StaticSite\PageCatalog;
 use APress\Core\StaticSite\StaticHeaders;
-use App\Http\Middleware\SecurityHeaders;
+use APress\Core\Http\Middleware\SecurityHeaders;
 use APress\Core\StaticSite\SettingsGenerationStore;
-use App\Service\StaticSite\SitePageCatalog;
+use APress\Core\StaticSite\SitePageCatalog;
+use APress\Core\Front\PublicPages;
+use App\Service\Site\GalleryPages;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -20,15 +22,18 @@ use PHPUnit\Framework\TestCase;
 #[CoversNothing]
 final class GenerateurDuCoeurTest extends TestCase
 {
-    public function test_le_site_ne_garde_que_le_catalogue_de_ses_pages(): void
+    public function test_le_site_ne_garde_rien_du_generateur(): void
     {
-        $fichiers = array_map(basename(...), (array) glob(dirname(__DIR__, 4) . '/src/Service/StaticSite/*.php'));
-
-        $this->assertSame(['SitePageCatalog.php'], $fichiers);
+        $this->assertSame([], (array) glob(dirname(__DIR__, 4) . '/src/Service/StaticSite/*.php'));
         $this->assertDirectoryDoesNotExist(dirname(__DIR__, 4) . '/src/Domain/EcoIndex');
     }
 
-    public function test_le_site_remplit_les_trois_contrats_du_coeur(): void
+    public function test_le_site_declare_ses_pages_au_catalogue(): void
+    {
+        $this->assertContains(PublicPages::class, class_implements(GalleryPages::class) ?: []);
+    }
+
+    public function test_le_coeur_remplit_ses_trois_contrats(): void
     {
         $this->assertContains(GenerationStore::class, class_implements(SettingsGenerationStore::class) ?: []);
         $this->assertContains(PageCatalog::class, class_implements(SitePageCatalog::class) ?: []);

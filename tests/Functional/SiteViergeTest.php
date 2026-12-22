@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Functional;
 
-use App\Service\Mail\SiteContact;
+use APress\Core\Contact\SiteContact;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\FunctionalTestCase;
 use Tests\Support\SiteDeTest;

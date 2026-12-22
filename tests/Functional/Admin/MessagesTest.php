@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Domain\Contact\ContactMessage;
-use App\Domain\Contact\MessageStatus;
+use APress\Core\Contact\ContactMessage;
+use APress\Core\Contact\MessageStatus;
 use APress\Core\I18n\Locale;
-use App\Repository\ContactMessageRepository;
+use APress\Core\Repository\ContactMessageRepository;
 use DateTimeImmutable;
 use DateTimeZone;
 use Tests\Support\AdminTestCase;
@@ -47,7 +47,7 @@ final class MessagesTest extends AdminTestCase
     ): ContactMessage {
         return new ContactMessage(
             id: null,
-            artworkId: $artworkId,
+            contextRef: $artworkId === null ? null : 'artwork:' . $artworkId,
             senderName: $name,
             senderEmail: 'camille@example.com',
             subject: 'Une question',

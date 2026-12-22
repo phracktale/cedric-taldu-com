@@ -30,7 +30,7 @@ final class MatomoTest extends FunctionalTestCase
         $reponse = $this->get('/cedric-taldu/fr/');
 
         $this->assertMatchesRegularExpression(
-            '~<script type="module" src="/cedric-taldu/assets/js/analytics\.js[^"]*" nonce="[^"]+"'
+            '~<script type="module" src="/cedric-taldu/assets/apress/analytics\.js[^"]*" nonce="[^"]+"'
             . ' data-matomo-url="https://stats\.example\.org/" data-matomo-site="3"></script>~',
             $reponse->body,
         );

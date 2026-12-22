@@ -60,7 +60,7 @@ final class CacheJavascriptTest extends TestCase
     }
 
     /**
-     * Scripts que les gabarits chargent par asset('js/…') : eux seuls ont une
+     * Scripts que les gabarits chargent par asset('js/…') ou asset('apress/…') : eux seuls ont une
      * URL qui change avec leur contenu.
      *
      * @return list<string>
@@ -78,7 +78,7 @@ final class CacheJavascriptTest extends TestCase
                 continue;
             }
 
-            preg_match_all("~asset\('js/([a-z0-9-]+)\.js'\)~", (string) file_get_contents($fichier->getPathname()), $trouves);
+            preg_match_all("~asset\('(?:js|apress)/([a-z0-9-]+)\.js'\)~", (string) file_get_contents($fichier->getPathname()), $trouves);
 
             foreach ($trouves[1] as $nom) {
                 $noms[$nom] = true;

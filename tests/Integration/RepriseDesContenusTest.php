@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Editorial\HomeBlock;
+use APress\Core\Editorial\HomeSections;
+use APress\Core\Extension\Hooks;
+use App\Service\Site\SiteHooks;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Tests\Support\DatabaseTestCase;
 
@@ -61,15 +63,18 @@ final class RepriseDesContenusTest extends DatabaseTestCase
 
     public function test_chaque_section_de_l_accueil_a_son_bloc(): void
     {
+        $hooks = new Hooks();
+        SiteHooks::register($hooks);
+        $modules = HomeSections::fromHooks($hooks);
         $this->reglage('home.layout', array_map(
             static fn (string $s): array => ['section' => $s, 'enabled' => true],
-            array_values(HomeBlock::TYPES),
+            array_keys($modules->all()),
         ));
 
         $this->migrer();
 
         $json = $this->colonne("SELECT blocks FROM page_translations t JOIN pages p ON p.id = t.page_id WHERE p.code = 'home' LIMIT 1")[0];
-        $this->assertSame(array_keys(HomeBlock::TYPES), array_column((array) json_decode((string) $json, true), 'type'));
+        $this->assertSame($modules->blockTypes(), array_column((array) json_decode((string) $json, true), 'type'));
     }
 
     public function test_le_titre_et_l_introduction_de_contact_sont_repris_echappes(): void

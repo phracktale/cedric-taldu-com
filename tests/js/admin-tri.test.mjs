@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deplacer } from '../../public/assets/js/admin-tri-ordre.js';
+import { deplacer } from '../../public/assets/apress/admin-tri-ordre.js';
 
 test('déposer une ligne AVANT une autre', () => {
   assert.deepEqual(deplacer(['1', '2', '3', '4'], '4', '2', false), ['1', '4', '2', '3']);

@@ -49,7 +49,7 @@ final class CarteAdminTest extends AdminTestCase
 
         // La carte ne charge rien d'externe avant le clic du visiteur.
         $this->assertStringContainsString('class="bloc bloc-carte bloc-carte--large" data-carte', $corps);
-        $this->assertStringContainsString('data-leaflet="/cedric-taldu/assets/vendor/leaflet/leaflet.js', $corps);
+        $this->assertStringContainsString('data-leaflet="/cedric-taldu/assets/apress/leaflet/leaflet.js', $corps);
         $this->assertStringContainsString('Afficher la carte', $corps);
         $this->assertStringNotContainsString('tile.openstreetmap.org/', $corps);
         // Repli sans JavaScript : la liste des lieux, échappée.
