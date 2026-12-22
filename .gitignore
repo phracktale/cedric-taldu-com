@@ -54,14 +54,6 @@ Thumbs.db
 /vendor/*
 !/vendor/autoload.php
 !/vendor/composer/
-!/vendor/phpmailer/phpmailer/
-/vendor/phpmailer/phpmailer/*
-!/vendor/phpmailer/phpmailer/src/
-# PHPMailer charge ses traductions de messages d'erreur à l'exécution.
-!/vendor/phpmailer/phpmailer/language/
-!/vendor/phpmailer/phpmailer/composer.json
-!/vendor/phpmailer/phpmailer/VERSION
-!/vendor/phpmailer/phpmailer/LICENSE
 !/vendor/stripe/
 /vendor/stripe/stripe-php/*
 !/vendor/stripe/stripe-php/lib/

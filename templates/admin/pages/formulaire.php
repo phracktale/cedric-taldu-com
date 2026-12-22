@@ -6,7 +6,7 @@
  * sa route en dépend. Le type et la template se changent à part, en bas.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  */
 
 declare(strict_types=1);

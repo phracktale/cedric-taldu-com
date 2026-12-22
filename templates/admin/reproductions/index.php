@@ -10,14 +10,14 @@
  * suppriment ligne à ligne.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Shop\ManagedReproductions;
 use App\Domain\Shop\ProcessingMode;
 use App\Domain\Shop\ProductKind;

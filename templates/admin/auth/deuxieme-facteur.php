@@ -8,7 +8,7 @@
  * deux il tient, alors que le serveur, lui, le voit tout de suite.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 

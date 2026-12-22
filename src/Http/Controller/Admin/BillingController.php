@@ -10,7 +10,7 @@ use APress\Core\Response;
 use App\Domain\Order\SellerIdentity;
 use App\Domain\Order\VatMode;
 use App\Domain\Order\VatRegime;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\Repository\SettingsAdminRepository;
 use App\Repository\VatRepository;
 use App\Service\Invoice\InvoiceDownload;
 use App\Service\View\AdminChrome;

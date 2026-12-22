@@ -8,8 +8,8 @@ use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\SiteIdentity;
-use App\Repository\Admin\SettingsAdminRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingsAdminRepository;
+use APress\Core\Repository\SettingRepository;
 use App\Service\View\AdminChrome;
 
 /**

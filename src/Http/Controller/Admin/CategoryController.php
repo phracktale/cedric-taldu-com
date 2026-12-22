@@ -8,15 +8,15 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Exception\InvalidSlug;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\Exception\InvalidSlug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\Admin\CategoryAdminRepository;
 use App\Repository\Admin\SeriesAdminRepository;
 use App\Service\Content\TranslationInput;
-use App\Service\Media\CoverUpload;
-use App\Service\Media\Exception\UploadRejected;
-use App\Service\Seo\SlugHistory;
+use APress\Core\Media\CoverUpload;
+use APress\Core\Exception\UploadRejected;
+use APress\Core\Seo\SlugHistory;
 use App\Service\View\AdminChrome;
 
 /**

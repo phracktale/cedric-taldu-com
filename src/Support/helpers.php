@@ -57,7 +57,7 @@ function attr(string|int|float|null $value): string
  * arrete cote serveur. Un prix absent — artworks.price_cents a NULL, œuvre non
  * vendable — rend une chaine vide et non « 0,00 € ».
  */
-function money(?App\Domain\Money $amount, App\Domain\Locale $locale): string
+function money(?APress\Core\Money $amount, APress\Core\I18n\Locale $locale): string
 {
     return $amount?->format($locale) ?? '';
 }
@@ -135,7 +135,7 @@ function jsonLd(?array $graph, string $nonce): string
  * dependance a ICU/NumberFormatter, pour la stabilite des tests et du mutualise.
  * Le resultat est du texte simple ; les gabarits l'ecrivent via e(dateLong(...)).
  */
-function dateLong(?DateTimeImmutable $date, App\Domain\Locale $locale): string
+function dateLong(?DateTimeImmutable $date, APress\Core\I18n\Locale $locale): string
 {
     if ($date === null) {
         return '';
@@ -150,7 +150,7 @@ function dateLong(?DateTimeImmutable $date, App\Domain\Locale $locale): string
 
     $month = $months[$locale->value][(int) $date->format('n')];
 
-    return $locale === App\Domain\Locale::Fr
+    return $locale === APress\Core\I18n\Locale::Fr
         ? $date->format('j') . ' ' . $month . ' ' . $date->format('Y')
         : $month . ' ' . $date->format('j') . ', ' . $date->format('Y');
 }
@@ -160,7 +160,7 @@ function dateLong(?DateTimeImmutable $date, App\Domain\Locale $locale): string
  * deux dates partagent : « du 12 au 20 octobre 2026 », « October 12–20, 2026 ».
  * Sans fin, ou fin égale au début : la date seule.
  */
-function datePeriode(DateTimeImmutable $debut, ?DateTimeImmutable $fin, App\Domain\Locale $locale): string
+function datePeriode(DateTimeImmutable $debut, ?DateTimeImmutable $fin, APress\Core\I18n\Locale $locale): string
 {
     if ($fin === null || $fin->format('Y-m-d') === $debut->format('Y-m-d')) {
         return dateLong($debut, $locale);
@@ -169,7 +169,7 @@ function datePeriode(DateTimeImmutable $debut, ?DateTimeImmutable $fin, App\Doma
     $memeAnnee = $debut->format('Y') === $fin->format('Y');
     $memeMois = $memeAnnee && $debut->format('n') === $fin->format('n');
 
-    if ($locale === App\Domain\Locale::Fr) {
+    if ($locale === APress\Core\I18n\Locale::Fr) {
         $jour = static fn (DateTimeImmutable $d): string => $d->format('j') === '1' ? '1er' : $d->format('j');
         $complet = dateLong($fin, $locale);
         $finTexte = $jour($fin) . substr($complet, strlen($fin->format('j')));

@@ -9,7 +9,7 @@ use APress\Core\LogLevel;
 use App\Domain\Shop\ProcessingMode;
 use App\Repository\FulfillmentRepository;
 use App\Repository\PersistedOrder;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use DateTimeImmutable;
 use Throwable;
 

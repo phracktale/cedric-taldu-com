@@ -17,14 +17,14 @@ use App\Domain\Editorial\MapSettings;
 use App\Domain\Editorial\SiteIdentity;
 use App\Domain\Editorial\NavMenu;
 use App\Domain\Editorial\Theme;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Service\Analytics\MatomoConfig;
 use App\Http\Middleware\SecurityHeaders;
 use App\Repository\CartRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\PageRepository;
 use App\Repository\PostRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 use APress\Core\StaticSite\Generator;
 
 /**
@@ -181,7 +181,7 @@ final class Chrome
      * Modèle d'un type de contenu prêt à rendre : ordre des sections et blocs
      * de la bibliothèque qui y sont placés (retours du 2026-09-25).
      *
-     * @return array{sections: list<string>, contentBlocks: array<int, array{blocks: list<\APress\Core\Composition\Block>, medias: array<int, \App\Domain\Catalog\Media>}>}
+     * @return array{sections: list<string>, contentBlocks: array<int, array{blocks: list<\APress\Core\Composition\Block>, medias: array<int, \APress\Core\Media\Media>}>}
      */
     public function templateData(string $type, Locale $locale): array
     {

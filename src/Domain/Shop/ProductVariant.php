@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 
 /**
  * Une variante achetable : une taille, un encadrement, un prix (01-modele §4).

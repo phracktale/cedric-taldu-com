@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog;
 
+use APress\Core\Media\ImageBreakpoints;
+
 /**
  * Vignettes d'œuvres nettes (décision du 2026-09-30) : la méthode de la fiche
  * œuvre (ImageBreakpoints) étendue aux grilles.

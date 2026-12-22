@@ -16,7 +16,7 @@ use APress\Core\Auth\AdminSession;
 use APress\Core\Auth\Authenticator;
 use APress\Core\Auth\BackupCodes;
 use APress\Core\Auth\Totp;
-use App\Service\Spam\RateLimiter;
+use APress\Core\Auth\RateLimiter;
 use App\Service\View\AdminChrome;
 
 /**

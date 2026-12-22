@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Money;
+use APress\Core\Money;
 
 /**
  * Valorisation d'un panier depuis le catalogue (03-boutique §2 et §8.1).

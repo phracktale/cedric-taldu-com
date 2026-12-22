@@ -7,9 +7,9 @@ namespace App\Service\View;
 use App\Domain\Catalog\Category;
 use App\Domain\Editorial\NavMenu;
 use App\Domain\Editorial\Page;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Service\I18n\Translator;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 
 /**
  * Traduit un menu composé (NavMenu) en liens prêts à rendre (retours du

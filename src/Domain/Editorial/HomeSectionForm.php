@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Contenu éditable des sections de l'accueil (revue du 2026-09-24).

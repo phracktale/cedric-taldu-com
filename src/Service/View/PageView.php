@@ -18,12 +18,12 @@ use App\Domain\Editorial\HomeSectionForm;
 use App\Domain\Editorial\Page;
 use App\Domain\Editorial\PageComposition;
 use App\Domain\Editorial\PageRole;
-use App\Domain\Locale;
-use App\Repository\MediaRepository;
+use APress\Core\I18n\Locale;
+use APress\Core\Repository\MediaRepository;
 use App\Repository\PageRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 use App\Service\I18n\Translator;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 
 /**
  * Rend une page d'après SA composition (spec 12, lots T4 et T5) : l'accueil,

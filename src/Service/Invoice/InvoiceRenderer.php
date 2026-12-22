@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Invoice;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Order\Address;
 use App\Domain\Order\SellerIdentity;
 use App\Repository\PersistedOrder;

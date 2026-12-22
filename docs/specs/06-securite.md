@@ -217,8 +217,8 @@ de commande :
 
 ## 11. Dépendances
 
-- Deux dépendances de production seulement (`stripe/stripe-php`, `phpmailer/phpmailer`),
-  épinglées par `composer.lock`.
+- Une seule dépendance externe de production (`stripe/stripe-php`), plus les paquets internes
+  `a-press/*`, épinglées par `composer.lock`.
 - `composer audit` exécuté en intégration continue ; une vulnérabilité connue fait échouer
   la construction.
 - `vendor/` est commité : toute mise à jour passe par une revue de la différence, jamais

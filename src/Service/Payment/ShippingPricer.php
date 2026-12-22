@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Payment;
 
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shipping\ShippingQuote;
 use App\Domain\Shop\ValuedLine;

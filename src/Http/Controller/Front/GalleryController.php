@@ -11,11 +11,11 @@ use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Category;
 use App\Domain\Catalog\WorksSort;
 use App\Domain\Editorial\GalleryPage;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\ArtworkRepository;
-use App\Repository\MediaRepository;
-use App\Repository\SettingRepository;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\Repository\MediaRepository;
+use APress\Core\Repository\SettingRepository;
+use APress\Core\I18n\UrlGenerator;
 use App\Service\Seo\StructuredData;
 use App\Service\View\Chrome;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shipping;
 
-use App\Domain\Money;
+use APress\Core\Money;
 
 /**
  * Une tranche de poids et son tarif (01-modele §5, table shipping_rates).

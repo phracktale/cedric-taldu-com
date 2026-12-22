@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shipping;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Mode de remise (01-modele §5, orders.shipping_method).

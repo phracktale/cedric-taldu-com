@@ -6,20 +6,20 @@
  * Même grille et même pagination que la page rubrique (02-front-public §3).
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
 use App\Domain\Catalog\Artwork;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */
 $locale = $data['locale'];
 /** @var list<Artwork> $oeuvres */
 $oeuvres = $data['artworks'];
-/** @var array<int, App\Domain\Catalog\Media> $medias */
+/** @var array<int, APress\Core\Media\Media> $medias */
 $medias = $data['medias'];
 $page = is_int($data['page']) ? $data['page'] : 1;
 $pages = is_int($data['pages']) ? $data['pages'] : 1;

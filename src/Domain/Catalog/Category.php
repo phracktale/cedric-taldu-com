@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog;
 
-use App\Domain\Locale;
-use App\Domain\Slug;
-use App\Domain\Translations;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
+use APress\Core\I18n\Translations;
 
 /**
  * Rubrique : famille technique d'œuvres — Encres, Peintures, et d'autres a

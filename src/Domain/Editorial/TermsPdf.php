@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Version PDF des conditions générales de vente, par langue. Réglage

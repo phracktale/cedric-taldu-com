@@ -24,13 +24,13 @@
  * pas un pis-aller : c'est le motif du site, et elle rend le manque lisible.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  */
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Media;
-use App\Domain\Locale;
+use APress\Core\Media\Media;
+use APress\Core\I18n\Locale;
 
 $media = $data['media'] ?? null;
 /** @var Locale $locale */
@@ -73,7 +73,7 @@ $texteAlternatif = static function (Media $media) use ($locale, $etiquette): str
     <?php if ($pointsDeRupture !== null || $vignette !== null) : ?>
         <?php $sourcesExactes = $vignette !== null
             ? App\Domain\Catalog\ThumbnailLayout::sources($media->width, $media->height, $vignette, $zoomVignettes)
-            : App\Domain\Catalog\ImageBreakpoints::sources($media, $pointsDeRupture ?? []); ?>
+            : APress\Core\Media\ImageBreakpoints::sources($media, $pointsDeRupture ?? []); ?>
       <?php foreach ($sourcesExactes as $source) : ?>
         <?php foreach ($types as $format => $type) : ?>
     <source<?php if ($source['media'] !== null) : ?> media="<?= attr($source['media']) ?>"<?php endif; ?> type="<?= attr($type) ?>" srcset="<?= attr(implode(', ', array_map(

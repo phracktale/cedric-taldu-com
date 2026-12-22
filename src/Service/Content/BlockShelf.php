@@ -6,8 +6,8 @@ namespace App\Service\Content;
 
 use APress\Core\Composition\ContentBlock;
 use App\Repository\ContentBlockRepository;
-use App\Repository\MediaRepository;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\Repository\MediaRepository;
+use APress\Core\I18n\UrlGenerator;
 
 /**
  * Bibliothèque de blocs telle que la palette et la liste la montrent : nom,

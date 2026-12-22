@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\ImageBreakpoints;
+use APress\Core\Media\ImageBreakpoints;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 /** @var list<array{media: string|null, candidates: list<array{0: int, 1: string}>}> $tailles */

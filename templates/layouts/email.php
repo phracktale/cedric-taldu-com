@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-/** @var App\Domain\Locale $locale */
+/** @var APress\Core\I18n\Locale $locale */
 $locale = $data['locale'];
 /** @var array<string, string> $strings */
 $strings = $data['strings'];

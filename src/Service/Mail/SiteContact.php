@@ -6,7 +6,7 @@ namespace App\Service\Mail;
 
 use APress\Core\Env;
 use App\Domain\Order\SellerIdentity;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 use App\Service\View\SiteIdentityProvider;
 
 /**

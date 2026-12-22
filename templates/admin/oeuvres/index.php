@@ -16,7 +16,7 @@
  * JavaScript, au clavier et au doigt.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
@@ -80,7 +80,7 @@ $portee = is_string($data['portee'] ?? null) ? $data['portee'] : null;
                     <?php foreach (ArtworkStatus::cases() as $statut) : ?>
                     <option value="<?= attr($statut->value) ?>"
                         <?php if ($statutChoisi === $statut->value) : ?>selected<?php endif; ?>
-                    ><?= e($statut->label(App\Domain\Locale::Fr)) ?></option>
+                    ><?= e($statut->label(APress\Core\I18n\Locale::Fr)) ?></option>
                     <?php endforeach; ?>
                 </select>
             </p>
@@ -167,7 +167,7 @@ $portee = is_string($data['portee'] ?? null) ? $data['portee'] : null;
                 <td>
                     <a href="<?= attr($base . '/admin/oeuvres/' . $oeuvre['id']) ?>"><?= e($oeuvre['translations']['fr']['title'] ?? 'Sans titre') ?></a>
                 </td>
-                <td><?= e(ArtworkStatus::from($oeuvre['status'])->label(App\Domain\Locale::Fr)) ?></td>
+                <td><?= e(ArtworkStatus::from($oeuvre['status'])->label(APress\Core\I18n\Locale::Fr)) ?></td>
                 <td>
                     <?php if ($oeuvre['is_published'] === true) : ?>
                     <span class="pastille pastille--publie">Publiée</span>

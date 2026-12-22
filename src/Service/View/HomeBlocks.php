@@ -8,14 +8,14 @@ use APress\Core\ClockInterface;
 use App\Domain\Editorial\Cta;
 use App\Domain\Editorial\HomeSectionForm;
 use App\Domain\Editorial\Post;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
-use App\Repository\MediaRepository;
+use APress\Core\Repository\MediaRepository;
 use App\Repository\PostRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 use App\Service\I18n\Translator;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 
 /**
  * Contenu des blocs de l'accueil (HomeBlock), sur l'accueil comme sur toute page

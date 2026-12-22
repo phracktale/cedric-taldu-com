@@ -4,7 +4,7 @@
  * Avis d'expédition envoyé au client (03-boutique §7).
  *
  * @var App\Repository\PersistedOrder $order
- * @var App\Domain\Locale             $locale
+ * @var APress\Core\I18n\Locale             $locale
  * @var string                        $consultationUrl
  * @var string|null                   $legalMention
  * @var array<string, string>         $strings
@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 /** @var App\Repository\PersistedOrder $order */
 $order = $data['order'];
-/** @var App\Domain\Locale $locale */
+/** @var APress\Core\I18n\Locale $locale */
 $locale = $data['locale'];
 /** @var string $consultationUrl */
 $consultationUrl = $data['consultationUrl'];

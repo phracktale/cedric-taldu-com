@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Order;
 
 use App\Domain\Exception\MisalignedOrderDraft;
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shop\CartValuation;
 

@@ -9,15 +9,15 @@
  * quand il rentre de l'atelier.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
 use App\Domain\Catalog\ArtworkStatus;
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
@@ -239,7 +239,7 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
                 <select id="technique" name="technique">
                     <option value="">—</option>
                     <?php foreach (App\Domain\Catalog\Technique::cases() as $technique) : ?>
-                    <option value="<?= attr($technique->value) ?>"<?php if ($technique->value === $techniqueChoisie) : ?> selected<?php endif; ?>><?= e($technique->label(App\Domain\Locale::Fr)) ?></option>
+                    <option value="<?= attr($technique->value) ?>"<?php if ($technique->value === $techniqueChoisie) : ?> selected<?php endif; ?>><?= e($technique->label(APress\Core\I18n\Locale::Fr)) ?></option>
                     <?php endforeach; ?>
                     <option value="autre"<?php if ($techniqueChoisie === 'autre') : ?> selected<?php endif; ?>>Autre technique…</option>
                 </select>

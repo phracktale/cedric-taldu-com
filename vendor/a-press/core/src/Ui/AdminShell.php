@@ -21,7 +21,7 @@ use DateTimeImmutable;
  * CSRF, menu (rubriques du modèle de contenu, puis entrées des extensions),
  * message de retour, et en-têtes d'une interface privée (no-store, noindex).
  */
-final class AdminShell
+final class AdminShell implements AdminPages
 {
     private const FLASH = 'apress.flash';
 
@@ -50,6 +50,7 @@ final class AdminShell
         $html = $this->view->render($template, [
             'titre' => 'Administration',
             'utilisateur' => $user,
+            'basePath' => $request->basePath,
             'csrfToken' => $this->csrf->token(),
             'chemin' => $request->path,
             'menu' => $user === null ? [] : $this->menu(),
@@ -99,6 +100,8 @@ final class AdminShell
             $groups[$key] ??= ['label' => 'Contenus', 'items' => []];
             $groups[$key]['items'][] = ['chemin' => '/admin/contenu/' . $type->name, 'libelle' => $type->label];
         }
+
+        $groups['_medias'] = ['label' => 'Médias', 'items' => [['chemin' => '/admin/medias', 'libelle' => 'Médiathèque']]];
 
         foreach ($this->hooks->adminMenu() as $item) {
             $target = null;

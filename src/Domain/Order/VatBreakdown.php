@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Order;
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 
 /**
  * Resultat complet du calcul de TVA d'une commande.

@@ -55,7 +55,8 @@ par de vraies balises `<picture>`.
 4. **Aucune URL en dur.** Le site tourne sous `/cedric-taldu` en preprod et à la racine en
    prod : toute URL passe par `UrlGenerator` / `asset()`. Voir `09-environnements-deploiement.md` §3.
 5. **Aucune dépendance nouvelle sans validation explicite.** Les seules dépendances de
-   production autorisées sont `stripe/stripe-php` et `phpmailer/phpmailer`.
+   production autorisées sont `stripe/stripe-php` et les paquets internes `a-press/*`
+   (choix du 2026-12-22). PHPMailer est retiré : le cœur A-Press envoie les e-mails.
 6. **Rien de secret dans le dépôt.** Clés Stripe, SMTP, sel de hachage : `.env` uniquement,
    hors webroot, jamais commité. `.env.example` documente chaque variable.
 7. **Prix, stock, statuts : autorité serveur exclusive.** Aucune valeur monétaire ou de
@@ -126,7 +127,7 @@ php bin/create-admin.php                # crée un compte administrateur
   `Media::FORMATS` reste `['webp','jpg']`. AVIF revient au **lot 6**, avec la génération
   différée que sa lenteur impose de toute façon.
 - **`vendor/` est suivi en liste blanche depuis le lot 3** : `autoload.php`, `composer/`,
-  `stripe/`, `phpmailer/`, et rien d'autre. `composer install` n'est pas garanti sur le
+  `stripe/`, `a-press/`, et rien d'autre. `composer install` n'est pas garanti sur le
   mutualisé, donc ce qui est commité est ce qui tourne. Tout ajout se commite avec
   `composer.lock`.
 - **Les cartes d'autoload commitées doivent venir de `composer dump:prod`.**

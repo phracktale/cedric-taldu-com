@@ -4,14 +4,14 @@
  * Fil d'Ariane d'une page : l'accueil, ses pages parentes, elle-même.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $t
  */
 
 declare(strict_types=1);
 
 use App\Domain\Editorial\Page;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */
 $locale = $data['locale'];

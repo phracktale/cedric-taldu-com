@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\View;
 
-use App\Domain\Catalog\Media;
+use APress\Core\Media\Media;
 use APress\Core\Composition\Block;
 use APress\Core\Composition\ContentBlock;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\ContentBlockRepository;
-use App\Repository\MediaRepository;
+use APress\Core\Repository\MediaRepository;
 use APress\Core\Composition\BlockRegistry;
 
 /**

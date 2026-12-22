@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Order\Address;
 use App\Domain\Order\OrderStatus;
 use App\Domain\Order\VatMode;

@@ -6,7 +6,7 @@ namespace App\Repository;
 
 use App\Domain\Contact\ContactMessage;
 use App\Domain\Contact\MessageStatus;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;

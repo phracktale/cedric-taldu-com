@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controller\Admin;
 
+use App\Domain\Catalog\ThumbnailLayout;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\Cta;
 use App\Domain\Editorial\HomeSectionForm;
 use App\Domain\Editorial\Theme;
-use App\Domain\Locale;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\I18n\Locale;
+use APress\Core\Repository\SettingsAdminRepository;
 use App\Repository\CategoryRepository;
-use App\Repository\SettingRepository;
-use App\Service\Media\MediaStore;
+use APress\Core\Repository\SettingRepository;
+use APress\Core\Media\MediaStore;
 use App\Service\View\AdminChrome;
 use App\Service\View\Chrome;
 
@@ -89,7 +90,9 @@ final class AppearanceController
         $this->save->save(Theme::IMAGES_SETTING, ['zoom' => $zoom], $this->chrome->now());
 
         if ($zoom !== $zoomAvant) {
-            $this->medias?->regenerateThumbnails($zoom);
+            $this->medias?->completeWidths(
+                static fn (int $largeur, int $hauteur): array => ThumbnailLayout::pixelWidths($largeur, $hauteur, $zoom),
+            );
         }
 
         $input = [];

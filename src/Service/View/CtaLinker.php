@@ -7,8 +7,8 @@ namespace App\Service\View;
 use App\Domain\Catalog\Category;
 use App\Domain\Editorial\Cta;
 use App\Domain\Editorial\HomeSectionForm;
-use App\Domain\Locale;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\Locale;
+use APress\Core\I18n\UrlGenerator;
 
 /**
  * Traduit la cible d'un {@see Cta} en URL, préfixe de chemin compris.

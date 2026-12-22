@@ -9,11 +9,11 @@ use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\NavMenu;
 use App\Domain\Editorial\Page;
-use App\Domain\Locale;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\I18n\Locale;
+use APress\Core\Repository\SettingsAdminRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\PageRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 use App\Service\View\AdminChrome;
 
 /**

@@ -14,6 +14,7 @@ use App\Http\Middleware\SecurityHeaders;
 use APress\Core\Auth\AdminSession;
 use APress\Core\Auth\AuditTrail;
 use APress\Core\StaticSite\GenerationStore;
+use APress\Core\Ui\AdminPages;
 use Closure;
 use DateTimeImmutable;
 
@@ -30,7 +31,7 @@ use DateTimeImmutable;
  *  - L'interface est en francais seulement (04-back-office, en-tete) : aucune
  *    negociation de langue, aucun hreflang.
  */
-final class AdminChrome
+final class AdminChrome implements AdminPages
 {
     public function __construct(
         private readonly View $view,

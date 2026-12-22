@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service\Mail;
 
+use APress\Core\Mail\Email;
+use APress\Core\Mail\EmailSender;
 use App\Core\View;
 use App\Domain\Contact\ContactMessage;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Notification à l'artiste d'un message de contact (04-back-office §10).
@@ -24,7 +26,7 @@ final class ContactMailer
 {
     public function __construct(
         private readonly View $view,
-        private readonly MailerInterface $mailer,
+        private readonly EmailSender $mailer,
         private readonly string $artistEmail,
         private readonly string $artistName,
     ) {

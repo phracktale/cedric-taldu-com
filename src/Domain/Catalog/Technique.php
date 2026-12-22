@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Techniques de l'atelier (retours Search Console du 2026-10-26).

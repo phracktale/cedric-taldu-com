@@ -4,7 +4,7 @@
  * Accueil — ATELIER : portrait, bio courte, lien vers « À propos ».
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  */
 
 declare(strict_types=1);
@@ -19,7 +19,7 @@ $texte = $data['texte'];
 <?php if ($texte($studio, 'title') !== null) : ?>
 <section class="atelier wrap" id="atelier">
   <div class="atelier-grid">
-    <?php if (($data['studioPortrait'] ?? null) instanceof App\Domain\Catalog\Media) : ?>
+    <?php if (($data['studioPortrait'] ?? null) instanceof APress\Core\Media\Media) : ?>
     <div class="portrait">
       <?= $partial('partials/picture', [
           'media' => $data['studioPortrait'],

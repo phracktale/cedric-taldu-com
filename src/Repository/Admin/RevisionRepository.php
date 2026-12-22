@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Admin;
 
+use APress\Core\Repository\RevisionLog;
 use DateTimeImmutable;
 use PDO;
 
@@ -14,7 +15,7 @@ use PDO;
  * un réglage (structure d'un template, mise en page de l'accueil…) ou un bloc
  * réutilisable. Rien n'est purgé automatiquement.
  */
-final class RevisionRepository
+final class RevisionRepository implements RevisionLog
 {
     public function __construct(private readonly PDO $pdo)
     {

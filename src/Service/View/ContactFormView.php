@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Service\View;
 
-use App\Domain\Locale;
-use App\Service\I18n\UrlGenerator;
-use App\Service\Spam\FormTimestamp;
+use APress\Core\I18n\Locale;
+use APress\Core\I18n\UrlGenerator;
+use APress\Core\Spam\FormTimestamp;
 
 /**
  * Ce que le formulaire de contact demande pour s'afficher, sur la page contact

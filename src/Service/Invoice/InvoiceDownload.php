@@ -9,7 +9,7 @@ use APress\Core\Response;
 use App\Domain\Order\OrderStatus;
 use App\Domain\Order\SellerIdentity;
 use App\Repository\PersistedOrder;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 
 /**
  * Téléchargement de la facture d'une commande (revue du 2026-09-24), pour

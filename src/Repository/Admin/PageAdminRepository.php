@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Repository\Admin;
 
 use App\Domain\Editorial\EventStatus;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;

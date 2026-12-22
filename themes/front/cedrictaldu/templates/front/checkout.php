@@ -10,14 +10,14 @@
  * display:none seul, avec aria-hidden + tabindex=-1 (06-securite §6.1).
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Shop\CartValuation;
 
 /** @var Locale $locale */

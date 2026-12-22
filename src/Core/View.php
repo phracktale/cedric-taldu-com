@@ -8,9 +8,9 @@ use APress\Core\Exception\TemplateNotFound;
 use APress\Core\Renderer;
 use APress\Core\Theme\TemplatePaths;
 use Closure;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Service\I18n\Translator;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use Throwable;
 
 /**

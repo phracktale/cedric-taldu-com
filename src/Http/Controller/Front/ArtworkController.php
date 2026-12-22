@@ -10,13 +10,13 @@ use APress\Core\Response;
 use App\Core\View;
 use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Technique;
-use App\Domain\Exception\InvalidSlug;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\Exception\InvalidSlug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
-use App\Repository\MediaRepository;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\Repository\MediaRepository;
+use APress\Core\I18n\UrlGenerator;
 use App\Service\Seo\StructuredData;
 use App\Service\View\Chrome;
 
@@ -213,13 +213,13 @@ final class ArtworkController
      * Sert au partage social (og:image) et aux données structurées (Schema
      * image), qui exigent une URL complète et un format universel.
      *
-     * @param array<int, \App\Domain\Catalog\Media> $medias
+     * @param array<int, \APress\Core\Media\Media> $medias
      */
     private function primaryImageUrl(Artwork $artwork, array $medias): ?string
     {
         $media = $artwork->primaryMediaId === null ? null : ($medias[$artwork->primaryMediaId] ?? null);
 
-        if (!$media instanceof \App\Domain\Catalog\Media) {
+        if (!$media instanceof \APress\Core\Media\Media) {
             return null;
         }
 

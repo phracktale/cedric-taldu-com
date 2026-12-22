@@ -9,7 +9,7 @@
 declare(strict_types=1);
 
 use App\Domain\Editorial\SiteIdentity;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';

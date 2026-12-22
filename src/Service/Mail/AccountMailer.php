@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Service\Mail;
 
+use APress\Core\Mail\Email;
+use APress\Core\Mail\EmailSender;
 use App\Core\View;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Courriel du lien de connexion à l'espace client (revue du 2026-09-24).
@@ -14,7 +16,7 @@ final class AccountMailer
 {
     public function __construct(
         private readonly View $view,
-        private readonly MailerInterface $mailer,
+        private readonly EmailSender $mailer,
         private readonly string $artistEmail,
     ) {
     }

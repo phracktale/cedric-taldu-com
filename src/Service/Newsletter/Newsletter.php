@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Newsletter;
 
 use APress\Core\ClockInterface;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\NewsletterRepository;
 use App\Service\I18n\Translator;
 

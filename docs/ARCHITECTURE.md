@@ -65,9 +65,7 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   └── Exception/            # HttpException, NotFoundException, ...
 │   │
 │   ├── Domain/                   # PUR. Aucune I/O. 100 % testable en unitaire.
-│   │   ├── Money.php             # entier de centimes, jamais de float
-│   │   ├── Locale.php            # fr | en
-│   │   ├── Slug.php
+│   │   │                         # Money, Locale, Slug, Translations : cœur A-Press (0.23)
 │   │   ├── Catalog/              # Artwork, Category, Series, ArtworkStatus
 │   │   ├── Shop/                 # Cart, CartLine, LineKind, PricingPolicy, StockPolicy
 │   │   ├── Order/                # Order, OrderLine, OrderStatus (machine à états), OrderReference
@@ -78,8 +76,8 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   ├── ArtworkRepository.php  CategoryRepository.php  SeriesRepository.php
 │   │   ├── ProductRepository.php  VariantRepository.php
 │   │   ├── CartRepository.php     OrderRepository.php
-│   │   ├── PostRepository.php     PageRepository.php     MediaRepository.php
-│   │   ├── UserRepository.php     SettingRepository.php
+│   │   ├── PostRepository.php     PageRepository.php
+│   │   ├── UserRepository.php     # réglages, redirections, médias : cœur A-Press
 │   │   ├── ContactMessageRepository.php  StripeEventRepository.php
 │   │   ├── RateLimitRepository.php       AuditLogRepository.php
 │   │   └── Contract/             # interfaces, pour doubler en test
@@ -90,16 +88,15 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   │                         # BlogController, PageController, ContactController,
 │   │   │                         # CartController, CheckoutController, StripeWebhookController
 │   │   └── Controller/Admin/     # AuthController, DashboardController, CategoryController,
-│   │                             # ArtworkController, ProductController, MediaController,
+│   │                             # ArtworkController, ProductController,
 │   │                             # OrderController, PostController, PageController,
 │   │                             # MessageController, SettingController
 │   │
 │   ├── Service/                  # I/O, chacun derrière une interface
 │   │   ├── Payment/              # PaymentGateway (interface), StripeCheckoutGateway, FakeGateway
-│   │   ├── Mail/                 # MailerInterface, SmtpMailer, ArrayMailer (tests)
-│   │   ├── Media/                # ImageProcessor (GD), DerivativeGenerator, UploadValidator
-│   │   ├── Spam/                 # SpamGuard (honeypot + délai + heuristiques), RateLimiter
-│   │   ├── I18n/                 # Translator, LocaleResolver, UrlGenerator
+│   │   ├── Mail/                 # textes des e-mails ; l'envoi (EmailSender) est dans le cœur A-Press
+│   │   ├── Media/                # ce que le site branche sur la médiathèque du cœur (SiteMediaPanels)
+│   │   │                         # Traitement d'images, anti-spam, adresses : cœur A-Press (0.23)
 │   │   └── Seo/                  # SitemapBuilder, StructuredData
 │   │
 │   └── Support/                  # helpers globaux : e(), attr(), jsonAttr(), money(), asset()

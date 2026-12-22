@@ -164,6 +164,25 @@ migrateur apprend l'adoption (§4.2).
 **Fait quand** : la médiathèque tourne depuis le cœur, et l'adoption est prouvée sur une
 copie de la base de préproduction.
 
+**Livré le 2026-12-22** (cœur 0.23.0), avec cinq précisions :
+
+- **Adoption.** `Migrator::adopt()` construit les tables attendues dans des tables
+  temporaires, avec le même moteur, et les compare aux tables en place : colonnes, index,
+  clés étrangères. Identiques, la migration est enregistrée sans être exécutée. Au moindre
+  écart, elle est refusée en nommant la différence, et rien n'est écrit.
+  `bin/migrate.php` adopte après les migrations du site.
+- **Répétition** sur une copie de la base de préproduction : `core-admin` et `core-socle`
+  adoptés, empreinte du contenu identique avant et après, second passage sans effet, base
+  volontairement altérée refusée.
+- **PHPMailer est retiré.** Comparaison sur les besoins du site : texte et HTML, noms et
+  sujets accentués, adresse de réponse, SMTP sans authentification, STARTTLS et TLS direct
+  sont couverts par le cœur. Une différence voulue : un mot de passe SMTP sans chiffrement
+  est refusé. Les pièces jointes ne sont pas gérées, le site n'en envoie pas.
+- **Médiathèque.** Le cœur ne connaît ni œuvres ni séries : le site lui déclare où un média
+  sert (`SiteMediaUsages`) et ajoute ses panneaux (`SiteMediaPanels`, tailles d'impression
+  et documents).
+- Les largeurs des vignettes de galerie restent une règle du site, passée au `MediaStore`.
+
 ### Lot A2 — L'éditorial dans le cœur
 `feature/coeur-editorial`
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Catalog;
 
 use App\Domain\Exception\InvalidDimensions;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Dimensions d'une œuvre.

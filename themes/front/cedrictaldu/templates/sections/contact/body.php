@@ -5,7 +5,7 @@
  * l'écriture ; rien si la page n'a pas de contenu.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 

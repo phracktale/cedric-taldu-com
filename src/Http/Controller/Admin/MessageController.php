@@ -9,7 +9,7 @@ use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Contact\MessageStatus;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\ArtworkRepository;
 use App\Repository\ContactMessageRepository;
 use App\Service\View\AdminChrome;

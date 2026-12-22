@@ -6,7 +6,7 @@ namespace App\Service\I18n;
 
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Service\I18n\Exception\MissingTranslationKey;
 
 /**
