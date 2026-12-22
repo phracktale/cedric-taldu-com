@@ -42,22 +42,23 @@ final class View implements Renderer
 
     private readonly TemplatePaths $paths;
 
-    /** Gabarits du thème d'administration actif, résolus au premier besoin. */
-    private ?TemplatePaths $adminPaths = null;
+    /** Gabarits du site public, thème actif compris, résolus au premier besoin. */
+    private ?TemplatePaths $frontPaths = null;
 
     /**
      * @param string|TemplatePaths $templates dossier unique, ou dossiers en couches
-     *        (extensions puis site, A-Press lot 4)
-     * @param (Closure(): ?string)|null $adminTheme dossier templates/ du thème
-     *        d'administration actif, ou null pour la mise en page classique. Appelé
-     *        seulement au premier rendu d'un gabarit d'administration : une page
-     *        publique ne lit jamais ce réglage.
+     *        (extensions, site, puis thème livré avec le site)
+     * @param (Closure(): ?string)|null $frontTheme dossier templates/ du thème
+     *        de façade actif, ou null pour s'en tenir à $templates. Appelé
+     *        seulement au premier rendu d'un gabarit public : le back-office,
+     *        les e-mails et la page d'erreur ne lisent jamais ce réglage, qui
+     *        vit en base.
      */
     public function __construct(
         string|TemplatePaths $templates,
         private readonly UrlGenerator $url,
         private readonly Translator $translator,
-        private readonly ?Closure $adminTheme = null,
+        private readonly ?Closure $frontTheme = null,
     ) {
         $this->paths = is_string($templates) ? new TemplatePaths([$templates]) : $templates;
     }
@@ -169,25 +170,26 @@ final class View implements Renderer
 
         // Nom valide, sous l'un des dossiers, casse exacte : TemplatePaths
         // applique ces contrôles à chaque couche. Seuls les gabarits
-        // d'administration passent par le thème d'administration : il ne
-        // peut pas remplacer une page du site public.
-        $paths = self::isAdminTemplate($template) ? $this->adminPaths() : $this->paths;
+        // publics passent par le thème : il ne peut remplacer ni une page du
+        // back-office, ni un e-mail, ni la page d'erreur.
+        $paths = self::isFrontTemplate($template) ? $this->frontPaths() : $this->paths;
 
         return $paths->find($template);
     }
 
-    private static function isAdminTemplate(string $template): bool
+    private static function isFrontTemplate(string $template): bool
     {
-        return $template === 'layouts/admin' || str_starts_with($template, 'admin/');
+        return $template === 'layouts/public'
+            || preg_match('/^(?:front|partials|sections)\//', $template) === 1;
     }
 
-    private function adminPaths(): TemplatePaths
+    private function frontPaths(): TemplatePaths
     {
-        if ($this->adminPaths === null) {
-            $directory = $this->adminTheme !== null ? ($this->adminTheme)() : null;
-            $this->adminPaths = $directory !== null ? $this->paths->prepend($directory) : $this->paths;
+        if ($this->frontPaths === null) {
+            $directory = $this->frontTheme !== null ? ($this->frontTheme)() : null;
+            $this->frontPaths = $directory !== null ? $this->paths->prepend($directory) : $this->paths;
         }
 
-        return $this->adminPaths;
+        return $this->frontPaths;
     }
 }

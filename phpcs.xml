@@ -7,6 +7,8 @@
     <file>src</file>
     <file>tests</file>
     <file>templates</file>
+    <file>themes</file>
+    <file>extensions</file>
 
     <exclude-pattern>*/vendor/*</exclude-pattern>
 

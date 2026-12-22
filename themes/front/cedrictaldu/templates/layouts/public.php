@@ -4,7 +4,7 @@
  * Mise en page publique.
  *
  * Reprend la structure des maquettes : en-tête collante, contenu, pied de page.
- * Trois écarts, tous exigés par les specs et signalés dans site.css : polices
+ * Trois écarts, tous exigés par les specs et signalés dans la feuille du thème : polices
  * auto-hébergées, aucun gestionnaire d'événement inline, `<picture>` réels.
  *
  * @var array<string, mixed>          $data
@@ -71,7 +71,7 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <meta name="twitter:card" content="<?= attr($ogCard) ?>">
 <?= jsonLd(is_array($data['jsonLd'] ?? null) ? $data['jsonLd'] : null, $nonce) ?>
 <link rel="preload" href="<?= attr($url->asset('fonts/Marcellus-Regular.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= attr($url->asset('css/site.css')) ?>">
+<link rel="stylesheet" href="<?= attr($url->asset('css/themes/cedrictaldu.css')) ?>">
 <?php // Thème choisi en back-office : valeurs validées (#rrggbb), servies sous nonce. ?>
 <?php if (is_string($data['themeCss'] ?? null) && $data['themeCss'] !== '') : ?>
 <style nonce="<?= attr($nonce) ?>"><?= e($data['themeCss']) ?></style>

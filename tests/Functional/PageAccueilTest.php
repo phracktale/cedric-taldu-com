@@ -117,7 +117,7 @@ final class PageAccueilTest extends FunctionalTestCase
     {
         $corps = $this->get('/cedric-taldu/fr/')->body;
 
-        $this->assertMatchesRegularExpression('#href="/cedric-taldu/assets/css/site\.css\?v=[0-9a-f]{8}"#', $corps);
+        $this->assertMatchesRegularExpression('#href="/cedric-taldu/assets/css/themes/cedrictaldu\.css\?v=[0-9a-f]{8}"#', $corps);
         $this->assertMatchesRegularExpression('#src="/cedric-taldu/assets/js/app\.js\?v=[0-9a-f]{8}"#', $corps);
     }
 

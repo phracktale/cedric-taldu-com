@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Thèmes A-Press (lot 4) : habillage du back-office.
+ * Thèmes A-Press (lot 4) : habillage du site public.
  *
  * @var array<string, mixed>          $data
  * @var App\Service\I18n\UrlGenerator $url
@@ -14,13 +14,13 @@ use APress\Core\Theme\Theme;
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 $message = is_string($data['message'] ?? null) ? $data['message'] : null;
-$actif = is_string($data['actif'] ?? null) ? $data['actif'] : 'classique';
+$actif = is_string($data['actif'] ?? null) ? $data['actif'] : '';
 /** @var list<Theme> $themes */
 $themes = is_array($data['themes'] ?? null) ? $data['themes'] : [];
 /** @var array<string, string> $erreurs */
 $erreurs = is_array($data['erreurs'] ?? null) ? $data['erreurs'] : [];
 
-$choix = [['nom' => 'classique', 'libelle' => 'Classique', 'description' => 'Mise en page d’origine du back-office.', 'version' => '']];
+$choix = [];
 foreach ($themes as $theme) {
     $choix[] = ['nom' => $theme->name, 'libelle' => $theme->label, 'description' => $theme->description, 'version' => $theme->version];
 }
@@ -29,7 +29,7 @@ foreach ($themes as $theme) {
     <h1>Thèmes</h1>
 
     <p class="aide">
-        Le thème habille le back-office. Il ne change ni le site public ni aucune donnée :
+        Le thème habille le site public. Il ne change ni le back-office ni aucune donnée :
         on peut en changer à tout moment.
     </p>
 

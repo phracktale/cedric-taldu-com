@@ -18,7 +18,7 @@ namespace App\Domain\Catalog;
  * sa taille.
  *
  * La mise en page suit l'image, pas l'inverse : la CSS de la fiche règle ses
- * colonnes aux mêmes points (site.css, « fiche œuvre »).
+ * colonnes aux mêmes points (thème cedrictaldu, « fiche œuvre »).
  */
 final class ImageBreakpoints
 {

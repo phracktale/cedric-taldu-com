@@ -12,7 +12,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$directories = ['bin', 'public', 'src', 'templates', 'tests'];
+$directories = ['bin', 'public', 'src', 'templates', 'themes', 'extensions', 'tests'];
 
 $binary = PHP_BINARY;
 $files = 0;
