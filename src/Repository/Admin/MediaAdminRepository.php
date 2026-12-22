@@ -179,9 +179,6 @@ final class MediaAdminRepository
             ['page', 'couverture', "SELECT p.id, NULL AS ref, t.title FROM pages p
                 LEFT JOIN page_translations t ON t.page_id = p.id AND t.locale = 'fr'
                 WHERE p.cover_media_id = :id ORDER BY p.id"],
-            ['post', 'couverture', "SELECT p.id, NULL AS ref, t.title FROM posts p
-                LEFT JOIN post_translations t ON t.post_id = p.id AND t.locale = 'fr'
-                WHERE p.cover_media_id = :id ORDER BY p.id"],
             ['block', 'illustration', 'SELECT id, NULL AS ref, name AS title FROM content_blocks
                 WHERE illustration_media_id = :id ORDER BY id'],
         ];
@@ -198,9 +195,6 @@ final class MediaAdminRepository
         $blocs = [
             ['page', "SELECT t.page_id AS id, t.blocks AS json, fr.title FROM page_translations t
                 LEFT JOIN page_translations fr ON fr.page_id = t.page_id AND fr.locale = 'fr'
-                WHERE t.blocks IS NOT NULL"],
-            ['post', "SELECT t.post_id AS id, t.blocks AS json, fr.title FROM post_translations t
-                LEFT JOIN post_translations fr ON fr.post_id = t.post_id AND fr.locale = 'fr'
                 WHERE t.blocks IS NOT NULL"],
             ['block', "SELECT id, CONCAT('[', COALESCE(blocks_fr, '[]'), ',', COALESCE(blocks_en, '[]'), ']') AS json, name AS title
                 FROM content_blocks"],
@@ -247,7 +241,6 @@ final class MediaAdminRepository
             'artwork' => $titre === null ? 'Œuvre sans titre' : 'Œuvre « ' . $titre . ' »',
             'category' => 'Galerie « ' . ($titre ?? 'sans titre') . ' »',
             'page' => 'Page « ' . ($titre ?? 'sans titre') . ' »',
-            'post' => 'Actu « ' . ($titre ?? 'sans titre') . ' »',
             default => 'Bloc « ' . ($titre ?? 'sans nom') . ' »',
         };
 

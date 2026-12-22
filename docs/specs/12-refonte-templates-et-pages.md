@@ -300,6 +300,25 @@ est identique à l'œil, et `BasePathTest` rejoue l'ensemble sous `/cedric-taldu
 C'est le lot le plus risqué : il touche des URLs indexées et des données réelles.
 Il vient en dernier, après que le schéma est en place et éprouvé.
 
+**Livré le 2026-12-22**, avec huit précisions :
+
+- Le rôle d'une page (`App\Domain\Editorial\PageRole`) se déduit de son code et de sa
+  page parente : accueil (`home`), Actus (`news`), Contact (`contact`), actu (page rangée
+  sous Actus), ou page ordinaire. Il donne sa route et sa mise en page d'origine.
+- Les huit modules de l'accueil sont des blocs du site (`HomeBlock`), utilisables sur
+  toute page. Leur contenu reste unique, dans les réglages `home.*`, et s'édite depuis la
+  fiche de la page Accueil.
+- Une actu créée sans template choisie garde la mise en page des actus. Sa composition
+  s'édite ; `Boutique › Mise en page` ne règle plus que les galeries et les œuvres.
+- Déplacer une page dans Actus, ou l'en sortir, change son adresse : l'ancienne redirige.
+- `published_at` programme une publication. La première visite après l'heure dite périme le
+  site statique (`DuePublications`, appelé par `/api/etat`) : aucune tâche de fond.
+- Les champs « pour les moteurs » des pages et des actus, jusque-là ignorés, donnent le
+  titre et la description de la page publique.
+- Les pages créées en back-office s'ajoutent aux menus du site.
+- `posts`, `post_translations` et `home.layout` restent en base, plus lus. Les anciennes
+  adresses d'administration mènent à la page correspondante.
+
 ## 7. Hypothèses retenues, à corriger si elles sont fausses
 
 1. **Profondeur d'imbrication bornée à trois niveaux** (une section, une structure

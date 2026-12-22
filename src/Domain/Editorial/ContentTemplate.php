@@ -10,7 +10,8 @@ use InvalidArgumentException;
 /**
  * Modèle d'un type de contenu (retours du 2026-09-25).
  *
- * Un modèle par type — page, actualité, galerie, contact, œuvre — composé par
+ * Un modèle par type — galerie, œuvre ; les pages, elles, se composent une à une
+ * (spec 12) — composé par
  * glisser-déposer de ses sections : ordre et présence. Les sections
  * obligatoires (titre, contenu, formulaire…) ne peuvent pas disparaître ;
  * retirées, elles reprennent leur place d'origine. Réglage `template.{type}`.
@@ -24,26 +25,10 @@ final class ContentTemplate
      * @var array<string, array{0: string, 1: array<string, array{0: string, 1: bool}>}>
      */
     public const TYPES = [
-        'post' => ['Actualité', [
-            'breadcrumb' => ['Fil d’Ariane', false],
-            'header' => ['Date et titre', true],
-            'cover' => ['Image de couverture', false],
-            'body' => ['Contenu', true],
-            'blocks' => ['Blocs', false],
-            'cta' => ['Bouton de fin d’actualité', false],
-            'back' => ['Retour à la liste', false],
-        ]],
         'category' => ['Galerie', [
             'head' => ['Titre, introduction et séries', true],
             'grid' => ['Grille des œuvres', true],
             'method' => ['Bande « méthode »', false],
-        ]],
-        'contact' => ['Contact', [
-            'header' => ['Titre et introduction', true],
-            'form' => ['Formulaire et coordonnées', true],
-            // Retour client du 2026-09-29 : la carte interactive sur la page contact.
-            'map' => ['Carte', false],
-            'rgpd' => ['Mention sur les données', false],
         ]],
         'artwork' => ['Œuvre', [
             'breadcrumb' => ['Fil d’Ariane', false],

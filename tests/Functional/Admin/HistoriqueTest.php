@@ -27,33 +27,33 @@ final class HistoriqueTest extends AdminTestCase
 
     public function test_un_template_modifie_apparait_dans_l_historique(): void
     {
-        $this->template([['type' => 'header'], ['type' => 'cover'], ['type' => 'body']]);
-        $this->template([['type' => 'header'], ['type' => 'body']]);
+        $this->template([['type' => 'main'], ['type' => 'related']]);
+        $this->template([['type' => 'main']]);
 
         $liste = $this->get(self::HISTORIQUE)->body;
-        $this->assertStringContainsString('Mise en page « Actualité »', $liste);
+        $this->assertStringContainsString('Mise en page « Œuvre »', $liste);
 
-        $fiche = $this->get(self::HISTORIQUE . '/setting/template.post')->body;
+        $fiche = $this->get(self::HISTORIQUE . '/setting/template.artwork')->body;
         $this->assertSame(1, substr_count($fiche, 'Restaurer cette version'));
         $this->assertStringContainsString('artiste@example.test', $fiche);
     }
 
     public function test_restaurer_remet_le_template_et_garde_l_etat_remplace(): void
     {
-        $this->template([['type' => 'header'], ['type' => 'cover'], ['type' => 'body']]);
-        $this->template([['type' => 'header'], ['type' => 'body']]);
-        $version = $this->derniereVersion('setting', 'template.post');
+        $this->template([['type' => 'main'], ['type' => 'related']]);
+        $this->template([['type' => 'main']]);
+        $version = $this->derniereVersion('setting', 'template.artwork');
 
         $reponse = $this->postAvecJeton(self::HISTORIQUE . '/' . $version . '/restaurer');
 
         $this->assertSame(302, $reponse->status);
         // Le template est rangé comme une liste de clés de sections.
-        $this->assertContains('cover', $this->reglage('template.post'));
+        $this->assertContains('related', $this->reglage('template.artwork'));
         // La restauration se versionne elle-même : on peut revenir en arrière.
-        $this->assertSame(2, $this->compterVersions('setting', 'template.post'));
+        $this->assertSame(2, $this->compterVersions('setting', 'template.artwork'));
         $this->assertSame(
             'restore',
-            $this->valeur("SELECT action FROM revisions WHERE subject_key = 'template.post' ORDER BY id DESC LIMIT 1"),
+            $this->valeur("SELECT action FROM revisions WHERE subject_key = 'template.artwork' ORDER BY id DESC LIMIT 1"),
         );
     }
 
@@ -92,8 +92,8 @@ final class HistoriqueTest extends AdminTestCase
 
     public function test_la_purge_sans_taper_purger_est_refusee(): void
     {
-        $this->template([['type' => 'header'], ['type' => 'cover'], ['type' => 'body']]);
-        $this->template([['type' => 'header'], ['type' => 'body']]);
+        $this->template([['type' => 'main'], ['type' => 'related']]);
+        $this->template([['type' => 'main']]);
 
         foreach (['', 'purger', 'PURGE', ' PURGER x'] as $saisie) {
             $reponse = $this->postAvecJeton(self::HISTORIQUE . '/purge', ['portee' => 'tout', 'confirmation' => $saisie]);
@@ -102,13 +102,13 @@ final class HistoriqueTest extends AdminTestCase
             $this->assertStringContainsString('Tapez PURGER', $reponse->body);
         }
 
-        $this->assertSame(1, $this->compterVersions('setting', 'template.post'));
+        $this->assertSame(1, $this->compterVersions('setting', 'template.artwork'));
     }
 
     public function test_la_purge_confirmee_efface_tout_l_historique(): void
     {
-        $this->template([['type' => 'header'], ['type' => 'cover'], ['type' => 'body']]);
-        $this->template([['type' => 'header'], ['type' => 'body']]);
+        $this->template([['type' => 'main'], ['type' => 'related']]);
+        $this->template([['type' => 'main']]);
 
         $reponse = $this->postAvecJeton(self::HISTORIQUE . '/purge', ['portee' => 'tout', 'confirmation' => 'PURGER']);
 
@@ -120,9 +120,9 @@ final class HistoriqueTest extends AdminTestCase
 
     public function test_la_purge_des_anciennes_versions_garde_les_recentes(): void
     {
-        $this->template([['type' => 'header'], ['type' => 'cover'], ['type' => 'body']]);
-        $this->template([['type' => 'header'], ['type' => 'body']]);
-        $this->template([['type' => 'header'], ['type' => 'body'], ['type' => 'back']]);
+        $this->template([['type' => 'main'], ['type' => 'related']]);
+        $this->template([['type' => 'main']]);
+        $this->template([['type' => 'related'], ['type' => 'main']]);
         $this->pdo->exec(
             "UPDATE revisions SET created_at = '2020-01-01 00:00:00' ORDER BY id LIMIT 1"
         );
@@ -140,7 +140,7 @@ final class HistoriqueTest extends AdminTestCase
     private function template(array $sections): void
     {
         $this->assertSame(302, $this->postAvecJeton('/cedric-taldu/admin/mise-en-page', [
-            'template_post' => json_encode($sections, JSON_THROW_ON_ERROR),
+            'template_artwork' => json_encode($sections, JSON_THROW_ON_ERROR),
         ])->status);
     }
 

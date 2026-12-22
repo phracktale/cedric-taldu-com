@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 use APress\Core\Composition\TemplateKind;
+use App\Repository\Admin\PageAdminRepository;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
@@ -18,12 +19,13 @@ $erreur = is_string($data['erreur'] ?? null) ? $data['erreur'] : null;
 /** @var list<array<string, mixed>> $pages */
 $pages = is_array($data['pages'] ?? null) ? $data['pages'] : [];
 
-$reglementaires = ['legal', 'privacy', 'terms'];
+$maintenant = (string) $data['maintenant'];
 ?>
 <div class="admin-page">
     <div class="admin-bloc-tete">
         <h1>Pages</h1>
-        <p class="actions"><a class="bouton" href="<?= attr($base) ?>/admin/pages/nouvelle">Nouvelle page</a></p>
+        <p class="actions"><a class="bouton" href="<?= attr($base) ?>/admin/pages/nouvelle">Nouvelle page</a>
+            <a class="bouton bouton--secondaire" href="<?= attr($base . '/admin/pages/nouvelle?parent=' . $data['actus']) ?>">Nouvelle actu</a></p>
     </div>
 
     <?php if ($erreur !== null) : ?>
@@ -45,7 +47,7 @@ $reglementaires = ['legal', 'privacy', 'terms'];
             $fr = is_array($page['translations']['fr'] ?? null) ? $page['translations']['fr'] : [];
             $titre = (string) ($fr['title'] ?? $page['code'] ?? 'Sans titre');
             $publie = ($page['is_published'] ?? false) === true;
-            $verrouillee = in_array($page['code'], $reglementaires, true);
+            $verrouillee = in_array($page['code'], PageAdminRepository::ALWAYS_PUBLISHED, true);
             $fiche = $base . '/admin/pages/' . $page['id'];
             ?>
             <tr>
@@ -54,7 +56,9 @@ $reglementaires = ['legal', 'privacy', 'terms'];
                 </td>
                 <td><?= e(TemplateKind::tryFrom((string) $page['page_type'])?->label() ?? '') ?></td>
                 <td>
-                    <?php if ($publie) : ?>
+                    <?php if ($publie && is_string($page['published_at']) && $page['published_at'] > $maintenant) : ?>
+                    <span class="pastille pastille--brouillon">Programmée</span>
+                    <?php elseif ($publie) : ?>
                     <span class="pastille pastille--publie">Publiée</span>
                     <?php else : ?>
                     <span class="pastille pastille--brouillon">Non publiée</span>

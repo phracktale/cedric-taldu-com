@@ -230,6 +230,8 @@ body.wp-admin input[type="url"],
 body.wp-admin input[type="number"],
 body.wp-admin input[type="password"],
 body.wp-admin input[type="date"],
+body.wp-admin input[type="datetime-local"],
+body.wp-admin input[type="tel"],
 body.wp-admin select,
 body.wp-admin textarea {
   border: 1px solid #8c8f94;
@@ -300,6 +302,8 @@ body.wp-admin input[type="url"],
 body.wp-admin input[type="number"],
 body.wp-admin input[type="password"],
 body.wp-admin input[type="date"],
+body.wp-admin input[type="datetime-local"],
+body.wp-admin input[type="tel"],
 body.wp-admin select {
   min-height: 30px;
   height: auto;

@@ -12,9 +12,10 @@ use App\Domain\Translations;
 /**
  * Une page du site (01-modele §6, 04-back-office §9, spec 12).
  *
- * Cinq pages ont un code qui ne change jamais — `about`, `booklet`, `legal`,
- * `privacy`, `terms` — et une route à elles. Les autres, créées en back-office,
- * n'en ont pas : leur slug fait leur adresse. Toute page peut porter un PDF
+ * Huit pages ont un code qui ne change jamais — `home`, `news`, `contact`,
+ * `about`, `booklet`, `legal`, `privacy`, `terms` — et une route à elles. Les
+ * autres, créées en back-office, n'en ont pas : leur slug fait leur adresse, sous
+ * Actus pour une actu. Toute page peut porter un PDF
  * (`attachmentPath`), servi par un contrôleur, jamais par un chemin du client.
  */
 final class Page
@@ -30,6 +31,7 @@ final class Page
         public readonly Translations $translations,
         public readonly TemplateKind $kind = TemplateKind::Page,
         public readonly ?int $parentId = null,
+        public readonly ?string $parentCode = null,
     ) {
     }
 
@@ -53,7 +55,7 @@ final class Page
      */
     public function composition(Locale $locale): array
     {
-        return PageComposition::nodes($this->translations->for($locale)->blocksJson);
+        return PageComposition::nodes($this->translations->for($locale)->blocksJson, $this->role());
     }
 
     public function isTranslatedIn(Locale $locale): bool
@@ -66,9 +68,24 @@ final class Page
         return $this->attachmentPath !== null && $this->attachmentPath !== '';
     }
 
+    public function role(): PageRole
+    {
+        return PageRole::of($this->code, $this->parentCode);
+    }
+
+    public function metaTitle(Locale $locale): ?string
+    {
+        return self::filled($this->translations->for($locale)->metaTitle);
+    }
+
+    public function metaDescription(Locale $locale): ?string
+    {
+        return self::filled($this->translations->for($locale)->metaDescription);
+    }
+
     public function routeName(): string
     {
-        return $this->code === null ? 'page.show' : 'page.' . $this->code;
+        return $this->role()->routeName($this->code);
     }
 
     /**
@@ -90,5 +107,10 @@ final class Page
     public static function documentKeyOf(int $id, ?string $code): string
     {
         return $code ?? 'page-' . $id;
+    }
+
+    private static function filled(?string $value): ?string
+    {
+        return $value === null || trim($value) === '' ? null : $value;
     }
 }

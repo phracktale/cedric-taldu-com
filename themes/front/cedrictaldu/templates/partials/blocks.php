@@ -22,6 +22,7 @@ declare(strict_types=1);
 use App\Domain\Catalog\Media;
 use APress\Core\Composition\Block;
 use APress\Core\Composition\Composition;
+use App\Domain\Editorial\HomeBlock;
 use App\Domain\Locale;
 
 /** @var list<Block> $blocks */
@@ -33,6 +34,7 @@ $medias = is_array($data['medias'] ?? null) ? $data['medias'] : [];
 /** @var APress\Core\Composition\BlockRegistry $types types de blocs du site, partagés par la vue */
 $types = $data['blockTypes'];
 
+// Blocs de l'accueil : `$data['homeBlocks']` (App\Service\View\HomeBlocks), partagé par la vue.
 /** @var array<string, mixed> $page données de la page, pour une section rangée dans une structure */
 $page = is_array($data['pageData'] ?? null) ? $data['pageData'] : [];
 
@@ -65,9 +67,13 @@ $choix = static fn (Block $b, string $prop): string => $parmi(
 <?php foreach ($blocks as $block) : ?>
   <?php $section = Composition::fieldOf(['type' => $block->type]); ?>
   <?php if ($section !== null) : ?>
-    <?php if (in_array($section, $page['sections'] ?? [], true)) : ?>
-      <?= $partial('sections/page/' . $section, $page) ?>
+    <?php if (isset($page['sections'][$section])) : ?>
+      <?= $partial($page['sections'][$section], $page) ?>
     <?php endif; ?>
+
+  <?php elseif (isset(HomeBlock::TYPES[$block->type])) : ?>
+    <?php // Contenu unique, réglé pour tout le site : la vue le partage (HomeBlocks). ?>
+    <?= $partial('partials/home/' . HomeBlock::TYPES[$block->type], $data['homeBlocks']->data($locale)) ?>
 
   <?php elseif ($block->type === 'text') : ?>
     <div class="bloc bloc-texte"><?= richText($block->text('content')) ?></div>

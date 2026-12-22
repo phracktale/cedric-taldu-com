@@ -1,10 +1,9 @@
 <?php
 
 /**
- * Section « Image de couverture » du modèle « Actualité » (retours du 2026-09-25).
+ * Section « Image de couverture » d'une actu.
  *
- * Reçoit les données de la page entière ; l'ordre et la présence des
- * sections viennent du modèle composé en back-office. Voir front/blog-article.
+ * Reçoit les données de la page entière. Voir partials/composition.
  *
  * @var array<string, mixed>          $data
  * @var App\Service\I18n\UrlGenerator $url
@@ -23,10 +22,6 @@ $locale = $data['locale'];
 $post = $data['post'];
 /** @var Media|null $cover */
 $cover = $data['cover'] ?? null;
-/** @var string $listUrl */
-$listUrl = $data['listUrl'];
-
-$dateAffichee = $post->eventDate ?? $post->publishedAt;
 ?>
 <?php if ($cover !== null) : ?>
   <div class="article-visuel">

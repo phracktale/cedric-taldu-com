@@ -7,6 +7,7 @@ namespace App\Http\Controller\Front;
 use APress\Core\ClockInterface;
 use APress\Core\Request;
 use APress\Core\Response;
+use App\Domain\Editorial\PageRole;
 use App\Domain\Locale;
 use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
@@ -80,7 +81,12 @@ final class SitemapController
             ));
         }
 
+        // Actus et Contact sont des pages ; l'accueil, déjà en tête, et les actus,
+        // ci-dessus avec leur limite, n'y reviennent pas.
         foreach ($this->pages->findAllPublished() as $page) {
+            if (in_array($page->role(), [PageRole::Home, PageRole::Article], true)) {
+                continue;
+            }
             $entries[] = $this->alternates($this->localeUrls(
                 $page->routeName(),
                 $page->routeParameters(...),

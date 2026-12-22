@@ -11,11 +11,16 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
+use App\Domain\Editorial\ContactPage;
 use App\Domain\Editorial\Page;
+use App\Domain\Editorial\PageRole;
 use App\Domain\Editorial\PageTree;
 use App\Domain\Locale;
 use App\Repository\Admin\PageAdminRepository;
+use App\Repository\Admin\SettingsAdminRepository;
+use App\Repository\SettingRepository;
 use App\Service\Content\BlockShelf;
+use App\Service\Content\EventForm;
 use App\Service\Content\PageComposer;
 use App\Service\Content\PageSlugs;
 use App\Service\Content\TranslationInput;
@@ -24,6 +29,8 @@ use App\Service\Media\DocumentStore;
 use App\Service\Media\Exception\UploadRejected;
 use App\Service\Seo\SlugHistory;
 use App\Service\View\AdminChrome;
+use DateTimeImmutable;
+use DateTimeZone;
 
 /**
  * Contenus › Pages (04-back-office §9, spec 12, lot T4).
@@ -32,14 +39,19 @@ use App\Service\View\AdminChrome;
  * modifier ensuite la template ne la change pas. Changer de type ou de template
  * réécrit la composition, après un avertissement que le serveur exige.
  *
- * Les cinq pages à code fixe gardent leur adresse et ne se suppriment pas ;
- * `legal`, `privacy` et `terms` ne se dépublient jamais.
+ * Les pages à code fixe gardent leur adresse et ne se suppriment pas ; celles
+ * dont le site dépend ne se dépublient jamais (PageAdminRepository).
+ *
+ * Depuis le lot T5, l'accueil, Contact et Actus en sont. Une page rangée sous
+ * Actus est une actu : elle a un extrait et une exposition.
  */
 final class PageController
 {
     private const FIELDS = [
         'title' => 'titre',
+        'excerpt' => 'extrait',
         'body' => 'corps',
+        'event_description' => 'description_evenement',
         'meta_title' => 'meta_titre',
         'meta_description' => 'meta_description',
     ];
@@ -47,6 +59,11 @@ final class PageController
     private const KINDS = [
         'body' => TranslationInput::HTML,
     ];
+
+    /** Champs que seules les actus montrent : absents du formulaire, ils sont gardés. */
+    private const ARTICLE_FIELDS = ['excerpt', 'event_description'];
+
+    private const TIMEZONE = 'Europe/Paris';
 
     private const CHOIX_INVALIDE = 'Choisissez un type de page et une template de ce type.';
     private const PARENT_INVALIDE = 'Cette page parente n’est pas possible : une page ne se range ni sous elle-même, ni sous l’une de ses pages.';
@@ -62,6 +79,8 @@ final class PageController
         private readonly SlugHistory $history,
         private readonly SectionRegistry $sections,
         private readonly BlockShelf $shelf,
+        private readonly SettingRepository $settings,
+        private readonly SettingsAdminRepository $settingsSave,
     ) {
     }
 
@@ -92,13 +111,18 @@ final class PageController
             return $this->creation($request, self::PARENT_INVALIDE, 422);
         }
 
+        // Sous Actus, sans template demandée : la mise en page des actus, qu'aucune
+        // template de page ne porte.
+        $actu = $this->role(null, $parent) === PageRole::Article;
+        $copie = $actu && $type === TemplateKind::Page && (string) $request->input('template') === '' ? null : $template;
+
         foreach ($textes as $locale => $champs) {
-            $textes[$locale]['slug'] = $this->slugs->available(Locale::from($locale), null, (string) $champs['title']);
-            $textes[$locale]['blocks'] = $this->composer->fromTemplate($template, $locale);
+            $textes[$locale]['slug'] = $this->slugs->available(Locale::from($locale), null, (string) $champs['title'], null, $actu);
+            $textes[$locale]['blocks'] = $copie === null ? null : $this->composer->fromTemplate($copie, $locale);
         }
 
-        $id = $this->pages->insert($type->value, $template->id, $parent, $textes, $this->chrome->now());
-        $this->audit($request, 'page.create', $id, ['type' => $type->value, 'template' => $template->id]);
+        $id = $this->pages->insert($type->value, $copie?->id, $parent, $textes, $this->chrome->now());
+        $this->audit($request, 'page.create', $id, ['type' => $type->value, 'template' => $copie?->id]);
 
         return RedirectResponse::to($request->basePath . '/admin/pages/' . $id);
     }
@@ -124,15 +148,40 @@ final class PageController
             return $this->form($request, $existing, self::PARENT_INVALIDE, 422);
         }
 
+        $erreur = EventForm::error($request);
+        if ($erreur !== null) {
+            return $this->form($request, $existing, $erreur, 422);
+        }
+
+        $publication = $this->publicationDate($request, $existing);
+        if ($publication === false) {
+            return $this->form($request, $existing, 'La date de publication est illisible.', 422);
+        }
+
+        $code = is_string($existing['code']) ? $existing['code'] : null;
+        $ancienRole = self::roleOf($existing);
+        $role = $this->role($code, is_int($parent) ? $parent : null);
+
+        [$coordonnees, $erreurs] = $role === PageRole::Contact ? $this->contactInput($request) : [null, []];
+        if ($erreurs !== []) {
+            return $this->form($request, $existing, implode(' ', $erreurs), 422);
+        }
+
         $avant = self::translationsOf($existing);
         foreach ($translations as $locale => $champs) {
             // Composition assainie ICI, à l'écriture.
             $translations[$locale]['blocks'] = $this->composer->fromForm(
                 $type,
+                $role,
                 $request->input('blocs_' . $locale),
                 $avant[$locale]['blocks'] ?? null,
             );
-            $translations[$locale]['slug'] = $this->slug($request, $existing, $locale, (string) $champs['title']);
+            $translations[$locale]['slug'] = $this->slug($request, $existing, $locale, (string) $champs['title'], $role === PageRole::Article);
+            foreach (self::ARTICLE_FIELDS as $colonne) {
+                if ($request->input(self::FIELDS[$colonne] . '_' . $locale) === null) {
+                    $translations[$locale][$colonne] = $avant[$locale][$colonne] ?? null;
+                }
+            }
         }
 
         try {
@@ -159,11 +208,28 @@ final class PageController
             $translations,
             $cover,
             $this->chrome->now(),
+            $request->input('date_evenement') === null ? null : EventForm::fields($request),
         );
+        if ($request->input('date_publication') !== null) {
+            $this->pages->schedule($id, $publication);
+        }
         $this->pages->place($id, is_int($parent) ? $parent : null, self::position($request, $existing), $this->chrome->now());
 
-        if ($existing['code'] === null) {
-            $this->history->capture('page.show', $avant, $translations, $request->basePath, $this->chrome->now());
+        // 05-i18n-seo §5 : l'ancienne adresse redirige, y compris quand la page entre
+        // dans Actus ou en sort. Une actu encore en brouillon n'a pas d'adresse.
+        if ($code === null && ($ancienRole !== PageRole::Article || $existing['is_published'] === true)) {
+            $this->history->capture(
+                $ancienRole->routeName(null),
+                $avant,
+                $translations,
+                $request->basePath,
+                $this->chrome->now(),
+                $role->routeName(null),
+            );
+        }
+
+        if ($coordonnees !== null) {
+            $this->settingsSave->save(ContactPage::SETTING, $coordonnees->toArray(), $this->chrome->now());
         }
 
         if ($nouveau !== null || $request->input('document_retirer') !== null) {
@@ -242,6 +308,8 @@ final class PageController
         return $this->chrome->page($request, 'admin/pages/index', [
             'titre' => 'Pages',
             'pages' => PageTree::flatten($this->pages->findAll()),
+            'actus' => $this->pages->idOfCode('news'),
+            'maintenant' => $this->chrome->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
             'erreur' => $erreur,
         ], $status);
     }
@@ -250,7 +318,7 @@ final class PageController
     {
         return $this->chrome->page($request, 'admin/pages/nouvelle', [
             'titre' => 'Nouvelle page',
-            'saisie' => $request->post,
+            'saisie' => $request->post === [] ? ['parent' => (string) $request->query('parent')] : $request->post,
             'templates' => $this->composer->choices(),
             'parents' => PageTree::parentsFor(null, $this->pages->findAll()),
             'erreur' => $erreur,
@@ -263,6 +331,7 @@ final class PageController
     private function form(Request $request, array $page, ?string $erreur = null, int $status = 200): Response
     {
         $type = self::kindOf($page);
+        $role = self::roleOf($page);
         $textes = self::translationsOf($page);
         $reference = Locale::reference()->value;
 
@@ -270,7 +339,7 @@ final class PageController
         foreach (Locale::cases() as $locale) {
             // Langue pas encore traduite : on part de la composition française.
             $stocke = ($textes[$locale->value] ?? $textes[$reference] ?? [])['blocks'] ?? null;
-            $compositions[$locale->value] = $request->input('blocs_' . $locale->value) ?? $this->composer->forEditor($type, $stocke);
+            $compositions[$locale->value] = $request->input('blocs_' . $locale->value) ?? $this->composer->forEditor($type, $role, $stocke);
         }
 
         $titre = $textes[$reference]['title'] ?? null;
@@ -281,7 +350,14 @@ final class PageController
             'type' => $type,
             'compositions' => $compositions,
             'documentCode' => Page::documentKeyOf((int) $page['id'], is_string($page['code']) ? $page['code'] : null),
-            'sections' => $this->sections->toArray($type),
+            'role' => $role,
+            // L'accueil porte son titre dans sa bannière : aucune section n'y est obligatoire.
+            'sections' => array_map(
+                static fn (array $s): array => $role === PageRole::Home ? [...$s, 'obligatoire' => false] : $s,
+                $this->sections->toArray($type),
+            ),
+            'contact' => $role === PageRole::Contact ? ContactPage::fromStored($this->settings->json(ContactPage::SETTING)) : null,
+            'datePublication' => self::localDate($page['published_at'] ?? null),
             'bibliotheque' => $this->shelf->all($request->basePath),
             'templates' => $this->composer->choices(),
             'templateTitre' => $this->composer->titleOf(is_int($page['template_id']) ? $page['template_id'] : null),
@@ -338,12 +414,86 @@ final class PageController
         return ctype_digit($demande) && in_array((int) $demande, $possibles, true) ? (int) $demande : false;
     }
 
+    private function role(?string $code, ?int $parent): PageRole
+    {
+        return PageRole::of($code, $parent !== null && $parent === $this->pages->idOfCode('news') ? 'news' : null);
+    }
+
+    /**
+     * @param array<string, mixed> $page
+     */
+    private static function roleOf(array $page): PageRole
+    {
+        return PageRole::of(
+            is_string($page['code']) ? $page['code'] : null,
+            is_string($page['parent_code'] ?? null) ? $page['parent_code'] : null,
+        );
+    }
+
+    /**
+     * Coordonnées de l'artiste, si le formulaire les porte.
+     *
+     * @return array{0: ContactPage|null, 1: list<string>}
+     */
+    private function contactInput(Request $request): array
+    {
+        if ($request->input('adresse') === null) {
+            return [null, []];
+        }
+
+        return ContactPage::fromForm([
+            'adresse' => $request->input('adresse'),
+            'telephone' => $request->input('telephone'),
+            'email' => $request->input('email'),
+        ]);
+    }
+
+    /**
+     * Date de publication saisie en heure de Paris ; null si elle est vide, false
+     * si elle est illisible.
+     *
+     * @param array<string, mixed> $page
+     */
+    private function publicationDate(Request $request, array $page): DateTimeImmutable|false|null
+    {
+        $saisie = (string) $request->input('date_publication');
+        $enPlace = is_string($page['published_at'] ?? null)
+            ? new DateTimeImmutable($page['published_at'], new DateTimeZone('UTC'))
+            : null;
+
+        // Inchangée : les secondes, que le champ ne montre pas, sont gardées. Vidée
+        // sur une actu en ligne : elle garde sa date, la liste en dépend.
+        if (
+            $saisie === self::localDate($page['published_at'] ?? null)
+            || ($saisie === '' && $page['is_published'] === true && self::roleOf($page) === PageRole::Article)
+        ) {
+            return $enPlace;
+        }
+
+        if ($saisie === '') {
+            return null;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $saisie, new DateTimeZone(self::TIMEZONE));
+
+        // createFromFormat accepte le 45 du mois 13 en le reportant : on compare.
+        return $date !== false && $date->format('Y-m-d\TH:i') === $saisie ? $date : false;
+    }
+
+    /** Instant stocké en UTC, au format du champ, en heure de Paris. */
+    private static function localDate(mixed $utc): string
+    {
+        return is_string($utc)
+            ? (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone(self::TIMEZONE))->format('Y-m-d\TH:i')
+            : '';
+    }
+
     /**
      * L'adresse d'une page à code fixe est celle de sa route : elle ne change pas.
      *
      * @param array<string, mixed> $page
      */
-    private function slug(Request $request, array $page, string $locale, string $title): string
+    private function slug(Request $request, array $page, string $locale, string $title, bool $article): string
     {
         $actuel = self::translationsOf($page)[$locale]['slug'] ?? '';
 
@@ -354,7 +504,7 @@ final class PageController
         // Champ absent ou vidé : l'adresse en place, sinon celle du titre.
         $demande = trim((string) $request->input('slug_' . $locale));
 
-        return $this->slugs->available(Locale::from($locale), $demande !== '' ? $demande : $actuel, $title, (int) $page['id']);
+        return $this->slugs->available(Locale::from($locale), $demande !== '' ? $demande : $actuel, $title, (int) $page['id'], $article);
     }
 
     /**

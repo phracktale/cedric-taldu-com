@@ -25,9 +25,10 @@ final class AccueilSectionsTest extends AdminTestCase
         $this->seConnecter('artiste@example.test');
     }
 
-    public function test_l_ecran_d_ordre_mene_au_contenu_de_chaque_section(): void
+    public function test_la_page_accueil_mene_au_contenu_de_chaque_bloc(): void
     {
-        $corps = $this->requete('GET', self::ADMIN)->body;
+        $id = (int) $this->pdo->query("SELECT id FROM pages WHERE code = 'home'")->fetchColumn();
+        $corps = $this->requete('GET', '/cedric-taldu/admin/pages/' . $id)->body;
 
         $this->assertStringContainsString('href="' . self::ADMIN . '/hero"', $corps);
         $this->assertStringContainsString('href="' . self::ADMIN . '/atelier"', $corps);

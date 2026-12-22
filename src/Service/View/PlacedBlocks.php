@@ -13,7 +13,7 @@ use App\Repository\MediaRepository;
 use APress\Core\Composition\BlockRegistry;
 
 /**
- * Blocs de la bibliothèque placés dans une page (accueil, template), prêts à
+ * Blocs de la bibliothèque placés dans la mise en page d'une galerie ou d'une œuvre, prêts à
  * rendre : blocs de la langue et médias qu'ils citent, chargés en deux
  * requêtes. Une clef dont le bloc a disparu ne donne rien.
  */

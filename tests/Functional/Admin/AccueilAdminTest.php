@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
+use Tests\Support\ActusAdmin;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\UserFactory;
 
 /**
- * Accueil administrable (audit, P1 accueil) : ordre et activation des sections.
+ * L'accueil est une page (spec 12, lot T5) : ses anciennes sections sont des
+ * blocs, qu'on ordonne et retire comme les autres.
  */
 final class AccueilAdminTest extends AdminTestCase
 {
-    private const ACCUEIL = '/cedric-taldu/admin/accueil';
+    use ActusAdmin;
 
     protected function setUp(): void
     {
@@ -22,41 +24,60 @@ final class AccueilAdminTest extends AdminTestCase
         $this->seConnecter('artiste@example.test');
     }
 
-    public function test_l_ecran_propose_les_sections_a_glisser_dans_la_page(): void
+    public function test_la_page_accueil_se_compose_dans_l_editeur(): void
     {
-        // Retours du 2026-09-25 : palette de sections, page composée par
-        // glisser-déposer, sans numéro de position.
-        $reponse = $this->requete('GET', self::ACCUEIL);
+        $reponse = $this->get('/cedric-taldu/admin/pages/' . $this->idDePage('home'));
 
         $this->assertSame(200, $reponse->status);
-        $this->assertStringContainsString('data-composer-zone', $reponse->body);
-        $this->assertStringContainsString('name="sections"', $reponse->body);
-        $this->assertStringContainsString('data-label="Contact"', $reponse->body);
+        $this->assertStringContainsString('name="blocs_fr"', $reponse->body);
+        $this->assertStringContainsString('accueil-banniere', $reponse->body);
+        $this->assertStringContainsString('Bannière d’accueil', $reponse->body);
         $this->assertStringContainsString('href="/cedric-taldu/admin/accueil/hero"', $reponse->body);
-        $this->assertStringNotContainsString('name="position_', $reponse->body);
     }
 
     public function test_la_page_composee_pilote_l_accueil_public(): void
     {
-        // Contenu de deux sections pour qu'elles puissent s'afficher.
+        // Contenu de deux blocs pour qu'ils puissent s'afficher.
         $this->reglage('home.contact', ['fr' => ['title' => 'Rester en lien']]);
         $this->reglage('home.shop', ['fr' => ['title' => 'Acquérir une œuvre']]);
 
-        // Contact d'abord, hero ensuite ; la boutique n'est pas dans la page.
-        $this->postAvecJeton(self::ACCUEIL, [
-            'sections' => json_encode([['type' => 'contact'], ['type' => 'hero'], ['type' => 'evil'], ['type' => 'hero']], JSON_THROW_ON_ERROR),
-        ]);
+        // Contact d'abord, bannière ensuite ; la boutique n'est pas dans la page.
+        $this->composer('home', [['type' => 'accueil-contact'], ['type' => 'accueil-banniere'], ['type' => 'evil']], 'Accueil');
 
         $corps = $this->requete('GET', '/cedric-taldu/fr/')->body;
 
         $this->assertLessThan(strpos($corps, '<h1'), strpos($corps, 'id="contact"'));
         $this->assertStringNotContainsString('Acquérir une œuvre', $corps);
+        // Les sections obligatoires d'une page ordinaire ne s'y ajoutent pas.
         $this->assertSame(1, substr_count($corps, '<h1'));
+        $this->assertStringNotContainsString('page-corps', $corps);
+    }
+
+    public function test_les_blocs_de_l_accueil_servent_aussi_ailleurs(): void
+    {
+        (new \Tests\Support\Factory\PostFactory($this->pdo))->publishedAt('2026-06-01 09:00:00')
+            ->translated('fr', 'vernissage', 'Vernissage')->create();
+
+        $this->composer('about', [['type' => 'field:header'], ['type' => 'field:body'], ['type' => 'derniers-articles']], 'À propos');
+
+        $corps = $this->get('/cedric-taldu/fr/a-propos')->body;
+        $this->assertStringContainsString('/cedric-taldu/fr/actus/vernissage', $corps);
+        $this->assertStringContainsString('class="actu-liste"', $corps);
+    }
+
+    public function test_l_accueil_actus_et_contact_ne_se_depublient_ni_ne_se_suppriment(): void
+    {
+        foreach (['home' => '/fr/', 'news' => '/fr/actus', 'contact' => '/fr/contact'] as $code => $adresse) {
+            $fiche = '/cedric-taldu/admin/pages/' . $this->idDePage($code);
+            $this->postAvecJeton($fiche . '/publication');
+            $this->assertSame(409, $this->postAvecJeton($fiche . '/suppression')->status);
+            $this->assertSame(200, $this->get('/cedric-taldu' . $adresse)->status, $code);
+        }
     }
 
     public function test_l_enregistrement_sans_jeton_csrf_est_refuse(): void
     {
-        $reponse = $this->requete('POST', self::ACCUEIL, post: ['sections' => '[]']);
+        $reponse = $this->requete('POST', '/cedric-taldu/admin/pages/' . $this->idDePage('home'), post: ['titre_fr' => 'X']);
 
         $this->assertContains($reponse->status, [403, 419]);
     }

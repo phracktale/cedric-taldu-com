@@ -10,7 +10,7 @@ use App\Domain\Locale;
  * Contenu éditable des sections de l'accueil (revue du 2026-09-24).
  *
  * Jusqu'ici, seuls l'ordre et l'activation des sections s'éditaient
- * ({@see HomeLayout}) ; leur contenu ne venait que du jeu de démonstration.
+ * (page `home`, blocs {@see HomeBlock}) ; leur contenu ne venait que du jeu de démonstration.
  * Cette classe décrit les champs de chaque section et fait l'aller-retour
  * entre le formulaire (champs scalaires à plat, `titre_fr`, `cta_target`…) et
  * le document du réglage `home.*` :

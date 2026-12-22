@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
+use Tests\Support\ActusAdmin;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\UserFactory;
 
@@ -14,7 +15,7 @@ use Tests\Support\Factory\UserFactory;
  */
 final class ContactPageAdminTest extends AdminTestCase
 {
-    private const ECRAN = '/cedric-taldu/admin/contact';
+    use ActusAdmin;
 
     protected function setUp(): void
     {
@@ -24,27 +25,25 @@ final class ContactPageAdminTest extends AdminTestCase
         $this->seConnecter('artiste@example.test');
     }
 
-    public function test_l_ecran_contact_est_dans_les_contenus(): void
+    public function test_la_page_contact_porte_les_coordonnees(): void
     {
-        $corps = $this->requete('GET', self::ECRAN)->body;
+        $corps = $this->requete('GET', $this->ficheActu($this->idDePage('contact')))->body;
 
-        $this->assertStringContainsString('href="' . self::ECRAN . '"', $corps);
-        foreach (['title_fr', 'intro_fr', 'intro_en', 'adresse', 'telephone', 'email'] as $champ) {
+        foreach (['titre_fr', 'corps_fr', 'corps_en', 'adresse', 'telephone', 'email'] as $champ) {
             $this->assertStringContainsString('name="' . $champ . '"', $corps);
         }
     }
 
     public function test_les_coordonnees_s_affichent_en_vis_a_vis_du_formulaire(): void
     {
-        $reponse = $this->postAvecJeton(self::ECRAN, [
-            'title_fr' => 'Écrire à l’atelier',
-            'intro_fr' => 'Une question sur une œuvre ? Écrivez-moi.',
-            'intro_en' => '',
+        $reponse = $this->postAvecJeton($this->ficheActu($this->idDePage('contact')), [
+            'titre_fr' => 'Écrire à l’atelier',
+            'corps_fr' => '<p>Une question sur une œuvre ? Écrivez-moi.</p>',
             'adresse' => "25 allée des Lilas\n80470 Dreuil-lès-Amiens",
             'telephone' => '06 12 34 56 78',
             'email' => 'contact@cedrictaldu.com',
         ]);
-        $this->assertSame(303, $reponse->status);
+        $this->assertSame(302, $reponse->status);
 
         $corps = $this->requete('GET', '/cedric-taldu/fr/contact')->body;
 
@@ -56,7 +55,7 @@ final class ContactPageAdminTest extends AdminTestCase
         $this->assertStringContainsString('<a href="tel:+33612345678">06 12 34 56 78</a>', $corps);
         $this->assertStringContainsString('<a href="mailto:contact@cedrictaldu.com">contact@cedrictaldu.com</a>', $corps);
 
-        // Anglais sans introduction : le français est repris.
+        // Sans traduction anglaise : le français est repris.
         $this->assertStringContainsString('Une question sur une œuvre ? Écrivez-moi.', $this->requete('GET', '/cedric-taldu/en/contact')->body);
     }
 
@@ -70,7 +69,7 @@ final class ContactPageAdminTest extends AdminTestCase
 
     public function test_une_adresse_e_mail_invalide_est_refusee(): void
     {
-        $reponse = $this->postAvecJeton(self::ECRAN, ['email' => 'pas une adresse', 'telephone' => '']);
+        $reponse = $this->postAvecJeton($this->ficheActu($this->idDePage('contact')), ['titre_fr' => 'Contact', 'adresse' => '', 'email' => 'pas une adresse', 'telephone' => '']);
 
         $this->assertSame(422, $reponse->status);
         $this->assertStringContainsString('Adresse e-mail invalide.', $reponse->body);
@@ -88,5 +87,23 @@ final class ContactPageAdminTest extends AdminTestCase
 
         $this->assertStringContainsString('data-carte', $corps);
         $this->assertStringContainsString('Atelier', $corps);
+    }
+
+    public function test_le_titre_et_l_introduction_n_executent_aucun_script(): void
+    {
+        $fiche = $this->ficheActu($this->idDePage('contact'));
+        $this->postAvecJeton($fiche, [
+            'titre_fr' => '<script>alert(1)</script>',
+            'corps_fr' => '<p onclick="x()">Bonjour</p><script>alert(2)</script><a href="javascript:alert(3)">lien</a>',
+            'adresse' => '"><img src=x onerror=alert(4)>', 'telephone' => '', 'email' => '',
+        ]);
+
+        foreach ([$fiche, '/cedric-taldu/fr/contact'] as $adresse) {
+            $corps = $this->get($adresse)->body;
+            foreach (['<script>alert', 'onclick="x()"', 'href="javascript:', '<img src=x'] as $charge) {
+                $this->assertStringNotContainsString($charge, $corps, $adresse);
+            }
+        }
+        $this->assertStringContainsString('<p>Bonjour</p>', $this->get('/cedric-taldu/fr/contact')->body);
     }
 }

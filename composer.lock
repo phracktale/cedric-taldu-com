@@ -8,11 +8,11 @@
     "packages": [
         {
             "name": "a-press/core",
-            "version": "0.22.0",
+            "version": "0.22.1",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "f6465ebac31d49fa8f196a44b78c4ab1598db9fd"
+                "reference": "a7146959d9b266385f24b2653efe8639ea888591"
             },
             "require": {
                 "ext-dom": "*",

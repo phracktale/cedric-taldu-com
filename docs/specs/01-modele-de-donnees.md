@@ -365,6 +365,7 @@ CREATE TABLE shipping_rates (
 ## 6. Éditorial
 
 ```sql
+-- Repris dans `pages` par la migration 0037 (spec 12, lot T5) ; plus lu.
 CREATE TABLE posts (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   cover_media_id INT UNSIGNED NULL,

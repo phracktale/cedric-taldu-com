@@ -285,7 +285,7 @@ final class PagesTypeesTest extends AdminTestCase
         foreach (['about', 'legal'] as $code) {
             $this->assertSame(409, $this->postAvecJeton(self::PAGES . '/' . $this->idDe($code) . '/suppression')->status);
         }
-        $this->assertSame('5', $this->valeur('SELECT COUNT(*) FROM pages'));
+        $this->assertSame('8', $this->valeur('SELECT COUNT(*) FROM pages'));
     }
 
     // --------------------------------------------------------------- outils

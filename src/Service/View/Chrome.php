@@ -22,6 +22,7 @@ use App\Service\Analytics\MatomoConfig;
 use App\Http\Middleware\SecurityHeaders;
 use App\Repository\CartRepository;
 use App\Repository\CategoryRepository;
+use App\Repository\PageRepository;
 use App\Repository\PostRepository;
 use App\Repository\SettingRepository;
 use APress\Core\StaticSite\Generator;
@@ -73,6 +74,7 @@ final class Chrome
         private readonly SettingRepository $settings,
         private readonly MenuRenderer $menus,
         private readonly PlacedBlocks $placed,
+        private readonly PageRepository $pages,
         private readonly ?MatomoConfig $matomo = null,
     ) {
     }
@@ -87,6 +89,8 @@ final class Chrome
         // publié : un lien vers une page vide donne un site inachevé.
         $hasNews = $this->posts->countPublished($this->clock->now()) > 0;
         $ids = array_map(static fn ($c): int => $c->id, $categories);
+        // Pages créées en back-office : une page dépubliée quitte le menu d'elle-même.
+        $pages = $this->pages->findFree();
         // Rendu pour le site statique (retours du 2026-09-25, point 7) : la page
         // sera la même pour tous, elle ne porte donc rien de la session —
         // etat.js complète le jeton et la pastille chez le visiteur.
@@ -121,16 +125,18 @@ final class Chrome
             'navActiveStyle' => $this->activeStyle(),
             // Menus composés par glisser-déposer en back-office (retours du 2026-09-25).
             'menuItems' => $this->menus->resolve(
-                NavMenu::fromStored($this->settings->json(NavMenu::MAIN_SETTING), NavMenu::defaultMain(), $ids),
+                NavMenu::fromStored($this->settings->json(NavMenu::MAIN_SETTING), NavMenu::defaultMain(), $ids, array_keys($pages)),
                 $locale,
                 $categories,
                 $hasNews,
+                $pages,
             ),
             'footerItems' => $this->menus->resolve(
-                NavMenu::fromStored($this->settings->json(NavMenu::FOOTER_SETTING), NavMenu::defaultFooter(), $ids),
+                NavMenu::fromStored($this->settings->json(NavMenu::FOOTER_SETTING), NavMenu::defaultFooter(), $ids, array_keys($pages)),
                 $locale,
                 $categories,
                 $hasNews,
+                $pages,
             ),
             // Variables de thème choisies en back-office, servies dans un <style>
             // à nonce (la CSP interdit les attributs style). Couleur #rrggbb seule.
@@ -156,7 +162,7 @@ final class Chrome
     }
 
     /**
-     * Contenu de la page contact (Contenus › Contact, retour client du 2026-09-29).
+     * Coordonnées de l'artiste (Contenus › Pages › Contact, retour client du 2026-09-29).
      */
     public function contactPage(): ContactPage
     {
@@ -182,17 +188,6 @@ final class Chrome
         $sections = $this->template($type);
 
         return ['sections' => $sections, 'contentBlocks' => $this->placed->load($sections, $locale)];
-    }
-
-    /**
-     * Blocs de la bibliothèque placés parmi ces clefs (accueil).
-     *
-     * @param list<string> $keys
-     * @return array<int, array{blocks: list<\APress\Core\Composition\Block>, medias: array<int, \App\Domain\Catalog\Media>}>
-     */
-    public function placedBlocks(array $keys, Locale $locale): array
-    {
-        return $this->placed->load($keys, $locale);
     }
 
     /**
