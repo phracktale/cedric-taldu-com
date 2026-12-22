@@ -734,7 +734,7 @@ final class PaymentEventHandlerTest extends DatabaseTestCase
      */
     private function invalidateurEspion(): object
     {
-        $espion = new class implements \App\Service\StaticSite\Invalidator {
+        $espion = new class implements \APress\Core\StaticSite\Invalidator {
             public int $appels = 0;
 
             public function invalidate(): void

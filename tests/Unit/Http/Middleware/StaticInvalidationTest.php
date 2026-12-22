@@ -9,7 +9,7 @@ use APress\Core\Response;
 use APress\Core\Route;
 use APress\Core\RouteMatch;
 use App\Http\Middleware\StaticInvalidation;
-use App\Service\StaticSite\Invalidator;
+use APress\Core\StaticSite\Invalidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
