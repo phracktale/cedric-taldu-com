@@ -17,6 +17,7 @@ use App\Repository\Admin\PostAdminRepository;
 use App\Repository\Admin\RevisionRepository;
 use App\Repository\Admin\SettingsAdminRepository;
 use App\Repository\ContentBlockRepository;
+use App\Service\Content\PageSlugs;
 use App\Service\Content\TemplateEditor;
 use App\Service\View\AdminChrome;
 use DateInterval;
@@ -42,6 +43,7 @@ final class HistoryController
         private readonly PageAdminRepository $pages,
         private readonly PostAdminRepository $posts,
         private readonly TemplateEditor $templates,
+        private readonly PageSlugs $pageSlugs,
     ) {
     }
 
@@ -102,7 +104,8 @@ final class HistoryController
                 'blocks_en' => is_string($etat['blocks_en'] ?? null) ? $etat['blocks_en'] : null,
             ], $now);
         } elseif ($version['type'] === 'page' && is_array($etat)) {
-            $this->pages->restore((int) $version['key'], self::stringKeys($etat), $now);
+            $page = self::stringKeys($etat);
+            $this->pages->restore((int) $version['key'], $page, $this->pageSlugs->restorable($page, (int) $version['key']), $now);
         } elseif ($version['type'] === 'post' && is_array($etat)) {
             $this->posts->restore((int) $version['key'], self::stringKeys($etat), $now);
         } elseif ($version['type'] === 'template' && is_array($etat) && is_string($etat['title'] ?? null)) {

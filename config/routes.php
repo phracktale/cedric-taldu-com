@@ -119,7 +119,7 @@ return [
     new Route('sitemap', 'GET', '/sitemap.xml', [SitemapController::class, 'show']),
 
     // Document PDF d'une page (le livret), à une adresse stable par code de page.
-    new Route('page.document', 'GET', '/documents/{code}.pdf', [DocumentController::class, 'show'], requirements: ['code' => '[a-z]+']),
+    new Route('page.document', 'GET', '/documents/{code}.pdf', [DocumentController::class, 'show'], requirements: ['code' => '[a-z]+(?:-[0-9]+)?']),
 
     // État du visiteur pour les pages statiques (jeton CSRF, pastille du
     // panier), lu par etat.js. Non localisé, jamais mis en cache.
@@ -258,9 +258,16 @@ return [
     new Route('admin.templates.delete', 'POST', '/admin/templates/{id}/suppression', [TemplateController::class, 'delete'], requirements: $id),
 
     new Route('admin.page.index', 'GET', '/admin/pages', [AdminPageController::class, 'index']),
+    new Route('admin.page.new', 'GET', '/admin/pages/nouvelle', [AdminPageController::class, 'new']),
+    new Route('admin.page.create', 'POST', '/admin/pages', [AdminPageController::class, 'create']),
     new Route('admin.page.edit', 'GET', '/admin/pages/{id}', [AdminPageController::class, 'edit'], requirements: $id),
     new Route('admin.page.update', 'POST', '/admin/pages/{id}', [AdminPageController::class, 'update'], requirements: $id),
     new Route('admin.page.publish', 'POST', '/admin/pages/{id}/publication', [AdminPageController::class, 'togglePublication'], requirements: $id),
+
+    // Changer de type ou de template réécrit la composition : l'avertissement, puis l'acte.
+    new Route('admin.page.template', 'GET', '/admin/pages/{id}/template', [AdminPageController::class, 'confirmTemplate'], requirements: $id),
+    new Route('admin.page.template.apply', 'POST', '/admin/pages/{id}/template', [AdminPageController::class, 'applyTemplate'], requirements: $id),
+    new Route('admin.page.delete', 'POST', '/admin/pages/{id}/suppression', [AdminPageController::class, 'delete'], requirements: $id),
 
     // Messages de contact (boîte de réception)
     new Route('admin.message.index', 'GET', '/admin/messages', [AdminMessageController::class, 'index']),
@@ -279,4 +286,9 @@ return [
     new Route('admin.media.crop', 'POST', '/admin/medias/{id}/recadrage', [MediaController::class, 'crop'], requirements: $id),
     new Route('admin.media.restore', 'POST', '/admin/medias/{id}/original', [MediaController::class, 'restoreOriginal'], requirements: $id),
     new Route('admin.media.delete', 'POST', '/admin/medias/{id}/suppression', [MediaController::class, 'delete'], requirements: $id),
+
+    // Pages créées en back-office. Ces deux motifs acceptent tout segment : ils
+    // passent APRÈS toutes les autres routes, extensions comprises (services.php).
+    new Route('page.show', 'GET', '/fr/{slug}', [PageController::class, 'free'], locale: 'fr', requirements: $slug),
+    new Route('page.show', 'GET', '/en/{slug}', [PageController::class, 'free'], locale: 'en', requirements: $slug),
 ];

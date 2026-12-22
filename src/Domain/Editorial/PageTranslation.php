@@ -6,7 +6,6 @@ namespace App\Domain\Editorial;
 
 use App\Domain\Locale;
 use App\Domain\Slug;
-use APress\Core\Composition\Block;
 
 /**
  * Textes d'une page éditoriale pour une langue.
@@ -23,24 +22,8 @@ final class PageTranslation
         public readonly ?string $body,
         public readonly ?string $metaTitle,
         public readonly ?string $metaDescription,
-        /** Document JSON de blocs (format editor-core), ou null si page « body ». */
+        /** Composition en JSON, lue par PageComposition ; null pour une page jamais composée. */
         public readonly ?string $blocksJson = null,
     ) {
-    }
-
-    /**
-     * Blocs éditoriaux de la page, ou [] si elle suit encore son HTML `body`.
-     *
-     * @return list<Block>
-     */
-    public function blocks(): array
-    {
-        return Block::listFromJson($this->blocksJson);
-    }
-
-    /** La page est-elle composée par blocs (plutôt que par son HTML historique) ? */
-    public function hasBlocks(): bool
-    {
-        return $this->blocks() !== [];
     }
 }

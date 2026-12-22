@@ -259,6 +259,7 @@ final class PagesTypeesTest extends AdminTestCase
 
         $this->assertSame(422, $reponse->status);
         $this->assertNull($this->valeur("SELECT parent_id FROM pages WHERE id = {$rubrique}"));
+        $this->assertMatchesRegularExpression('~— <a href="[^"]+/' . $page . '">Amiens</a>~u', $this->get(self::PAGES)->body);
     }
 
     // ----------------------------------------------------------- suppression

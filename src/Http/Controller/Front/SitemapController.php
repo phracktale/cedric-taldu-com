@@ -82,8 +82,8 @@ final class SitemapController
 
         foreach ($this->pages->findAllPublished() as $page) {
             $entries[] = $this->alternates($this->localeUrls(
-                'page.' . $page->code,
-                static fn (Locale $l): array => [],
+                $page->routeName(),
+                $page->routeParameters(...),
                 $page->translations->availableLocales(),
             ));
         }

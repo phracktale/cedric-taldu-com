@@ -159,6 +159,9 @@ titre, corps, SEO, et pièce jointe PDF pour le livret. On ne peut pas supprimer
 code fixe, seulement la dépublier — sauf `legal`, `privacy` et `terms` qui restent toujours
 accessibles pour des raisons réglementaires.
 
+Depuis le 2026-12-22 (spec 12, lot T4), l'écran crée aussi des pages libres : type, template
+copiée, composition, adresse, page parente et ordre. Celles-là se suppriment.
+
 **Éditeur riche** : liste blanche stricte de balises (`p`, `br`, `strong`, `em`, `ul`,
 `ol`, `li`, `h2`, `h3`, `blockquote`, `a`, `figure`, `figcaption`, `img`) et d'attributs
 (`href`, `title`, `src`, `alt`, `width`, `height`). Les `href` sont limités aux schémas

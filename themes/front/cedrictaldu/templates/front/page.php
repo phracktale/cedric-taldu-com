@@ -1,32 +1,37 @@
 <?php
 
 /**
- * Page éditoriale à code fixe (02-front §6).
- *
- * Le corps est du HTML DÉJÀ ASSAINI à l'écriture : rendu par richText(), le seul
- * helper autorisé pour du HTML de confiance.
+ * Une page du site, d'après sa composition : ses sections (partiels
+ * sections/page/{nom}) et ses blocs, dans l'ordre voulu (spec 12, lot T4).
  *
  * @var array<string, mixed>          $data
  * @var App\Service\I18n\UrlGenerator $url
+ * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
-use APress\Core\Composition\ContentBlock;
-use App\Domain\Editorial\ContentTemplate;
+use APress\Core\Composition\Block;
 
-// Sections dans l'ordre du modèle « Page » composé en back-office
-// (retours du 2026-09-25) ; chacune est un partiel sections/page/{clef}.
-/** @var list<string> $sections */
-$sections = is_array($data['sections'] ?? null) ? $data['sections'] : ContentTemplate::default('page')->sections();
+/** @var list<array{section: string|null, blocks: list<Block>}> $segments */
+$segments = $data['segments'];
+/** @var list<string> $sections sections que ce type de page peut porter */
+$sections = $data['sections'];
 ?>
 <article class="wrap page-editoriale">
-  <?php foreach ($sections as $section) : ?>
-  <?php $bloc = ContentBlock::idFromKey($section); ?>
-  <?php if ($bloc !== null) : ?>
-  <?= $partial('partials/content-block', ['placed' => $data['contentBlocks'][$bloc] ?? null, 'locale' => $data['locale'], 'map' => $data['map'] ?? null]) ?>
-  <?php else : ?>
-  <?= $partial('sections/page/' . $section, $data) ?>
+  <?php foreach ($segments as $segment) : ?>
+  <?php if ($segment['section'] === null) : ?>
+<div class="page-corps page-corps--blocs">
+  <?= $partial('partials/blocks', [
+      'blocks' => $segment['blocks'],
+      'locale' => $data['locale'],
+      'medias' => $data['blockMedias'] ?? [],
+      'map' => $data['map'] ?? null,
+      'pageData' => $data,
+  ]) ?>
+</div>
+  <?php elseif (in_array($segment['section'], $sections, true)) : ?>
+  <?= $partial('sections/page/' . $segment['section'], $data) ?>
   <?php endif; ?>
   <?php endforeach; ?>
 </article>

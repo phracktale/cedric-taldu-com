@@ -36,9 +36,9 @@ $presets = is_array($data['presets'] ?? null) ? $data['presets'] : [];
         Au clavier ou sur tablette, utilisez « Ajouter » et les flèches.
     </p>
     <p class="aide">
-        Les mises en page « Page », « Actualité » et « Contact » restent réglées ici tant que ces
-        contenus n’utilisent pas encore les
-        <a href="<?= attr($base) ?>/admin/templates">templates</a>.
+        Une page se compose dans sa fiche, à partir d’une
+        <a href="<?= attr($base) ?>/admin/templates">template</a>. Les mises en page « Actualité » et
+        « Contact » restent réglées ici tant que ces contenus ne sont pas des pages.
     </p>
     <noscript><p class="erreur">Le glisser-déposer demande JavaScript.</p></noscript>
 

@@ -36,4 +36,19 @@ final class SectionRegistry
     {
         return in_array($kind, $this->sections[$name]->requiredFor ?? [], true);
     }
+
+    /**
+     * Sections posables, telles que l'éditeur les attend.
+     *
+     * @return list<array{nom: string, libelle: string, obligatoire: bool, illustration: string}>
+     */
+    public function toArray(TemplateKind $kind): array
+    {
+        return array_values(array_map(fn (SectionType $section): array => [
+            'nom' => $section->name,
+            'libelle' => $section->label,
+            'obligatoire' => $this->isRequired($kind, $section->name),
+            'illustration' => BlockIllustrations::idFor($section->illustration ?? $section->name),
+        ], $this->forKind($kind)));
+    }
 }

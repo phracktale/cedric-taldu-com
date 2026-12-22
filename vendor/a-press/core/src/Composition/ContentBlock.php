@@ -39,6 +39,25 @@ final class ContentBlock
         return $blocs === [] ? Block::listFromJson($this->blocksJson[$this->referenceLocale] ?? null) : $blocs;
     }
 
+    /**
+     * Les mêmes blocs, tels que stockés : ce qu'une page en recopie.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function nodes(string $locale): array
+    {
+        foreach ([$locale, $this->referenceLocale] as $langue) {
+            $noeuds = json_decode($this->blocksJson[$langue] ?? '', true);
+            $noeuds = is_array($noeuds) ? Composition::fromStored($noeuds) : [];
+
+            if ($noeuds !== []) {
+                return $noeuds;
+            }
+        }
+
+        return [];
+    }
+
     public function rawJson(string $locale): string
     {
         return $this->blocksJson[$locale] ?? '';

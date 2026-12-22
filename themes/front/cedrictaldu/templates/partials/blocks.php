@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 use App\Domain\Catalog\Media;
 use APress\Core\Composition\Block;
+use APress\Core\Composition\Composition;
 use App\Domain\Locale;
 
 /** @var list<Block> $blocks */
@@ -31,6 +32,9 @@ $locale = $data['locale'];
 $medias = is_array($data['medias'] ?? null) ? $data['medias'] : [];
 /** @var APress\Core\Composition\BlockRegistry $types types de blocs du site, partagés par la vue */
 $types = $data['blockTypes'];
+
+/** @var array<string, mixed> $page données de la page, pour une section rangée dans une structure */
+$page = is_array($data['pageData'] ?? null) ? $data['pageData'] : [];
 
 /** Ramène une valeur à une liste blanche ; le premier élément est le défaut. */
 $parmi = static fn (string $valeur, array $autorises): string
@@ -59,7 +63,13 @@ $choix = static fn (Block $b, string $prop): string => $parmi(
 );
 ?>
 <?php foreach ($blocks as $block) : ?>
-  <?php if ($block->type === 'text') : ?>
+  <?php $section = Composition::fieldOf(['type' => $block->type]); ?>
+  <?php if ($section !== null) : ?>
+    <?php if (in_array($section, $page['sections'] ?? [], true)) : ?>
+      <?= $partial('sections/page/' . $section, $page) ?>
+    <?php endif; ?>
+
+  <?php elseif ($block->type === 'text') : ?>
     <div class="bloc bloc-texte"><?= richText($block->text('content')) ?></div>
 
   <?php elseif ($block->type === 'heading') : ?>
@@ -144,12 +154,12 @@ $choix = static fn (Block $b, string $prop): string => $parmi(
     <?php $nb = $parmi($block->text('count', '2'), ['2', '3', '4']); ?>
     <?php $gap = $parmi($block->text('gap', 'md'), ['sm', 'md', 'lg']); ?>
     <div class="bloc bloc-colonnes bloc-colonnes--<?= e($nb) ?> bloc-gap--<?= e($gap) ?> bloc-ratio--<?= e($choix($block, 'ratio')) ?>">
-      <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null]) ?>
+      <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null, 'pageData' => $page]) ?>
     </div>
 
   <?php elseif ($block->type === 'column') : ?>
     <div class="bloc-colonne">
-      <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null]) ?>
+      <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null, 'pageData' => $page]) ?>
     </div>
 
   <?php elseif ($block->type === 'section') : ?>
@@ -159,7 +169,7 @@ $choix = static fn (Block $b, string $prop): string => $parmi(
     <section class="bloc bloc-section bloc-pad--<?= e($pad) ?> bloc-max--<?= e($largeur) ?> bloc-couleur--<?= e($choix($block, 'background')) ?> bloc-ton--<?= e($choix($block, 'tone')) ?> bloc-align--<?= e($choix($block, 'align')) ?> bloc-voile--<?= e($image instanceof Media ? $choix($block, 'overlay') : 'none') ?>">
       <?= $partial('partials/bloc-fond', ['media' => $image, 'locale' => $locale, 'label' => '']) ?>
       <div class="bloc-section-contenu">
-        <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null]) ?>
+        <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null, 'pageData' => $page]) ?>
       </div>
     </section>
   <?php endif; ?>

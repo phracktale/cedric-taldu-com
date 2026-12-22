@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controller\Admin;
 
-use APress\Core\Composition\BlockIllustrations;
 use APress\Core\Composition\SectionRegistry;
 use APress\Core\Composition\Template;
 use APress\Core\Composition\TemplateKind;
@@ -175,20 +174,10 @@ final class TemplateController
 
     private function fiche(Request $request, Template $template, ?string $erreur = null, int $status = 200): Response
     {
-        $sections = [];
-        foreach ($this->sections->forKind($template->kind) as $section) {
-            $sections[] = [
-                'nom' => $section->name,
-                'libelle' => $section->label,
-                'obligatoire' => $this->sections->isRequired($template->kind, $section->name),
-                'illustration' => BlockIllustrations::idFor($section->illustration ?? $section->name),
-            ];
-        }
-
         return $this->chrome->page($request, 'admin/templates/edition', [
             'titre' => 'Template',
             'template' => $template,
-            'sections' => $sections,
+            'sections' => $this->sections->toArray($template->kind),
             'bibliotheque' => $this->shelf->all($request->basePath),
             'erreur' => $erreur,
         ], $status);

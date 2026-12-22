@@ -9,6 +9,7 @@ use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use App\Domain\Catalog\ImageBreakpoints;
 use App\Domain\Catalog\PrintSettings;
+use App\Domain\Editorial\Page;
 use App\Repository\SettingRepository;
 use APress\Core\Response;
 use APress\Core\Rule;
@@ -319,7 +320,7 @@ final class MediaController
         foreach ($this->pages->findAll() as $page) {
             $translations = is_array($page['translations'] ?? null) ? $page['translations'] : [];
             $fr = is_array($translations['fr'] ?? null) ? $translations['fr'] : [];
-            $code = is_string($page['code'] ?? null) ? $page['code'] : '';
+            $code = Page::documentKeyOf((int) $page['id'], is_string($page['code'] ?? null) ? $page['code'] : null);
 
             $documents[] = [
                 'id' => is_int($page['id'] ?? null) ? $page['id'] : 0,

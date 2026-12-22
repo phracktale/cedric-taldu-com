@@ -267,6 +267,24 @@ l'éditeur de page.
 applique « Rubrique générique », modifier une template n'affecte aucune page
 existante, et changer la template d'une page avertit avant d'écraser.
 
+**Livré le 2026-12-22**, avec sept précisions :
+
+- La composition d'une page se lit dans `page_translations.blocks`, sections comprises. Une
+  page d'avant ce lot n'y a que des blocs : elle garde sa mise en page (titre, couverture,
+  contenu, blocs, document), sans reprise de données. Le réglage `template.page` ne sert plus.
+- À la copie, les blocs de bibliothèque de la template sont recopiés eux aussi. Posés à la
+  main dans une page, ils restent des références, comme sur l'accueil.
+- L'adresse d'une page libre est `/{langue}/{slug}`, sans les slugs de ses pages parentes. Un
+  slug déjà pris, par une page ou par une route du site ou d'une extension, est numéroté. En
+  changer crée la redirection 301.
+- La hiérarchie sert la liste, le fil d'Ariane et la section « Pages de la rubrique ».
+- Une page naît non publiée. Les cinq pages à code fixe gardent leur adresse et ne se
+  suppriment pas. Une page supprimée se restaure depuis l'historique.
+- Une page qui porte le formulaire de contact n'est jamais générée en statique (horodatage
+  signé) ; ses messages arrivent avec les autres.
+- `event_date`, `event_place` et `published_at` arrivent au lot T5, avec les actus. Le menu ne
+  propose encore que les pages fixes : une page libre s'y pose par un lien direct.
+
 ### Lot T5 — Migration des contenus
 `feature/migration-contenus` · site seul
 

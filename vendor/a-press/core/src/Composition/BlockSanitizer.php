@@ -22,7 +22,7 @@ final class BlockSanitizer
     /** Garde-fous : un document raisonnable, pas une bombe de récursion. */
     private const MAX_BLOCKS_PER_LEVEL = 200;
     /** Niveaux de structure ; editeur.js porte la même valeur. */
-    private const MAX_DEPTH = 3;
+    public const MAX_DEPTH = 3;
 
     public function __construct(
         private readonly HtmlSanitizer $html,

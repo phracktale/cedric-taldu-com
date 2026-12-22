@@ -28,7 +28,7 @@ $cover = $data['cover'] ?? null;
 <?php if ($page->hasAttachment()) : ?>
 <p class="page-pdf">
   <a class="btn btn-vide" target="_blank" rel="noopener"
-     href="<?= attr($url->route('page.document', ['code' => $page->code])) ?>">
+     href="<?= attr($url->route('page.document', ['code' => $page->documentKey()])) ?>">
     <?php if ($page->code === 'booklet') : ?><?= $t('page.download_booklet') ?><?php elseif ($page->code === 'terms') : ?><?= $t('page.download_pdf') ?><?php else : ?><?= $t('page.download_document') ?><?php endif; ?>
   </a>
 </p>

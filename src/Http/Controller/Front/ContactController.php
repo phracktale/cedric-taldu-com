@@ -26,9 +26,9 @@ use App\Service\I18n\UrlGenerator;
 use App\Service\Mail\ContactMailer;
 use App\Service\Spam\SpamGuard;
 use App\Service\Spam\SpamSignals;
-use App\Service\Spam\FormTimestamp;
 use App\Service\Newsletter\Newsletter;
 use App\Service\View\Chrome;
+use App\Service\View\ContactFormView;
 
 /**
  * Formulaire de contact, général ou rattaché à une œuvre (02-front §6, §4.6).
@@ -44,12 +44,6 @@ use App\Service\View\Chrome;
  */
 final class ContactController
 {
-    /** Champ appât : rempli par un robot, invisible pour un humain (06-securite §6.1). */
-    private const HONEYPOT = 'site_web';
-
-    /** Champ caché portant l'horodatage signé (06-securite §6.2). */
-    private const TIMESTAMP = 'ts';
-
     private const MESSAGE_MAX = 3000;
 
     public function __construct(
@@ -58,7 +52,7 @@ final class ContactController
         private readonly ContactMessageRepository $messages,
         private readonly ArtworkRepository $artworks,
         private readonly SpamGuard $spamGuard,
-        private readonly FormTimestamp $timestamp,
+        private readonly ContactFormView $form,
         private readonly ContactMailer $mailer,
         private readonly Validator $validator,
         private readonly UrlGenerator $url,
@@ -87,12 +81,8 @@ final class ContactController
             ...$this->chrome->base($request, $locale),
             'metaTitle' => 'Contact',
             ...$this->chrome->templateData('contact', $locale),
-            'contactPage' => $this->chrome->contactPage(),
+            ...$this->form->data($locale),
             'localeSwitch' => $this->url->localeAlternates('contact.form', $paramsByLocale),
-            'submitUrl' => $this->url->route('contact.submit', ['locale' => $locale->value]),
-            'honeypot' => self::HONEYPOT,
-            'timestampField' => self::TIMESTAMP,
-            'timestamp' => $this->timestamp->issue(),
             'artwork' => $artwork,
             'artworkSlug' => $artwork?->slug($locale)->value,
             'sent' => $request->query('envoye') === '1',
@@ -106,8 +96,8 @@ final class ContactController
         $locale = self::locale($request);
 
         $verdict = $this->spamGuard->evaluate(new SpamSignals(
-            honeypot: $request->input(self::HONEYPOT) ?? '',
-            timestamp: $request->input(self::TIMESTAMP) ?? '',
+            honeypot: $request->input(ContactFormView::HONEYPOT) ?? '',
+            timestamp: $request->input(ContactFormView::TIMESTAMP) ?? '',
             clientIp: $request->clientIp,
             message: $request->input('message') ?? '',
             locale: $locale,
@@ -236,11 +226,7 @@ final class ContactController
             ...$this->chrome->base($request, $locale),
             'metaTitle' => 'Contact',
             ...$this->chrome->templateData('contact', $locale),
-            'contactPage' => $this->chrome->contactPage(),
-            'submitUrl' => $this->url->route('contact.submit', ['locale' => $locale->value]),
-            'honeypot' => self::HONEYPOT,
-            'timestampField' => self::TIMESTAMP,
-            'timestamp' => $this->timestamp->issue(),
+            ...$this->form->data($locale),
             'artwork' => $artwork,
             'artworkSlug' => $artwork?->slug($locale)->value,
             'sent' => false,
