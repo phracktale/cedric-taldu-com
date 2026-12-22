@@ -19,6 +19,9 @@ use LogicException;
  */
 final class BlockRegistry
 {
+    /** Rubriques de la palette livrées avec le cœur, dans leur ordre d'affichage. */
+    private const CATEGORIES = ['structure' => 'Structure', 'base' => 'Blocs', 'dynamique' => 'Contenus du site'];
+
     /** @var array<string, BlockType> */
     private array $types = [];
 
@@ -73,11 +76,26 @@ final class BlockRegistry
     /**
      * Définitions au format de l'éditeur.
      *
-     * @return array<string, array{label: string, icon: string, category: string, allowChildren: bool, schema: array<string, Schema>}>
+     * @return array<string, array{label: string, icon: string, category: string, illustration: string, parent: string|null, allowChildren: bool, schema: array<string, Schema>}>
      */
     public function toArray(): array
     {
         return array_map(static fn (BlockType $type): array => $type->toArray(), $this->types);
+    }
+
+    /**
+     * Rubriques de la palette qui ont au moins un bloc : clef → libellé.
+     *
+     * @return array<string, string>
+     */
+    public function categories(): array
+    {
+        $presentes = [];
+        foreach ($this->types as $type) {
+            $presentes[$type->category] = self::CATEGORIES[$type->category] ?? mb_convert_case($type->category, MB_CASE_TITLE);
+        }
+
+        return [...array_intersect_key(self::CATEGORIES, $presentes), ...$presentes];
     }
 
     /**

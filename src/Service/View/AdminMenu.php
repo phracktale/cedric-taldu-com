@@ -71,7 +71,6 @@ final class AdminMenu
                 ['chemin' => '/admin/pages', 'libelle' => 'Pages'],
                 ['chemin' => '/admin/contact', 'libelle' => 'Contact'],
                 ['chemin' => '/admin/actus', 'libelle' => 'Actus'],
-                ['chemin' => '/admin/blocs', 'libelle' => 'Blocs'],
             ]],
             ['label' => 'Boutique', 'items' => [
                 ['chemin' => '/admin/galeries', 'libelle' => 'Galeries'],
@@ -88,6 +87,7 @@ final class AdminMenu
                 ['chemin' => '/admin/apparence', 'libelle' => 'Apparence'],
                 ['chemin' => '/admin/menu', 'libelle' => 'Menu'],
                 ['chemin' => '/admin/templates', 'libelle' => 'Templates'],
+                ['chemin' => '/admin/blocs', 'libelle' => 'Blocs'],
                 ['chemin' => '/admin/ecoindex', 'libelle' => 'EcoIndex'],
                 // Thèmes (lot 4) et extensions (lot 2) A-Press.
                 ['chemin' => '/admin/themes', 'libelle' => 'Thèmes'],

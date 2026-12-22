@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Content;
 
-use APress\Core\Composition\SectionRegistry;
+use APress\Core\Composition\CompositionSanitizer;
 use APress\Core\Composition\TemplateNotFound;
 use APress\Core\Composition\TemplateRepository;
 use App\Repository\Admin\RevisionRepository;
@@ -18,24 +18,24 @@ final class TemplateEditor
 {
     public function __construct(
         private readonly TemplateRepository $templates,
-        private readonly SectionRegistry $sections,
+        private readonly CompositionSanitizer $sanitizer,
         private readonly RevisionRepository $revisions,
     ) {
     }
 
     /**
-     * @param array<mixed> $composition clefs de sections et de blocs, validées ici
+     * @param array<mixed> $composition arbre de blocs, validé ici
      * @param string       $action      update | restore
      */
     public function save(int $id, string $title, array $composition, ?int $userId, DateTimeImmutable $now, string $action = 'update'): void
     {
         $avant = $this->templates->find($id) ?? throw new TemplateNotFound('Template inconnue.');
-        $composition = $this->sections->normalize($avant->kind, $composition);
+        $composition = $this->sanitizer->sanitize($avant->kind, $composition);
 
         // Refusée si la template est archivée : rien n'entre alors dans l'historique.
         $this->templates->update($id, $title, $composition, $now);
 
-        if ($avant->title === $title && $avant->composition === $composition) {
+        if ($avant->title === $title && $avant->composition == $composition) {
             return;
         }
 

@@ -17,7 +17,7 @@ use PDO;
  */
 final class ContentBlockRepository implements BlockLibrary
 {
-    private const SELECT_IN = 'SELECT id, name, blocks_fr, blocks_en FROM content_blocks WHERE id IN (%s)';
+    private const SELECT_IN = 'SELECT id, name, illustration_media_id, blocks_fr, blocks_en FROM content_blocks WHERE id IN (%s)';
 
     /**
      * @param (Closure(): ?int)|null $actor auteur d'une modification (historique)
@@ -35,7 +35,7 @@ final class ContentBlockRepository implements BlockLibrary
      */
     public function all(): array
     {
-        $statement = $this->pdo->query('SELECT id, name, blocks_fr, blocks_en FROM content_blocks ORDER BY name, id');
+        $statement = $this->pdo->query('SELECT id, name, illustration_media_id, blocks_fr, blocks_en FROM content_blocks ORDER BY name, id');
 
         $blocs = [];
         foreach ($statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
@@ -97,16 +97,18 @@ final class ContentBlockRepository implements BlockLibrary
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function update(int $id, string $name, string $blocksFr, string $blocksEn, DateTimeImmutable $now): void
+    public function update(int $id, string $name, string $blocksFr, string $blocksEn, DateTimeImmutable $now, ?int $illustrationId = null): void
     {
-        $this->keepPrevious($id, 'update', $now, ['name' => $name, 'blocks_fr' => $blocksFr,
+        $this->keepPrevious($id, 'update', $now, ['name' => $name, 'illustration_media_id' => $illustrationId, 'blocks_fr' => $blocksFr,
             'blocks_en' => $blocksEn === '[]' ? null : $blocksEn]);
 
         $statement = $this->pdo->prepare(
-            'UPDATE content_blocks SET name = :name, blocks_fr = :fr, blocks_en = :en, updated_at = :now WHERE id = :id'
+            'UPDATE content_blocks SET name = :name, illustration_media_id = :illustration,
+                    blocks_fr = :fr, blocks_en = :en, updated_at = :now WHERE id = :id'
         );
         $statement->execute([
             'name' => $name,
+            'illustration' => $illustrationId,
             'fr' => $blocksFr,
             'en' => $blocksEn === '[]' ? null : $blocksEn,
             'now' => $now->format('Y-m-d H:i:s'),
@@ -126,21 +128,24 @@ final class ContentBlockRepository implements BlockLibrary
      * recrée sous le même identifiant s'il a été supprimé, pour que ses
      * placements (`block:{id}`) le retrouvent.
      *
-     * @param array{name: string, blocks_fr: string|null, blocks_en: string|null} $state
+     * @param array{name: string, illustration_media_id: int|null, blocks_fr: string|null, blocks_en: string|null} $state
      */
     public function restore(int $id, array $state, DateTimeImmutable $now): void
     {
         $this->keepPrevious($id, 'restore', $now, $state);
 
         $statement = $this->pdo->prepare(
-            'INSERT INTO content_blocks (id, name, blocks_fr, blocks_en, created_at, updated_at)
-             VALUES (:id, :name, :fr, :en, :now, :now2)
-             ON DUPLICATE KEY UPDATE name = VALUES(name), blocks_fr = VALUES(blocks_fr),
+            'INSERT INTO content_blocks (id, name, illustration_media_id, blocks_fr, blocks_en, created_at, updated_at)
+             VALUES (:id, :name, (SELECT id FROM media WHERE id = :illustration), :fr, :en, :now, :now2)
+             ON DUPLICATE KEY UPDATE name = VALUES(name), illustration_media_id = VALUES(illustration_media_id),
+                                     blocks_fr = VALUES(blocks_fr),
                                      blocks_en = VALUES(blocks_en), updated_at = VALUES(updated_at)'
         );
         $statement->execute([
             'id' => $id,
             'name' => $state['name'],
+            // Image supprimée depuis : le bloc revient sans elle.
+            'illustration' => $state['illustration_media_id'],
             'fr' => $state['blocks_fr'],
             'en' => $state['blocks_en'],
             'now' => $now->format('Y-m-d H:i:s'),
@@ -152,7 +157,7 @@ final class ContentBlockRepository implements BlockLibrary
      * Garde l'état actuel du bloc avant qu'il change (rien s'il n'existe pas,
      * ou si le nouvel état est identique).
      *
-     * @param array{name: string, blocks_fr: string|null, blocks_en: string|null}|null $next
+     * @param array{name: string, illustration_media_id: int|null, blocks_fr: string|null, blocks_en: string|null}|null $next
      */
     private function keepPrevious(int $id, string $action, DateTimeImmutable $now, ?array $next): void
     {
@@ -160,10 +165,10 @@ final class ContentBlockRepository implements BlockLibrary
             return;
         }
 
-        $statement = $this->pdo->prepare('SELECT name, blocks_fr, blocks_en FROM content_blocks WHERE id = :id');
+        $statement = $this->pdo->prepare('SELECT name, illustration_media_id, blocks_fr, blocks_en FROM content_blocks WHERE id = :id');
         $statement->execute(['id' => $id]);
 
-        /** @var array{name: string, blocks_fr: string|null, blocks_en: string|null}|false $current */
+        /** @var array{name: string, illustration_media_id: int|null, blocks_fr: string|null, blocks_en: string|null}|false $current */
         $current = $statement->fetch(PDO::FETCH_ASSOC);
 
         if ($current === false || $current === $next) {
@@ -191,6 +196,6 @@ final class ContentBlockRepository implements BlockLibrary
         return new ContentBlock((int) $ligne['id'], (string) $ligne['name'], [
             'fr' => $json($ligne['blocks_fr'] ?? null),
             'en' => $json($ligne['blocks_en'] ?? null),
-        ]);
+        ], illustrationId: is_numeric($ligne['illustration_media_id'] ?? null) ? (int) $ligne['illustration_media_id'] : null);
     }
 }

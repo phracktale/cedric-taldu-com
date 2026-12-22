@@ -182,6 +182,8 @@ final class MediaAdminRepository
             ['post', 'couverture', "SELECT p.id, NULL AS ref, t.title FROM posts p
                 LEFT JOIN post_translations t ON t.post_id = p.id AND t.locale = 'fr'
                 WHERE p.cover_media_id = :id ORDER BY p.id"],
+            ['block', 'illustration', 'SELECT id, NULL AS ref, name AS title FROM content_blocks
+                WHERE illustration_media_id = :id ORDER BY id'],
         ];
 
         foreach ($requetes as [$type, $role, $sql]) {

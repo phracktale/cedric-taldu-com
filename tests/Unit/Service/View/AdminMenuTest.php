@@ -40,10 +40,12 @@ final class AdminMenuTest extends TestCase
         $groupes = AdminMenu::groups(self::BOUTIQUE);
 
         $this->assertSame(['Contenus', 'Boutique', 'Modules', 'Paramètres'], array_column($groupes, 'label'));
-        $this->assertSame(['Médiathèque', 'Accueil', 'Pages', 'Contact', 'Actus', 'Blocs'], $this->libelles($groupes[0]));
+        $this->assertSame(['Médiathèque', 'Accueil', 'Pages', 'Contact', 'Actus'], $this->libelles($groupes[0]));
         $this->assertSame(['Galeries', 'Œuvres', 'Mise en page', null, 'Facturation', 'Commandes', 'Livraisons'], $this->libelles($groupes[1]));
         $this->assertSame(['Messages', 'Newsletter'], array_slice($this->libelles($groupes[2]), 0, 2));
         $this->assertSame(['Apparence', 'Menu'], array_values(array_intersect($this->libelles($groupes[3]), ['Apparence', 'Menu'])));
+        // Spec 12, lot T3 : la bibliothèque de blocs suit les templates.
+        $this->assertSame(['Templates', 'Blocs'], array_values(array_intersect($this->libelles($groupes[3]), ['Templates', 'Blocs'])));
         // Historique des versions (demande du 2026-09-30), en fin de Paramètres.
         $this->assertSame('Historique', array_slice($this->libelles($groupes[3]), -1)[0]);
         // L'impression (boutique) se range dans Paramètres, avant la gestion des extensions.

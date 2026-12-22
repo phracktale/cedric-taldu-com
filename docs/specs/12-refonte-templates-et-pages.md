@@ -240,6 +240,21 @@ affichant nom et illustration. Fin du grisage, sauf sections liées à un champ.
 une cellule, chaque élément de la palette et de la composition porte son nom et
 son illustration, et seules les sections de champ restent uniques.
 
+**Livré le 2026-12-22**, avec cinq précisions :
+
+- L'éditeur de blocs devient **l'éditeur unique** : templates, blocs de bibliothèque,
+  pages et actus. Il vit dans le cœur (`assets/editeur.js`, `assets/editeur.css`,
+  gabarit `admin/composition/editeur`).
+- Une composition de template est un arbre de blocs, le format des pages : la copie du
+  lot T4 est directe. S'y ajoutent les nœuds `field:{section}` et `library`. Les
+  compositions en clefs du lot T2 se relisent telles quelles.
+- Une colonne est une vraie cellule (type `column`) qui accueille plusieurs éléments.
+  Les anciens contenus, posés directement dans les colonnes, se rendent comme avant.
+- Trois niveaux de structure au plus, une colonne n'en comptant pas un ; l'éditeur
+  l'explique au lieu de laisser l'enregistrement effacer.
+- `Contenus › Accueil` et `Boutique › Mise en page` gardent l'ancien compositeur, avec
+  son grisage et sa section « Blocs », jusqu'à leur remplacement (T4 et T5).
+
 ### Lot T4 — Le type de page et la copie de template
 `feature/pages-typees` · cœur **0.22.0** + site
 

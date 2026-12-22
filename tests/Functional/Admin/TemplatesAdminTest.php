@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
+use APress\Core\Composition\Composition;
 use APress\Core\Composition\TemplateKind;
 use APress\Core\Repository\PdoTemplateRepository;
 use Tests\Support\AdminTestCase;
+use Tests\Support\Factory\MediaFactory;
 use Tests\Support\Factory\UserFactory;
 
 /**
@@ -36,7 +38,7 @@ final class TemplatesAdminTest extends AdminTestCase
             $this->assertStringContainsString($titre, $corps);
         }
         $this->assertStringContainsString('href="' . self::ADMIN . '/nouvelle"', $corps);
-        $this->assertStringNotContainsString('data-composer', $corps);
+        $this->assertStringNotContainsString('data-block-editor', $corps);
     }
 
     public function test_une_template_livree_ne_propose_qu_editer(): void
@@ -64,7 +66,8 @@ final class TemplatesAdminTest extends AdminTestCase
         $this->assertSame($this->templates->defaultFor(TemplateKind::Rubrique)->composition, $template->composition);
 
         $corps = $this->requete('GET', self::ADMIN . '/' . $id)->body;
-        $this->assertStringContainsString('data-composer-zone', $corps);
+        $this->assertStringContainsString('data-block-editor', $corps);
+        $this->assertStringContainsString('name="composition"', $corps);
         $this->assertStringContainsString('value="Portfolio"', $corps);
         $this->assertStringContainsString('Pages de la rubrique', $corps);
     }
@@ -84,20 +87,39 @@ final class TemplatesAdminTest extends AdminTestCase
         $id = $this->creer();
         $this->postAvecJeton('/cedric-taldu/admin/blocs', ['nom' => 'Encart', 'modele' => 'cta']);
         $bloc = (int) $this->pdo->query('SELECT MAX(id) FROM content_blocks')->fetchColumn();
-        $pose = ['type' => 'block', 'ref' => (string) $bloc];
+        $pose = ['type' => 'library', 'props' => ['ref' => (string) $bloc]];
+        $corps = ['type' => 'field:body'];
+        $colonnes = ['id' => 'c', 'type' => 'columns', 'props' => ['count' => '2'], 'children' => [
+            ['id' => 'g', 'type' => 'column', 'children' => [$corps, $pose]],
+            ['id' => 'd', 'type' => 'column', 'children' => [$pose, ['type' => 'evil']]],
+        ]];
 
         $this->assertSame(302, $this->postAvecJeton(self::ADMIN . '/' . $id, [
             'titre' => 'Dossier',
-            'composition' => json_encode([$pose, ['type' => 'body'], ['type' => 'evil'], $pose, ['type' => 'body']], JSON_THROW_ON_ERROR),
+            'composition' => json_encode([$pose, $colonnes, $corps, ['type' => 'field:evil']], JSON_THROW_ON_ERROR),
         ])->status);
 
         $template = $this->templates->find($id);
         $this->assertSame('Dossier', $template?->title);
-        // Bloc posé deux fois, section inconnue retirée, titre obligatoire remis.
-        $this->assertSame(['block:' . $bloc, 'header', 'body', 'block:' . $bloc], $template->composition);
+        // Bloc posé trois fois, inconnus retirés, titre obligatoire remis avant le contenu.
+        $this->assertSame(['library', 'field:header', 'columns'], array_column($template->composition, 'type'));
+        $this->assertSame(['header', 'body'], Composition::fields($template->composition));
+        $this->assertSame([$pose], $template->composition[2]['children'][1]['children']);
+    }
 
-        $corps = $this->requete('GET', self::ADMIN . '/' . $id)->body;
-        $this->assertSame(2, substr_count($corps, 'href="/cedric-taldu/admin/blocs/' . $bloc . '"'));
+    public function test_l_editeur_recoit_la_bibliotheque_avec_ses_illustrations(): void
+    {
+        $media = (new MediaFactory($this->pdo))->named('encart-vignette')->create();
+        $this->pdo->prepare(
+            "INSERT INTO content_blocks (name, blocks_fr, illustration_media_id, created_at, updated_at) VALUES ('Encart', '[]', :m, NOW(), NOW())"
+        )->execute(['m' => $media]);
+
+        $corps = html_entity_decode($this->requete('GET', self::ADMIN . '/' . $this->creer())->body, ENT_QUOTES | ENT_HTML5);
+
+        $this->assertStringContainsString('"nom":"Encart"', $corps);
+        $this->assertStringContainsString('encart-vignette-320.jpg', $corps);
+        $this->assertStringContainsString('"nom":"header","libelle":"Titre","obligatoire":true,"illustration":"ill-header"', $corps);
+        $this->assertStringContainsString('<symbol id="ill-hero"', $corps);
     }
 
     public function test_archiver_masque_restaurer_remet_et_supprimer_efface(): void
@@ -138,7 +160,7 @@ final class TemplatesAdminTest extends AdminTestCase
     {
         $id = $this->creer();
         $origine = $this->templates->find($id)?->composition;
-        $this->postAvecJeton(self::ADMIN . '/' . $id, ['titre' => 'Autre', 'composition' => '[{"type":"body"},{"type":"header"}]']);
+        $this->postAvecJeton(self::ADMIN . '/' . $id, ['titre' => 'Autre', 'composition' => '[{"type":"field:body"},{"type":"field:header"}]']);
 
         $this->assertStringContainsString('Template « Dossier de presse »', $this->requete('GET', '/cedric-taldu/admin/historique')->body);
         $version = (int) $this->pdo->query("SELECT MAX(id) FROM revisions WHERE subject_type = 'template'")->fetchColumn();
@@ -150,13 +172,13 @@ final class TemplatesAdminTest extends AdminTestCase
 
     public function test_les_templates_livrees_portent_les_sections_propres_au_site(): void
     {
-        $this->assertSame(['header', 'cover', 'body', 'pdf'], $this->templates->defaultFor(TemplateKind::Page)->composition);
-        $this->assertSame(['header', 'body', 'form', 'map', 'rgpd'], $this->templates->defaultFor(TemplateKind::Contact)->composition);
+        $this->assertSame(['header', 'cover', 'body', 'pdf'], Composition::fields($this->templates->defaultFor(TemplateKind::Page)->composition));
+        $this->assertSame(['header', 'body', 'form', 'map', 'rgpd'], Composition::fields($this->templates->defaultFor(TemplateKind::Contact)->composition));
     }
 
     public function test_un_titre_hostile_est_affiche_inerte(): void
     {
-        $this->templates->create('"><script>alert(1)</script>', TemplateKind::Page, ['header'], $this->horloge->now());
+        $this->templates->create('"><script>alert(1)</script>', TemplateKind::Page, [Composition::field('header')], $this->horloge->now());
 
         $corps = $this->requete('GET', self::ADMIN)->body;
 

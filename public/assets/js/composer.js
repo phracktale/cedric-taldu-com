@@ -56,10 +56,8 @@ function monter(racine) {
     racine.querySelectorAll('[data-composer-source]').forEach((source) => {
       const donnee = JSON.parse(source.dataset.item);
       const cle = cleDe(donnee);
-      // Un « Nouveau bloc » crée un bloc à chaque ajout : jamais grisé. Dans une
-      // template (data-unique="sections"), un bloc se pose autant de fois qu'on veut.
+      // Un « Nouveau bloc » crée un bloc à chaque ajout : jamais grisé.
       const deja = donnee.type !== 'new' && zones.some((z) => z.dataset.unique !== undefined
-        && !(z.dataset.unique === 'sections' && donnee.type === 'block')
         && [...z.querySelectorAll('[data-composer-entry]')].some((li) => cleDe(JSON.parse(li.dataset.item)) === cle));
       source.classList.toggle('composer-source--prise', deja);
       source.querySelector('button')?.toggleAttribute('disabled', deja);

@@ -23,6 +23,8 @@ final class BlockType
     /**
      * @param string                $category rubrique de la palette
      * @param array<string, Schema> $schema   props, par nom
+     * @param string|null           $parent   seul type où ce bloc se pose (une colonne dans des colonnes) ; absent alors de la palette
+     * @param string|null           $illustration vignette (BlockIllustrations::NAMES), celle du nom à défaut
      */
     public function __construct(
         public readonly string $name,
@@ -32,6 +34,8 @@ final class BlockType
         public readonly array $schema,
         public readonly bool $allowChildren = false,
         public readonly BlockFamily $family = BlockFamily::Baked,
+        public readonly ?string $parent = null,
+        public readonly ?string $illustration = null,
     ) {
         if (preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D', $name) !== 1) {
             throw new InvalidArgumentException(sprintf('Nom de type de bloc invalide : « %s ».', $name));
@@ -66,7 +70,7 @@ final class BlockType
     /**
      * Forme attendue par l'éditeur.
      *
-     * @return array{label: string, icon: string, category: string, allowChildren: bool, schema: array<string, Schema>}
+     * @return array{label: string, icon: string, category: string, illustration: string, parent: string|null, allowChildren: bool, schema: array<string, Schema>}
      */
     public function toArray(): array
     {
@@ -74,6 +78,8 @@ final class BlockType
             'label' => $this->label,
             'icon' => $this->icon,
             'category' => $this->category,
+            'illustration' => BlockIllustrations::idFor($this->illustration ?? $this->name),
+            'parent' => $this->parent,
             'allowChildren' => $this->allowChildren,
             'schema' => $this->schema,
         ];

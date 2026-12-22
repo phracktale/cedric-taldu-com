@@ -97,6 +97,7 @@ final class HistoryController
         } elseif ($version['type'] === 'content_block' && is_array($etat) && is_string($etat['name'] ?? null)) {
             $this->blocks->restore((int) $version['key'], [
                 'name' => $etat['name'],
+                'illustration_media_id' => is_int($etat['illustration_media_id'] ?? null) ? $etat['illustration_media_id'] : null,
                 'blocks_fr' => is_string($etat['blocks_fr'] ?? null) ? $etat['blocks_fr'] : null,
                 'blocks_en' => is_string($etat['blocks_en'] ?? null) ? $etat['blocks_en'] : null,
             ], $now);

@@ -21,6 +21,7 @@ final class BlockSanitizer
 {
     /** Garde-fous : un document raisonnable, pas une bombe de récursion. */
     private const MAX_BLOCKS_PER_LEVEL = 200;
+    /** Niveaux de structure ; editeur.js porte la même valeur. */
     private const MAX_DEPTH = 3;
 
     public function __construct(
@@ -36,16 +37,30 @@ final class BlockSanitizer
     public function sanitizeJson(?string $json): string
     {
         $decoded = json_decode((string) $json, true);
-        $blocks = is_array($decoded) ? $this->cleanList($decoded, 0) : [];
+        $blocks = is_array($decoded) ? $this->cleanList($decoded, 0, null, null) : [];
 
         return (string) json_encode($blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**
-     * @param  array<mixed> $items
+     * Arbre de blocs où $special rend, à tout niveau, les nœuds que le registre
+     * ne connaît pas (sections et bibliothèque d'une composition), ou null.
+     *
+     * @param  array<mixed> $nodes
+     * @param  callable(array<mixed>): (array<string, mixed>|null) $special
      * @return list<array<string, mixed>>
      */
-    private function cleanList(array $items, int $depth): array
+    public function sanitizeTree(array $nodes, callable $special): array
+    {
+        return $this->cleanList($nodes, 0, null, $special);
+    }
+
+    /**
+     * @param  array<mixed> $items
+     * @param  (callable(array<mixed>): (array<string, mixed>|null))|null $special
+     * @return list<array<string, mixed>>
+     */
+    private function cleanList(array $items, int $depth, ?string $parent, ?callable $special): array
     {
         $clean = [];
 
@@ -54,7 +69,7 @@ final class BlockSanitizer
                 break;
             }
 
-            $block = $this->cleanBlock($item, $depth);
+            $block = $this->cleanBlock($item, $depth, $parent, $special);
 
             if ($block !== null) {
                 $clean[] = $block;
@@ -65,9 +80,10 @@ final class BlockSanitizer
     }
 
     /**
+     * @param  (callable(array<mixed>): (array<string, mixed>|null))|null $special
      * @return array<string, mixed>|null
      */
-    private function cleanBlock(mixed $item, int $depth): ?array
+    private function cleanBlock(mixed $item, int $depth, ?string $parent, ?callable $special): ?array
     {
         if (!is_array($item)) {
             return null;
@@ -76,8 +92,13 @@ final class BlockSanitizer
         $type = $item['type'] ?? null;
         $definition = is_string($type) ? $this->registry->definition($type) : null;
 
-        // Type inconnu : rejeté (jamais rendu, jamais stocké).
+        // Type inconnu : rejeté (jamais rendu, jamais stocké), sauf nœud spécial.
         if (!is_string($type) || $definition === null) {
+            return $special === null ? null : $special($item);
+        }
+
+        // Une colonne hors de ses colonnes n'a pas de sens.
+        if ($definition->parent !== null && $definition->parent !== $parent) {
             return null;
         }
 
@@ -96,9 +117,11 @@ final class BlockSanitizer
         ];
 
         // Les enfants ne survivent que sous un conteneur et sous la profondeur max.
-        if ($definition->allowChildren && $depth < self::MAX_DEPTH) {
+        // Une cellule ne compte pas : elle n'est que l'intérieur de sa structure.
+        $cellule = $definition->parent !== null;
+        if ($definition->allowChildren && ($cellule || $depth < self::MAX_DEPTH)) {
             $children = is_array($item['children'] ?? null) ? $item['children'] : [];
-            $block['children'] = $this->cleanList($children, $depth + 1);
+            $block['children'] = $this->cleanList($children, $cellule ? $depth : $depth + 1, $type, $special);
         }
 
         return $block;

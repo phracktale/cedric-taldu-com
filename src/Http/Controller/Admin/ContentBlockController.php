@@ -10,14 +10,18 @@ use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\Composition\ContentBlock;
 use App\Repository\ContentBlockRepository;
+use App\Repository\MediaRepository;
+use App\Service\Content\BlockShelf;
+use App\Service\Media\CoverUpload;
+use App\Service\Media\Exception\UploadRejected;
 use APress\Core\Composition\BlockSanitizer;
 use App\Service\View\AdminChrome;
 use APress\Core\Composition\BlockRegistry;
 
 /**
- * Contenus › Blocs : bibliothèque de blocs réutilisables (retours du
+ * Paramètres › Blocs : bibliothèque de blocs réutilisables (retours du
  * 2026-09-25). Création depuis un modèle de section, édition dans l'éditeur
- * de blocs (contenu et design, par langue), suppression.
+ * de blocs (contenu et design, par langue), illustration, suppression.
  */
 final class ContentBlockController
 {
@@ -28,6 +32,9 @@ final class ContentBlockController
         private readonly ContentBlockRepository $blocks,
         private readonly BlockSanitizer $sanitizer,
         private readonly BlockRegistry $blockTypes,
+        private readonly BlockShelf $shelf,
+        private readonly CoverUpload $covers,
+        private readonly MediaRepository $medias,
     ) {
     }
 
@@ -54,10 +61,7 @@ final class ContentBlockController
 
     public function edit(Request $request): Response
     {
-        return $this->chrome->page($request, 'admin/blocs/edition', [
-            'titre' => 'Bloc',
-            'bloc' => $this->bloc($request),
-        ]);
+        return $this->fiche($request, $this->bloc($request));
     }
 
     public function update(Request $request): Response
@@ -65,12 +69,26 @@ final class ContentBlockController
         $bloc = $this->bloc($request);
         $nom = self::name($request->input('nom'));
 
+        try {
+            $illustration = $request->input('illustration_retirer') === '1'
+                && $request->file('illustration_fichier') === null
+                ? null
+                : $this->covers->resolve($request, 'illustration_fichier', 'illustration');
+        } catch (UploadRejected $exception) {
+            return $this->fiche($request, $bloc, $exception->reason()->message(), 422);
+        }
+
+        if ($illustration !== null && $this->medias->findByIds([$illustration]) === []) {
+            return $this->fiche($request, $bloc, 'Aucune image ne porte le numéro ' . $illustration . ' dans la médiathèque.', 422);
+        }
+
         $this->blocks->update(
             $bloc->id,
             $nom === '' ? $bloc->name : $nom,
             $this->sanitizer->sanitizeJson($request->input('blocs_fr')),
             $this->sanitizer->sanitizeJson($request->input('blocs_en')),
             $this->chrome->now(),
+            $illustration,
         );
         $this->chrome->audit()->record($this->chrome->currentUserId(), 'content_block.update', $request, 'content_block', $bloc->id);
 
@@ -89,11 +107,20 @@ final class ContentBlockController
         return RedirectResponse::to($request->basePath . '/admin/blocs');
     }
 
+    private function fiche(Request $request, ContentBlock $bloc, ?string $erreur = null, int $status = 200): Response
+    {
+        return $this->chrome->page($request, 'admin/blocs/edition', [
+            'titre' => 'Bloc',
+            'bloc' => $bloc,
+            'erreur' => $erreur,
+        ], $status);
+    }
+
     private function liste(Request $request, ?string $erreur = null, int $status = 200): Response
     {
         return $this->chrome->page($request, 'admin/blocs/index', [
             'titre' => 'Blocs',
-            'blocs' => $this->blocks->all(),
+            'blocs' => $this->shelf->all($request->basePath),
             'modeles' => $this->blockTypes->presets(),
             'erreur' => $erreur,
         ], $status);

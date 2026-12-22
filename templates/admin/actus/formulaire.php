@@ -116,11 +116,13 @@ $entreeEvenement = is_string($saisie['entree_evenement'] ?? null)
 
                     <p class="champ">
                         <label for="blocs_<?= attr($langue) ?>">Blocs après le corps (optionnel)</label>
-                        <textarea id="blocs_<?= attr($langue) ?>" name="blocs_<?= attr($langue) ?>" rows="6"
-                                  data-block-editor
-                                  data-catalog="<?= jsonAttr($data['blockTypes']->toArray()) ?>"
-                                  data-presets="<?= jsonAttr($data['blockTypes']->presets()) ?>"
-                                  data-media-picker="<?= attr($base) ?>/admin/medias/choix"><?= e($valeur('blocs', $langue, 'blocks')) ?></textarea>
+                        <?= $partial('admin/composition/editeur', [
+                            'id' => 'blocs_' . $langue,
+                            'nom' => 'blocs_' . $langue,
+                            'valeur' => $valeur('blocs', $langue, 'blocks'),
+                            'blocs' => $data['blockTypes'],
+                            'medias' => $base . '/admin/medias/choix',
+                        ]) ?>
                         <span class="champ-aide">
                             Titres, images de la médiathèque, citations, boutons, colonnes… affichés sous le corps.
                         </span>

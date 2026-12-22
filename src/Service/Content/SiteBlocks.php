@@ -21,7 +21,7 @@ final class SiteBlocks
         $registry = CoreBlocks::registry();
 
         // Réglée dans Modules › Carte interactive (retours du 2026-09-25).
-        $registry->register(new BlockType('map', 'Carte interactive', '⌖', 'layout', [
+        $registry->register(new BlockType('map', 'Carte interactive', '⌖', 'dynamique', [
             'height' => BlockType::choice('Hauteur', ['medium' => 'Moyenne', 'small' => 'Basse', 'large' => 'Haute']),
         ]));
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Contenus › Blocs : bibliothèque de blocs réutilisables (retours du
+ * Paramètres › Blocs : bibliothèque de blocs réutilisables (retours du
  * 2026-09-25). Un bloc créé ici se place par glisser-déposer dans l'accueil
  * ou dans un template (Paramètres › Templates).
  *
@@ -10,11 +10,9 @@
 
 declare(strict_types=1);
 
-use APress\Core\Composition\ContentBlock;
-
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
-/** @var list<ContentBlock> $blocs */
+/** @var list<array{id: int, nom: string, url: string, image: string|null}> $blocs */
 $blocs = is_array($data['blocs'] ?? null) ? $data['blocs'] : [];
 /** @var array<string, array{label: string}> $modeles */
 $modeles = is_array($data['modeles'] ?? null) ? $data['modeles'] : [];
@@ -25,7 +23,7 @@ $erreur = is_string($data['erreur'] ?? null) ? $data['erreur'] : null;
 
     <p class="aide">
         Des blocs à composer librement — bannière avec image, sections en colonnes, texte et
-        image, appel à l’action… — puis à placer par glisser-déposer dans l’<a href="<?= attr($base . '/admin/accueil') ?>">accueil</a>
+        image, appel à l’action… — puis à placer par glisser-déposer dans l’<a href="<?= attr($base . '/admin/accueil') ?>">accueil</a>,
         dans une <a href="<?= attr($base . '/admin/templates') ?>">template</a> ou dans une <a href="<?= attr($base . '/admin/mise-en-page') ?>">mise en page</a>. Un même bloc peut servir à plusieurs endroits.
     </p>
 
@@ -56,18 +54,24 @@ $erreur = is_string($data['erreur'] ?? null) ? $data['erreur'] : null;
     <table class="tableau">
         <thead>
             <tr>
+                <th scope="col" class="colonne-vignette">Illustration</th>
                 <th scope="col">Bloc</th>
-                <th scope="col">Clef de placement</th>
                 <th scope="col" class="colonne-actions">Actions</th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($blocs as $bloc) : ?>
             <tr>
-                <td><a href="<?= attr($base . '/admin/blocs/' . $bloc->id) ?>"><?= e($bloc->name) ?></a></td>
-                <td><code><?= e($bloc->key()) ?></code></td>
+                <td class="colonne-vignette">
+                    <?php if ($bloc['image'] !== null) : ?>
+                    <img class="ed-vignette" src="<?= attr($bloc['image']) ?>" alt="" loading="lazy">
+                    <?php else : ?>
+                    <svg class="ed-vignette" viewBox="0 0 48 32" aria-hidden="true"><use href="#ill-bloc"/></svg>
+                    <?php endif; ?>
+                </td>
+                <td><a href="<?= attr($bloc['url']) ?>"><?= e($bloc['nom']) ?></a></td>
                 <td class="colonne-actions">
-                    <a href="<?= attr($base . '/admin/blocs/' . $bloc->id) ?>">Modifier</a>
+                    <a class="bouton bouton--secondaire" href="<?= attr($bloc['url']) ?>" aria-label="Éditer « <?= attr($bloc['nom']) ?> »">Éditer</a>
                 </td>
             </tr>
             <?php endforeach; ?>

@@ -58,6 +58,23 @@ final class BlocsDesignTest extends FunctionalTestCase
         $this->assertStringNotContainsString('onload', $corps);
     }
 
+    public function test_une_colonne_rend_tout_ce_qu_elle_accueille(): void
+    {
+        $titre = static fn (string $t): array => ['type' => 'heading', 'props' => ['text' => $t, 'level' => '3']];
+        $this->composerPage([['type' => 'columns', 'props' => ['count' => '2'], 'children' => [
+            ['type' => 'column', 'children' => [$titre('Haut'), $titre('Bas')]],
+            // Contenu d'avant les colonnes : posé directement, il se rend toujours.
+            $titre('Direct'),
+        ]]]);
+
+        $corps = $this->get('/cedric-taldu/fr/a-propos')->body;
+
+        $this->assertMatchesRegularExpression(
+            '~<div class="bloc-colonne">\s*<h3 class="bloc bloc-titre">Haut</h3>\s*<h3 class="bloc bloc-titre">Bas</h3>\s*</div>\s*<h3 class="bloc bloc-titre">Direct</h3>~',
+            $corps,
+        );
+    }
+
     public function test_une_section_prend_un_fond_une_image_et_un_ton(): void
     {
         $media = (new MediaFactory($this->pdo))->named('mur-atelier')->translated('fr', 'Le mur')->create();

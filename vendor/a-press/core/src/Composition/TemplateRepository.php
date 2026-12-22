@@ -32,12 +32,12 @@ interface TemplateRepository
     public function defaultFor(TemplateKind $kind): Template;
 
     /**
-     * @param list<string> $composition
+     * @param list<array<string, mixed>> $composition
      */
     public function create(string $title, TemplateKind $kind, array $composition, DateTimeImmutable $now): int;
 
     /**
-     * @param list<string> $composition
+     * @param list<array<string, mixed>> $composition
      */
     public function update(int $id, string $title, array $composition, DateTimeImmutable $now): void;
 
