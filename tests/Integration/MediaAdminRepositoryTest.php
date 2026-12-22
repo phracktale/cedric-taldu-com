@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Repository\Admin\MediaAdminRepository;
+use APress\Core\Composition\CoreBlocks;
 use Tests\Support\DatabaseTestCase;
 use Tests\Support\Factory\MediaFactory;
 
@@ -19,7 +20,7 @@ final class MediaAdminRepositoryTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        $this->repository = new MediaAdminRepository($this->pdo);
+        $this->repository = new MediaAdminRepository($this->pdo, CoreBlocks::registry());
     }
 
     private function media(): MediaFactory

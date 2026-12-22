@@ -10,6 +10,7 @@ use App\Service\Media\Exception\UploadRejected;
 use App\Service\Media\ImageProcessor;
 use App\Service\Media\MediaStore;
 use App\Service\Media\UploadValidator;
+use APress\Core\Composition\CoreBlocks;
 use Tests\Support\DatabaseTestCase;
 use Tests\Support\Doubles\FrozenClock;
 use Tests\Support\Doubles\SequenceRandom;
@@ -41,7 +42,7 @@ final class MediaStoreTest extends DatabaseTestCase
         mkdir($this->racine . '/storage/uploads', 0o775, true);
         mkdir($this->racine . '/public/media', 0o775, true);
 
-        $this->depot = new MediaAdminRepository($this->pdo);
+        $this->depot = new MediaAdminRepository($this->pdo, CoreBlocks::registry());
         $this->store = $this->storeAvec($this->alea());
     }
 

@@ -13,6 +13,7 @@ use App\Repository\Admin\MediaAdminRepository;
 use App\Service\Media\ImageProcessor;
 use App\Service\Media\MediaStore;
 use App\Service\Media\UploadValidator;
+use APress\Core\Composition\CoreBlocks;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\MediaFactory;
 use Tests\Support\Factory\UserFactory;
@@ -69,7 +70,7 @@ final class MediasTest extends AdminTestCase
 
     private function depot(): MediaAdminRepository
     {
-        return new MediaAdminRepository($this->pdo);
+        return new MediaAdminRepository($this->pdo, CoreBlocks::registry());
     }
 
     // ------------------------------------------------------------- fiche
