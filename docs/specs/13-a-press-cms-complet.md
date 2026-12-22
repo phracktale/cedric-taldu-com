@@ -193,6 +193,19 @@ galeries.
 
 **Fait quand** : un site sans galerie ni boutique s'installe, se remplit et se génère.
 
+**Livré le 2026-12-22** (cœur 0.24.0), avec six précisions :
+
+- **Preuve.** `SiteNeufTest` (cœur) part d'un dossier vide, l'installe, le remplit par les
+  écrans d'administration et le génère, sous un préfixe et à la racine.
+- **Thème neutre.** Un site sans thème a une présentation sobre, livrée par le cœur. Elle
+  n'a pas de sous-menu : c'est au thème de le composer.
+- **Branchement des galeries.** `src/Service/Site/SiteHooks` déclare au cœur les galeries et
+  la boutique comme le fera l'extension du lot A3, qui reprendra ces classes.
+- **Messages.** Un message se rattache à une référence (`artwork:12`) et non plus à une
+  œuvre. La migration `0039` reprend les messages déjà reçus.
+- **Menus.** Une page dépubliée disparaît du menu ; elle y laissait un lien vers une 404.
+- **Scripts.** Les scripts génériques et Leaflet sont servis depuis `assets/apress/`.
+
 ### Lot A3 — Extension Galerie
 `feature/extension-galerie`
 

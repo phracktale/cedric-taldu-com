@@ -14,38 +14,20 @@ declare(strict_types=1);
 
 return [
     // Navigation et ossature
-    'nav.about' => 'À propos',
     'nav.gallery' => 'Galerie',
     'nav.gallery_open' => 'Afficher les galeries',
     'gallery.intro' => 'Les œuvres, rassemblées par technique et par recherche.',
     'gallery.all_works' => 'Voir toutes les œuvres',
     'gallery.all_works_title' => 'Toutes les œuvres',
-    'nav.news' => 'Actus',
-    'nav.booklet' => 'Livret',
-    'nav.contact' => 'Contact',
     'nav.cart' => 'Panier',
-    'nav.menu' => 'Menu',
-    'nav.main_label' => 'Navigation principale',
-    'nav.skip' => 'Aller au contenu',
-    'nav.breadcrumb' => 'Fil d’Ariane',
-    'nav.home' => 'Accueil',
-    'nav.language' => 'Langue',
 
     // Pied de page
-    'footer.legal' => 'Mentions légales',
-    'footer.privacy' => 'Confidentialité',
     'footer.terms' => 'CGV',
     'footer.contact' => 'Contact',
-    'footer.legal_label' => 'Informations légales',
 
     // Bandeau de préproduction
-    'env.preprod' => 'Préproduction — :env · contenus de démonstration',
 
     // Panier
-    'map.label' => 'Carte',
-    'map.show' => 'Afficher la carte',
-    'map.notice' => 'Fond de carte OpenStreetMap, chargé à la demande.',
-    'map.open' => 'Voir sur OpenStreetMap',
     'cart.title' => 'Votre panier',
     'cart.empty' => 'Votre panier est vide.',
     'cart.item' => 'Article',
@@ -63,7 +45,6 @@ return [
     'cart.confirm_button' => 'Ajouter au panier',
 
     // Formulaires (éléments partagés)
-    'form.do_not_fill' => 'Ne pas remplir',
 
     // Tunnel de commande
     'checkout.title' => 'Votre commande',
@@ -90,9 +71,6 @@ return [
     'checkout.privacy_link' => 'politique de confidentialité',
     'checkout.read' => '(lire)',
     'checkout.pdf' => '(PDF)',
-    'page.download_pdf' => 'Télécharger les CGV en PDF',
-    'page.download_booklet' => 'Télécharger le livret (PDF)',
-    'page.download_document' => 'Télécharger le document (PDF)',
     'checkout.pay' => 'Procéder au paiement',
     'checkout.delivery' => 'Livraison',
     'checkout.travel_free' => 'Frais de déplacement offerts',
@@ -130,10 +108,8 @@ return [
     'home.studio_cta' => 'Parcours et démarche',
     'home.shop_cta' => 'Voir les œuvres disponibles',
     'home.triptych_cta' => 'Lire le livret',
-    'home.contact_cta' => 'Me contacter',
     'home.news_eyebrow' => 'Actualités',
     'home.news_title' => 'Expositions et travail en cours',
-    'home.all_news' => 'Toutes les actus',
 
     // Fiche œuvre
     'artwork.zoom' => 'Cliquer pour agrandir',
@@ -166,16 +142,7 @@ return [
     'category.empty' => 'Aucune œuvre à afficher pour l’instant.',
 
     // Contact
-    'contact.success' => 'Merci, votre message a bien été envoyé. Une réponse vous parviendra par courriel.',
-    'contact.about_artwork' => 'Votre question concerne l’œuvre :',
-    'contact.name' => 'Votre nom',
-    'contact.email' => 'Votre adresse e-mail',
-    'contact.message' => 'Votre message',
-    'contact.send' => 'Envoyer',
-    'contact.coordinates' => 'Coordonnées',
-    'contact.rgpd' => 'Les informations transmises servent uniquement à répondre à votre demande. '
-        . 'Vous disposez d’un droit d’accès, de rectification et d’effacement de vos données.',
-    'contact.learn_more' => 'En savoir plus',
+    'contact.about' => 'Votre question concerne l’œuvre :',
     'nav.account' => 'Mon compte',
     'account.login_intro' => 'Indiquez l’adresse e-mail utilisée pour vos commandes : nous vous envoyons un lien de connexion, sans mot de passe.',
     'account.email' => 'Adresse e-mail',
@@ -204,7 +171,6 @@ return [
     'account.payment_ref' => 'Référence de transaction',
     'account.tracking' => 'Suivi',
     'account.invoice' => 'Télécharger la facture (PDF)',
-    'contact.consent' => 'J’accepte que mes informations soient utilisées pour répondre à ma demande.',
     'newsletter.consent' => 'Je souhaite recevoir les actualités de l’atelier (expositions, nouvelles œuvres). '
         . 'Désinscription possible à tout moment.',
     'newsletter.unsubscribe_title' => 'Se désinscrire de la newsletter',
@@ -214,16 +180,5 @@ return [
     'newsletter.invalid_link' => 'Ce lien de désinscription n’est pas valide.',
 
     // Journal / actus
-    'blog.journal' => 'Journal',
-    'blog.empty' => 'Aucun article pour le moment.',
-    'blog.pages' => 'Pages',
-    'blog.previous' => 'Précédent',
-    'blog.next' => 'Suivant',
-    'blog.back_to_list' => '← Toutes les actus',
-    'blog.event_link' => 'Informations pratiques ↗',
     // Retours Search Console du 2026-10-26.
-    'blog.published_on' => 'Publié le :date',
-    'blog.organized_by' => 'Organisé par',
-    'blog.entry_free' => 'Entrée libre',
-    'blog.entry_price' => 'Entrée : :price',
 ];

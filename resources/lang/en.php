@@ -12,38 +12,20 @@ declare(strict_types=1);
 
 return [
     // Navigation and chrome
-    'nav.about' => 'About',
     'nav.gallery' => 'Gallery',
     'nav.gallery_open' => 'Show the galleries',
     'gallery.intro' => 'The works, gathered by technique and by line of research.',
     'gallery.all_works' => 'View all works',
     'gallery.all_works_title' => 'All works',
-    'nav.news' => 'News',
-    'nav.booklet' => 'Booklet',
-    'nav.contact' => 'Contact',
     'nav.cart' => 'Cart',
-    'nav.menu' => 'Menu',
-    'nav.main_label' => 'Main navigation',
-    'nav.skip' => 'Skip to content',
-    'nav.breadcrumb' => 'Breadcrumb',
-    'nav.home' => 'Home',
-    'nav.language' => 'Language',
 
     // Footer
-    'footer.legal' => 'Legal notice',
-    'footer.privacy' => 'Privacy',
     'footer.terms' => 'Terms',
     'footer.contact' => 'Contact',
-    'footer.legal_label' => 'Legal',
 
     // Preproduction banner
-    'env.preprod' => 'Preproduction — :env · demo content',
 
     // Cart
-    'map.label' => 'Map',
-    'map.show' => 'Show the map',
-    'map.notice' => 'OpenStreetMap background, loaded on request.',
-    'map.open' => 'View on OpenStreetMap',
     'cart.title' => 'Your cart',
     'cart.empty' => 'Your cart is empty.',
     'cart.item' => 'Item',
@@ -61,7 +43,6 @@ return [
     'cart.confirm_button' => 'Add to cart',
 
     // Forms (shared elements)
-    'form.do_not_fill' => 'Do not fill',
 
     // Checkout funnel
     'checkout.title' => 'Your order',
@@ -88,9 +69,6 @@ return [
     'checkout.privacy_link' => 'privacy policy',
     'checkout.read' => '(read)',
     'checkout.pdf' => '(PDF)',
-    'page.download_pdf' => 'Download the terms as PDF',
-    'page.download_booklet' => 'Download the booklet (PDF)',
-    'page.download_document' => 'Download the document (PDF)',
     'checkout.pay' => 'Proceed to payment',
     'checkout.delivery' => 'Delivery',
     'checkout.travel_free' => 'No travel costs',
@@ -128,10 +106,8 @@ return [
     'home.studio_cta' => 'Path and approach',
     'home.shop_cta' => 'See available works',
     'home.triptych_cta' => 'Read the booklet',
-    'home.contact_cta' => 'Contact me',
     'home.news_eyebrow' => 'News',
     'home.news_title' => 'Exhibitions and work in progress',
-    'home.all_news' => 'All news',
 
     // Artwork page
     'artwork.zoom' => 'Click to enlarge',
@@ -164,16 +140,7 @@ return [
     'category.empty' => 'No works to show yet.',
 
     // Contact
-    'contact.success' => 'Thank you, your message has been sent. You will receive a reply by email.',
-    'contact.about_artwork' => 'Your question is about:',
-    'contact.name' => 'Your name',
-    'contact.email' => 'Your email address',
-    'contact.message' => 'Your message',
-    'contact.send' => 'Send',
-    'contact.coordinates' => 'Contact details',
-    'contact.rgpd' => 'The information you provide is used solely to answer your request. '
-        . 'You have the right to access, rectify and erase your data.',
-    'contact.learn_more' => 'Learn more',
+    'contact.about' => 'Your question is about:',
     'nav.account' => 'My account',
     'account.login_intro' => 'Enter the email address used for your orders: we will send you a sign-in link, no password needed.',
     'account.email' => 'Email address',
@@ -202,7 +169,6 @@ return [
     'account.payment_ref' => 'Transaction reference',
     'account.tracking' => 'Tracking',
     'account.invoice' => 'Download the invoice (PDF)',
-    'contact.consent' => 'I agree that my information may be used to answer my request.',
     'newsletter.consent' => 'I would like to receive news from the studio (exhibitions, new works). '
         . 'Unsubscribe at any time.',
     'newsletter.unsubscribe_title' => 'Unsubscribe from the newsletter',
@@ -212,16 +178,5 @@ return [
     'newsletter.invalid_link' => 'This unsubscribe link is not valid.',
 
     // Journal / news
-    'blog.journal' => 'Journal',
-    'blog.empty' => 'No articles yet.',
-    'blog.pages' => 'Pages',
-    'blog.previous' => 'Previous',
-    'blog.next' => 'Next',
-    'blog.back_to_list' => '← All news',
-    'blog.event_link' => 'Visitor information ↗',
     // Search Console feedback, 2026-10-26.
-    'blog.published_on' => 'Published on :date',
-    'blog.organized_by' => 'Organised by',
-    'blog.entry_free' => 'Free entry',
-    'blog.entry_price' => 'Admission: :price',
 ];

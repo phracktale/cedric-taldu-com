@@ -43,14 +43,14 @@ $styleActif = is_string($data['navActiveStyle'] ?? null) ? $data['navActiveStyle
 
 // Menu principal composé par glisser-déposer (retours du 2026-09-25), déjà
 // résolu par MenuRenderer : adresse, libellé, partie du site, galerie visée.
-/** @var list<array{key: string, href: string, label: string, section: string|null, categoryId: int|null, dropdown: bool}> $entrees */
+/** @var list<array{key: string, href: string, label: string, section: string|null, dropdown: bool}> $entrees */
 $entrees = is_array($data['menuItems'] ?? null) ? $data['menuItems'] : [];
 // Coordonnées de l'artiste (Contenus › Contact), pour le bas du menu mobile.
-$coordonnees = ($data['contactInfo'] ?? null) instanceof App\Domain\Editorial\ContactPage ? $data['contactInfo'] : null;
+$coordonnees = ($data['contactInfo'] ?? null) instanceof APress\Core\Contact\ContactPage ? $data['contactInfo'] : null;
 // Identité du site (Paramètres › Global), partagée par View::share.
-$site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
+$site = ($data['site'] ?? null) instanceof APress\Core\Editorial\SiteIdentity
     ? $data['site']
-    : App\Domain\Editorial\SiteIdentity::fromStored([]);
+    : APress\Core\Editorial\SiteIdentity::fromStored([]);
 ?>
 <header class="site-tete">
   <?php // Retours du 2026-09-25 : logo, compte, panier et langues sur une ligne ; menu sur la suivante. ?>
@@ -95,7 +95,7 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
       <ul id="menu">
         <?php foreach ($entrees as $entree) : ?>
           <?php $actif = ($entree['section'] !== null && $entree['section'] === $section)
-              || ($entree['categoryId'] !== null && $entree['categoryId'] === $rubriqueCourante); ?>
+              || ($rubriqueCourante !== null && $entree['key'] === 'category:' . $rubriqueCourante); ?>
         <?php if ($entree['dropdown']) : ?>
         <li class="sous-menu">
           <?php /* « Galerie » mène à la page mère ; le bouton voisin ouvre le sous-menu des galeries. */ ?>

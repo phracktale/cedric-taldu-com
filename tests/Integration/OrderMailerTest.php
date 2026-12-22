@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Core\View;
+use APress\Core\Theme\TemplatePaths;
+use APress\Core\View\View;
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
 use App\Domain\Order\Address;
@@ -40,7 +41,11 @@ final class OrderMailerTest extends TestCase
 
         $this->mailer = new ArrayMailer();
         $this->orderMailer = new OrderMailer(
-            new View($racine . '/templates', self::url($racine), \Tests\Support\Lang::translator()),
+            new View(
+                new TemplatePaths([$racine . '/templates', $racine . '/vendor/a-press/core/templates']),
+                self::url($racine),
+                \Tests\Support\Lang::translator(),
+            ),
             $this->mailer,
             'artiste@example.test',
             'Cédric Taldu',

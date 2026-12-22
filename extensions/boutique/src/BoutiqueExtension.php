@@ -29,6 +29,10 @@ final class BoutiqueExtension implements ExtensionInterface
             $hooks->addRoute($route);
         }
 
+        // Une vente change la disponibilité d'une œuvre : les pages statiques sont à refaire.
+        $hooks->addPublicWrite('checkout.');
+        $hooks->addPublicWrite('stripe.webhook');
+
         // Même ordre et mêmes libellés que l'ancien menu statique.
         $hooks->addAdminMenuItem(new AdminMenuItem('Facturation', 'admin.billing.edit', 'Boutique', 10));
         $hooks->addAdminMenuItem(new AdminMenuItem('Commandes', 'admin.order.index', 'Boutique', 20));

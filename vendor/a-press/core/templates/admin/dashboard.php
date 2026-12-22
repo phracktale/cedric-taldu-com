@@ -14,6 +14,10 @@ use APress\Core\Content\ContentType;
 $cartes = is_array($data['cartes'] ?? null) ? $data['cartes'] : [];
 ?>
 <h1>Tableau de bord</h1>
+<?php if ($cartes === []) : ?>
+<p>Commencez par <a href="<?= $h::attr($url->admin('global')) ?>">l’identité du site</a>,
+    puis <a href="<?= $h::attr($url->admin('pages')) ?>">ses pages</a> et <a href="<?= $h::attr($url->admin('menu')) ?>">son menu</a>.</p>
+<?php endif; ?>
 <div class="cartes">
     <?php foreach ($cartes as $carte) : ?>
     <a class="carte postbox" href="<?= $h::attr($url->admin('contenu/' . $carte['type']->name)) ?>">

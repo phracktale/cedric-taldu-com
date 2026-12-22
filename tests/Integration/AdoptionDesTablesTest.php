@@ -23,9 +23,10 @@ final class AdoptionDesTablesTest extends SchemaTestCase
     private const TABLES = [
         'users', 'user_backup_codes', 'audit_log', 'rate_limits', 'admin_password_resets',
         'settings', 'media', 'media_translations', 'redirects',
+        'pages', 'page_translations', 'content_blocks', 'revisions', 'contact_messages',
     ];
 
-    private const ADOPTEES = ['core-admin/0001_admin.sql', 'core-socle/0001_socle.sql'];
+    private const ADOPTEES = ['core-admin/0001_admin.sql', 'core-socle/0001_socle.sql', 'core-editorial/0001_editorial.sql'];
 
     protected function tearDown(): void
     {

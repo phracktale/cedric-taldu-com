@@ -41,8 +41,6 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   ├── css/themes/cedrictaldu.css # design system issu des maquettes
 │   │   ├── js/                   # modules ES, sans build
 │   │   │   ├── app.js            # point d'entrée
-│   │   │   ├── nav.js            # menu burger + sous-menu Galerie
-│   │   │   ├── prefetch.js       # préchargement au survol
 │   │   │   ├── zoom.js           # zoom/pan sur l'œuvre
 │   │   │   └── cart.js           # ajout panier en fetch, dégradable
 │   │   └── fonts/                # Marcellus + Jost auto-hébergées (woff2)
@@ -50,56 +48,37 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │
 ├── src/
 │   ├── CLAUDE.md
-│   ├── Core/                     # socle réutilisable, zéro métier
-│   │   ├── Kernel.php            # assemble requête → réponse (testable sans serveur)
-│   │   ├── Container.php         # conteneur d'injection manuel, sans magie
-│   │   ├── Router.php            # table de routes explicite, pas d'auto-découverte
-│   │   ├── Request.php  Response.php  RedirectResponse.php
-│   │   ├── Database.php          # fabrique PDO configurée strictement
-│   │   ├── View.php              # rendu de templates PHP + échappement
-│   │   ├── Session.php  Csrf.php  Cookie.php
-│   │   ├── Config.php  Env.php
-│   │   ├── Validator.php         # validation déclarative des entrées
-│   │   ├── Clock.php             # ClockInterface + SystemClock + FrozenClock (tests)
-│   │   ├── Logger.php
-│   │   └── Exception/            # HttpException, NotFoundException, ...
-│   │
+│   │                             # Noyau, vues, éditorial, menus, contact, SEO : cœur A-Press (0.24)
 │   ├── Domain/                   # PUR. Aucune I/O. 100 % testable en unitaire.
 │   │   │                         # Money, Locale, Slug, Translations : cœur A-Press (0.23)
 │   │   ├── Catalog/              # Artwork, Category, Series, ArtworkStatus
 │   │   ├── Shop/                 # Cart, CartLine, LineKind, PricingPolicy, StockPolicy
 │   │   ├── Order/                # Order, OrderLine, OrderStatus (machine à états), OrderReference
 │   │   ├── Shipping/             # ShippingZone, ShippingCalculator, WeightBracket
-│   │   └── Blog/                 # Post
+│   │   └── Editorial/            # GalleryPage, ContentTemplate, TermsPdf, Theme ; pages et actus : cœur
 │   │
 │   ├── Repository/               # SEULE couche autorisée à écrire du SQL
 │   │   ├── ArtworkRepository.php  CategoryRepository.php  SeriesRepository.php
 │   │   ├── ProductRepository.php  VariantRepository.php
 │   │   ├── CartRepository.php     OrderRepository.php
-│   │   ├── PostRepository.php     PageRepository.php
 │   │   ├── UserRepository.php     # réglages, redirections, médias : cœur A-Press
-│   │   ├── ContactMessageRepository.php  StripeEventRepository.php
+│   │   ├── StripeEventRepository.php      # pages, actus, messages : cœur A-Press
 │   │   ├── RateLimitRepository.php       AuditLogRepository.php
 │   │   └── Contract/             # interfaces, pour doubler en test
 │   │
 │   ├── Http/
-│   │   ├── Middleware/           # SecurityHeaders, Locale, CsrfGuard, AuthGuard, RateLimit, Maintenance
-│   │   ├── Controller/Front/     # HomeController, CategoryController, ArtworkController,
-│   │   │                         # BlogController, PageController, ContactController,
+│   │   ├── Controller/Front/     # CategoryController, ArtworkController,
 │   │   │                         # CartController, CheckoutController, StripeWebhookController
 │   │   └── Controller/Admin/     # AuthController, DashboardController, CategoryController,
 │   │                             # ArtworkController, ProductController,
-│   │                             # OrderController, PostController, PageController,
-│   │                             # MessageController, SettingController
+│   │                             # OrderController, SettingController
 │   │
 │   ├── Service/                  # I/O, chacun derrière une interface
 │   │   ├── Payment/              # PaymentGateway (interface), StripeCheckoutGateway, FakeGateway
 │   │   ├── Mail/                 # textes des e-mails ; l'envoi (EmailSender) est dans le cœur A-Press
 │   │   ├── Media/                # ce que le site branche sur la médiathèque du cœur (SiteMediaPanels)
 │   │   │                         # Traitement d'images, anti-spam, adresses : cœur A-Press (0.23)
-│   │   └── Seo/                  # SitemapBuilder, StructuredData
-│   │
-│   └── Support/                  # helpers globaux : e(), attr(), jsonAttr(), money(), asset()
+│   │   └── Site/                 # SiteHooks : ce que le site déclare au cœur (galeries, boutique)
 │
 ├── templates/
 │   ├── layouts/{admin.php,email.php}

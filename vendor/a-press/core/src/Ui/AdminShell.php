@@ -11,9 +11,11 @@ use APress\Core\Config;
 use APress\Core\Content\ContentModel;
 use APress\Core\Csrf;
 use APress\Core\Extension\Hooks;
+use APress\Core\Http\Middleware\SecurityHeaders;
 use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\SessionInterface;
+use APress\Core\StaticSite\GenerationStore;
 use DateTimeImmutable;
 
 /**
@@ -25,6 +27,22 @@ final class AdminShell implements AdminPages
 {
     private const FLASH = 'apress.flash';
 
+    /** Écrans du site éditorial, rangés par rubrique du menu. */
+    private const EDITORIAL = [
+        'Contenus' => ['/admin/pages' => 'Pages', '/admin/medias' => 'Médiathèque'],
+        'Modules' => ['/admin/messages' => 'Messages', '/admin/carte' => 'Carte interactive'],
+        'Paramètres' => [
+            '/admin/global' => 'Global',
+            '/admin/menu' => 'Menu',
+            '/admin/templates' => 'Templates',
+            '/admin/blocs' => 'Blocs',
+            '/admin/ecoindex' => 'EcoIndex',
+            '/admin/themes' => 'Thèmes',
+            '/admin/extensions' => 'Extensions',
+            '/admin/historique' => 'Historique',
+        ],
+    ];
+
     public function __construct(
         private readonly AdminView $view,
         private readonly Config $config,
@@ -35,6 +53,7 @@ final class AdminShell implements AdminPages
         private readonly ClockInterface $clock,
         private readonly ContentModel $model,
         private readonly Hooks $hooks,
+        private readonly ?GenerationStore $generation = null,
     ) {
     }
 
@@ -55,6 +74,8 @@ final class AdminShell implements AdminPages
             'chemin' => $request->path,
             'menu' => $user === null ? [] : $this->menu(),
             'flash' => $flash,
+            'nonce' => $request->attribute(SecurityHeaders::NONCE_ATTRIBUTE) ?? '',
+            'generation' => $user === null ? null : $this->generation?->load(),
             'isProduction' => $this->config->isProduction(),
             'env' => $this->config->env,
             ...$data,
@@ -101,21 +122,37 @@ final class AdminShell implements AdminPages
             $groups[$key]['items'][] = ['chemin' => '/admin/contenu/' . $type->name, 'libelle' => $type->label];
         }
 
-        $groups['_medias'] = ['label' => 'Médias', 'items' => [['chemin' => '/admin/medias', 'libelle' => 'Médiathèque']]];
-
         foreach ($this->hooks->adminMenu() as $item) {
-            $target = null;
-            foreach ($groups as $key => $group) {
-                if ($group['label'] === $item->group) {
-                    $target = $key;
-                }
-            }
-            $target ??= '_extensions';
+            $target = self::groupNamed($groups, $item->group) ?? '_extensions';
             $groups[$target] ??= ['label' => 'Extensions', 'items' => []];
             $groups[$target]['items'][] = ['chemin' => $this->routePath($item->routeName), 'libelle' => $item->label];
         }
 
+        // Un écran d'extension à la même adresse prend la place de celui du cœur.
+        $pris = array_merge(...array_map(static fn (array $g): array => array_column($g['items'], 'chemin'), array_values($groups)));
+        foreach (self::EDITORIAL as $label => $ecrans) {
+            $target = self::groupNamed($groups, $label) ?? $label;
+            $groups[$target] ??= ['label' => $label, 'items' => []];
+            foreach (array_diff_key($ecrans, array_flip($pris)) as $chemin => $libelle) {
+                $groups[$target]['items'][] = ['chemin' => $chemin, 'libelle' => $libelle];
+            }
+        }
+
         return array_values(array_filter($groups, static fn (array $g): bool => $g['items'] !== []));
+    }
+
+    /**
+     * @param array<string, array{label: string, items: list<array{chemin: string, libelle: string}>}> $groups
+     */
+    private static function groupNamed(array $groups, ?string $label): ?string
+    {
+        foreach ($groups as $key => $group) {
+            if ($group['label'] === $label) {
+                return $key;
+            }
+        }
+
+        return null;
     }
 
     private function routePath(string $routeName): string

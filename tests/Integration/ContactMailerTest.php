@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Contact\ContactMessage;
-use App\Domain\Contact\MessageStatus;
+use APress\Core\Contact\ContactMessage;
+use APress\Core\Contact\ContactSubject;
+use APress\Core\Contact\MessageStatus;
 use APress\Core\I18n\Locale;
 use APress\Core\I18n\UrlGenerator;
-use App\Core\View;
+use APress\Core\Theme\TemplatePaths;
+use APress\Core\View\View;
 use APress\Core\Mail\ArrayMailer;
-use App\Service\Mail\ContactMailer;
+use APress\Core\Contact\ContactMailer;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,18 +34,22 @@ final class ContactMailerTest extends TestCase
 
         $this->mailer = new ArrayMailer();
         $this->contactMailer = new ContactMailer(
-            new View($racine . '/templates', self::url($racine), \Tests\Support\Lang::translator()),
+            new View(
+                new TemplatePaths([$racine . '/templates', $racine . '/vendor/a-press/core/templates']),
+                self::url($racine),
+                \Tests\Support\Lang::translator(),
+            ),
             $this->mailer,
             'artiste@example.test',
             'Cédric Taldu',
         );
     }
 
-    private function message(?int $artworkId = null): ContactMessage
+    private function message(?string $contextRef = null): ContactMessage
     {
         return new ContactMessage(
             id: 12,
-            artworkId: $artworkId,
+            contextRef: $contextRef,
             senderName: 'Camille Dupont',
             senderEmail: 'camille@example.com',
             subject: 'Question sur une œuvre',
@@ -73,12 +79,15 @@ final class ContactMailerTest extends TestCase
 
     public function test_une_question_sur_une_oeuvre_nomme_l_oeuvre(): void
     {
-        $this->contactMailer->notify($this->message(7), 'Articulation', 'https://example.test/admin/messages/12');
+        $sujet = new ContactSubject('artwork:7', 'Articulation', 'Question', 'Nouveau message — question sur une œuvre');
+
+        $this->contactMailer->notify($this->message('artwork:7'), $sujet, 'https://example.test/admin/messages/12');
 
         $email = $this->mailer->lastTo('artiste@example.test');
 
         $this->assertNotNull($email);
         $this->assertStringContainsString('Articulation', $email->html);
+        $this->assertSame('Nouveau message — question sur une œuvre', $email->subject);
     }
 
     public function test_le_sujet_de_l_e_mail_est_fixe_cote_serveur(): void

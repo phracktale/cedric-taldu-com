@@ -10,7 +10,7 @@ use APress\Core\Response;
 use APress\Core\Composition\ContentBlock;
 use App\Domain\Editorial\ContentTemplate;
 use APress\Core\Repository\SettingsAdminRepository;
-use App\Repository\ContentBlockRepository;
+use APress\Core\Repository\ContentBlockRepository;
 use APress\Core\Repository\SettingRepository;
 use APress\Core\Composition\BlockPlacement;
 use App\Service\View\AdminChrome;

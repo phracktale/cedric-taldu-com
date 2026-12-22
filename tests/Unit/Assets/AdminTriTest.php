@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Glisser-déposer de la liste des œuvres (demande du 2026-10-12) : le calcul
  * du nouvel ordre vit dans un module JavaScript pur,
- * public/assets/js/admin-tri-ordre.js. Ses tests (tests/js) passent par le
+ * public/assets/apress/admin-tri-ordre.js. Ses tests (tests/js) passent par le
  * lanceur intégré de Node — aucune dépendance, et Node n'est requis qu'en
  * développement : sans lui, ce test est ignoré.
  */

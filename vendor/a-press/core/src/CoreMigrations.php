@@ -16,7 +16,7 @@ use PDO;
 final class CoreMigrations
 {
     public const SCOPE = 'core';
-    public const VERSION = '0.23.0';
+    public const VERSION = '0.24.0';
 
     public static function directory(): string
     {
@@ -49,7 +49,16 @@ final class CoreMigrations
     }
 
     /**
-     * Installe les deux jeux facultatifs, ou les adopte quand le site possède
+     * Tables du site éditorial (pages, blocs, historique, messages), portée
+     * « core-editorial ». Après les deux autres, dont elles dépendent.
+     */
+    public static function editorialMigrator(PDO $pdo, ClockInterface $clock): Migrator
+    {
+        return new Migrator($pdo, dirname(__DIR__) . '/migrations-editorial', $clock, self::SCOPE . '-editorial');
+    }
+
+    /**
+     * Installe les trois jeux facultatifs, ou les adopte quand le site possède
      * déjà ces tables. À appeler APRÈS les migrations du site, pour comparer
      * un schéma à jour.
      *
@@ -59,12 +68,14 @@ final class CoreMigrations
      */
     public static function adoptShared(PDO $pdo, ClockInterface $clock): array
     {
-        $admin = self::adminMigrator($pdo, $clock)->adopt();
-        $socle = self::socleMigrator($pdo, $clock)->adopt();
+        $report = ['adopted' => [], 'applied' => []];
 
-        return [
-            'adopted' => [...$admin['adopted'], ...$socle['adopted']],
-            'applied' => [...$admin['applied'], ...$socle['applied']],
-        ];
+        foreach ([self::adminMigrator(...), self::socleMigrator(...), self::editorialMigrator(...)] as $migrator) {
+            $set = $migrator($pdo, $clock)->adopt();
+            $report['adopted'] = [...$report['adopted'], ...$set['adopted']];
+            $report['applied'] = [...$report['applied'], ...$set['applied']];
+        }
+
+        return $report;
     }
 }

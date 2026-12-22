@@ -13,7 +13,7 @@ use APress\Core\I18n\Locale;
 use APress\Core\Slug;
 use App\Repository\Admin\CategoryAdminRepository;
 use App\Repository\Admin\SeriesAdminRepository;
-use App\Service\Content\TranslationInput;
+use APress\Core\Editorial\TranslationInput;
 use APress\Core\Media\CoverUpload;
 use APress\Core\Exception\UploadRejected;
 use APress\Core\Seo\SlugHistory;

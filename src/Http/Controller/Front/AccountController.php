@@ -10,7 +10,7 @@ use APress\Core\LogLevel;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
+use APress\Core\View\View;
 use APress\Core\I18n\Locale;
 use App\Repository\NewsletterRepository;
 use App\Repository\OrderRepository;
@@ -21,7 +21,7 @@ use App\Service\Invoice\InvoiceDownload;
 use App\Service\Mail\AccountMailer;
 use App\Service\Newsletter\Newsletter;
 use APress\Core\Auth\Throttle;
-use App\Service\View\Chrome;
+use APress\Core\Front\Chrome;
 use Throwable;
 
 /**

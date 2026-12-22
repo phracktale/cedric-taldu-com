@@ -6,7 +6,7 @@ namespace App\Service\Mail;
 
 use APress\Core\Mail\Email;
 use APress\Core\Mail\EmailSender;
-use App\Core\View;
+use APress\Core\View\View;
 use APress\Core\I18n\Locale;
 use App\Repository\PersistedOrder;
 

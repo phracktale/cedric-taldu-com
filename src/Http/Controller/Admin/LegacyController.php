@@ -8,7 +8,7 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Repository\Admin\PageAdminRepository;
+use APress\Core\Repository\PageAdminRepository;
 
 /**
  * Écrans devenus des pages (spec 12, lot T5) : un signet, un lien d'e-mail ou

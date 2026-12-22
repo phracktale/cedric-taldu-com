@@ -14,7 +14,7 @@
 declare(strict_types=1);
 
 use APress\Core\Media\Media;
-use App\Domain\Editorial\Page;
+use APress\Core\Editorial\Page;
 use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */

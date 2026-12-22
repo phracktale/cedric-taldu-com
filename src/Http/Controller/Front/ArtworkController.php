@@ -7,7 +7,8 @@ namespace App\Http\Controller\Front;
 use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
+use APress\Core\View\View;
+use App\Service\Site\GalleryLayouts;
 use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Technique;
 use APress\Core\Exception\InvalidSlug;
@@ -17,8 +18,8 @@ use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
 use APress\Core\Repository\MediaRepository;
 use APress\Core\I18n\UrlGenerator;
-use App\Service\Seo\StructuredData;
-use App\Service\View\Chrome;
+use APress\Core\Seo\StructuredData;
+use APress\Core\Front\Chrome;
 
 /**
  * Fiche œuvre, en LECTURE SEULE.
@@ -43,6 +44,7 @@ final class ArtworkController
         private readonly \App\Service\Content\PreviewToken $preview,
         private readonly \App\Repository\ProductRepository $products,
         private readonly StructuredData $seo,
+        private readonly GalleryLayouts $layouts,
         // Extension « boutique » active ? Sinon ni reproductions ni ajout au panier.
         private readonly bool $boutique = true,
     ) {
@@ -88,7 +90,7 @@ final class ArtworkController
         $data = [
             ...$this->chrome->base($request, $locale),
             'metaTitle' => $artwork->metaTitle($locale, $this->chrome->identity()->name),
-            ...$this->chrome->templateData('artwork', $locale),
+            ...$this->layouts->data('artwork', $locale),
             'metaDescription' => $artwork->metaDescription($locale),
             'canonical' => $this->url->absolute('artwork.show', [
                 'locale' => $locale->value,

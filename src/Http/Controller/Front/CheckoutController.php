@@ -11,7 +11,7 @@ use APress\Core\LogLevel;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
+use APress\Core\View\View;
 use App\Domain\Exception\InvalidAddress;
 use APress\Core\I18n\Locale;
 use App\Domain\Order\Address;
@@ -34,7 +34,7 @@ use App\Service\Payment\ShippingPricer;
 use App\Service\Newsletter\Newsletter;
 use App\Service\Shipping\CarrierRegistry;
 use App\Service\Shipping\Geocoder;
-use App\Service\View\Chrome;
+use APress\Core\Front\Chrome;
 use DateTimeImmutable;
 
 /**

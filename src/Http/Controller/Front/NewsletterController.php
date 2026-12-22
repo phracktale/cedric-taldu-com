@@ -6,11 +6,11 @@ namespace App\Http\Controller\Front;
 
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
+use APress\Core\View\View;
 use APress\Core\I18n\Locale;
 use App\Service\Newsletter\Newsletter;
 use App\Service\Newsletter\UnsubscribeToken;
-use App\Service\View\Chrome;
+use APress\Core\Front\Chrome;
 
 /**
  * Désinscription de la newsletter par lien signé (revue du 2026-09-24).

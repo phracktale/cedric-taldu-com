@@ -59,7 +59,8 @@ $couleur = is_string($data['couleur'] ?? null) ? $data['couleur'] : '';
 
         <?= $partial('admin/partials/cta-champs', [
             'valeurs' => $data['valeurs'] ?? [],
-            'rubriques' => $data['rubriques'] ?? [],
+            'cibles' => $data['cibles'] ?? [],
+            'elements' => $data['elements'] ?? [],
             'legende' => 'Bouton en fin d’actualité',
             'aide' => 'Affiché sous chaque article, par exemple pour inviter à voir les œuvres.',
         ]) ?>

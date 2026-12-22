@@ -3,7 +3,7 @@
     "description": "A-Press : coeur du CMS (noyau HTTP, routage, conteneur, base, migrations, securite)",
     "type": "library",
     "license": "proprietary",
-    "version": "0.23.0",
+    "version": "0.24.0",
     "require": {
         "php": ">=8.2",
         "ext-dom": "*",
@@ -18,6 +18,9 @@
     "autoload": {
         "psr-4": {
             "APress\\Core\\": "src/"
-        }
+        },
+        "files": [
+            "src/helpers.php"
+        ]
     }
 }

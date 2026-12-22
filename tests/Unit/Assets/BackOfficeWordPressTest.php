@@ -28,10 +28,10 @@ final class BackOfficeWordPressTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    /** Feuilles du back-office — écrans du site puis cadre du cœur — sans commentaires. */
+    /** Feuilles du back-office — écrans du cœur, écrans du site, cadre — sans commentaires. */
     private static function css(): string
     {
-        return self::feuille('css/admin.css') . self::feuille('apress/cadre.css');
+        return self::feuille('apress/bureau.css') . self::feuille('css/admin.css') . self::feuille('apress/cadre.css');
     }
 
     private static function feuille(string $nom): string
@@ -115,7 +115,10 @@ final class BackOfficeWordPressTest extends TestCase
         // dépôt est ce qui est déployé. Après une montée du cœur, relancer
         // « composer apress:assets ».
         $source = self::racine() . '/vendor/a-press/core/assets/';
-        $fichiers = array_map('basename', glob($source . '*.{css,js}', GLOB_BRACE) ?: []);
+        $fichiers = array_map(
+            static fn (string $f): string => substr($f, strlen($source)),
+            array_filter(glob($source . '{*,*/*,*/*/*}', GLOB_BRACE) ?: [], is_file(...)),
+        );
 
         $this->assertContains('cadre.css', $fichiers);
 
@@ -130,7 +133,8 @@ final class BackOfficeWordPressTest extends TestCase
     {
         $css = (string) file_get_contents(self::racine() . '/public/assets/apress/cadre.css');
         $gabarits = '';
-        foreach (glob(self::racine() . '/templates/admin/{*,*/*}.php', GLOB_BRACE) ?: [] as $gabarit) {
+        $dossiers = '{templates,vendor/a-press/core/templates}';
+        foreach (glob(self::racine() . '/' . $dossiers . '/admin/{*,*/*}.php', GLOB_BRACE) ?: [] as $gabarit) {
             $gabarits .= file_get_contents($gabarit);
         }
         preg_match_all('/<input type="([a-z-]+)"/', $gabarits, $types);
