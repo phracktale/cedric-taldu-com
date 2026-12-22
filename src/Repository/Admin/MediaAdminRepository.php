@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Repository\Admin;
 
 use App\Domain\Locale;
+use APress\Core\Composition\Block;
+use APress\Core\Composition\BlockRegistry;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
@@ -23,8 +25,10 @@ final class MediaAdminRepository
         FROM media m
         SQL;
 
-    public function __construct(private readonly PDO $pdo)
-    {
+    public function __construct(
+        private readonly PDO $pdo,
+        private readonly BlockRegistry $blockTypes,
+    ) {
     }
 
     // -------------------------------------------------------------- lecture
@@ -188,7 +192,7 @@ final class MediaAdminRepository
             }
         }
 
-        // Blocs : le JSON est lu par la même règle que le rendu (Block::mediaIdsIn).
+        // Blocs : le JSON est lu par la même règle que le rendu (BlockRegistry::mediaIdsIn).
         $blocs = [
             ['page', "SELECT t.page_id AS id, t.blocks AS json, fr.title FROM page_translations t
                 LEFT JOIN page_translations fr ON fr.page_id = t.page_id AND fr.locale = 'fr'
@@ -204,7 +208,7 @@ final class MediaAdminRepository
             $statement = $this->pdo->query($sql);
             foreach ($statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
                 $cle = $type . ':' . $ligne['id'];
-                if (isset($vus[$cle]) || !in_array($mediaId, self::mediaInJson((string) $ligne['json']), true)) {
+                if (isset($vus[$cle]) || !in_array($mediaId, $this->mediaInJson((string) $ligne['json']), true)) {
                     continue;
                 }
                 $vus[$cle] = true;
@@ -251,7 +255,7 @@ final class MediaAdminRepository
     /**
      * @return list<int>
      */
-    private static function mediaInJson(string $json): array
+    private function mediaInJson(string $json): array
     {
         $donnees = json_decode($json, true);
         if (!is_array($donnees)) {
@@ -263,7 +267,7 @@ final class MediaAdminRepository
             ? array_merge(...array_values(array_filter($donnees, 'is_array')))
             : $donnees;
 
-        return \App\Domain\Editorial\Block::mediaIdsIn(\App\Domain\Editorial\Block::listFromArray($liste));
+        return $this->blockTypes->mediaIdsIn(Block::listFromArray($liste));
     }
 
     // ------------------------------------------------------------- ecriture

@@ -193,6 +193,15 @@ famille, cuit ou vivant.
 un type de bloc enregistré hors du cœur apparaît dans la palette et survit à
 l'assainissement.
 
+**Livré le 2026-12-22**, avec deux précisions :
+
+- `PlacedBlocks` reste dans le site : il assemble des blocs avec les `Media` et les
+  langues du site, que le cœur ne connaît pas. `ContentBlock` et le contrat
+  `BlockLibrary` sont, eux, dans le cœur.
+- Le bloc « Carte interactive » et l'appel à l'action qui mène à la galerie sont
+  déclarés par le site, dans `App\Service\Content\SiteBlocks`. La carte passe donc
+  en dernier dans la palette. Le rendu d'un type de bloc reste au thème de façade.
+
 ### Lot T2 — Les templates deviennent des entités
 `feature/templates-entites` · cœur **0.20.0**
 

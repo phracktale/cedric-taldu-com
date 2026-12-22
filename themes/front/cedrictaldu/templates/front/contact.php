@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\ContentBlock;
 use App\Domain\Editorial\ContentTemplate;
 
 // Sections dans l'ordre du modèle « Contact » composé en back-office

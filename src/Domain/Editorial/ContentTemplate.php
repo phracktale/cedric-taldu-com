@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
+use APress\Core\Composition\ContentBlock;
 use InvalidArgumentException;
 
 /**

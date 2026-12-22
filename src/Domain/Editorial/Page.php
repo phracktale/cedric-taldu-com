@@ -7,6 +7,7 @@ namespace App\Domain\Editorial;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Domain\Translations;
+use APress\Core\Composition\Block;
 
 /**
  * Une page éditoriale à code fixe (01-modele §6, 04-back-office §9).

@@ -9,7 +9,7 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Core\View;
-use App\Domain\Editorial\Block;
+use APress\Core\Composition\Block;
 use App\Domain\Editorial\Cta;
 use App\Domain\Editorial\HomeSectionForm;
 use App\Domain\Exception\InvalidSlug;
@@ -23,6 +23,7 @@ use App\Service\I18n\UrlGenerator;
 use App\Service\Seo\StructuredData;
 use App\Service\View\Chrome;
 use App\Service\View\CtaLinker;
+use APress\Core\Composition\BlockRegistry;
 
 /**
  * Blog public « Actus » : liste paginée et article (02-front §6).
@@ -46,6 +47,7 @@ final class BlogController
         private readonly SettingRepository $settings,
         private readonly CtaLinker $ctas,
         private readonly Translator $translator,
+        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -106,7 +108,7 @@ final class BlogController
             ...$this->chrome->templateData('post', $locale),
             'post' => $post,
             'cover' => $cover,
-            'blockMedias' => $this->medias->findByIds(Block::mediaIdsIn($post->blocks($locale))),
+            'blockMedias' => $this->medias->findByIds($this->blockTypes->mediaIdsIn($post->blocks($locale))),
             'endCta' => isset(HomeSectionForm::common($reglage)['cta'])
                 ? $this->ctas->fromSetting(
                     'blog',

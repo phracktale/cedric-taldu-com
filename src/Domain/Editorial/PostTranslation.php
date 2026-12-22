@@ -6,6 +6,7 @@ namespace App\Domain\Editorial;
 
 use App\Domain\Locale;
 use App\Domain\Slug;
+use APress\Core\Composition\Block;
 
 /**
  * Textes d'un article pour une langue.

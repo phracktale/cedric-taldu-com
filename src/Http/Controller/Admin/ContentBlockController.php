@@ -8,11 +8,11 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Editorial\BlockCatalog;
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\ContentBlock;
 use App\Repository\ContentBlockRepository;
-use App\Service\Content\BlockSanitizer;
+use APress\Core\Composition\BlockSanitizer;
 use App\Service\View\AdminChrome;
+use APress\Core\Composition\BlockRegistry;
 
 /**
  * Contenus › Blocs : bibliothèque de blocs réutilisables (retours du
@@ -27,6 +27,7 @@ final class ContentBlockController
         private readonly AdminChrome $chrome,
         private readonly ContentBlockRepository $blocks,
         private readonly BlockSanitizer $sanitizer,
+        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -42,7 +43,7 @@ final class ContentBlockController
             return $this->liste($request, 'Donnez un nom au bloc.', 422);
         }
 
-        $modele = BlockCatalog::presets()[(string) $request->input('modele')] ?? null;
+        $modele = $this->blockTypes->presets()[(string) $request->input('modele')] ?? null;
         $contenu = $this->sanitizer->sanitizeJson(json_encode($modele['blocks'] ?? [], JSON_THROW_ON_ERROR));
         $id = $this->blocks->create($nom, $contenu, $this->chrome->now());
 
@@ -93,7 +94,7 @@ final class ContentBlockController
         return $this->chrome->page($request, 'admin/blocs/index', [
             'titre' => 'Blocs',
             'blocs' => $this->blocks->all(),
-            'modeles' => BlockCatalog::presets(),
+            'modeles' => $this->blockTypes->presets(),
             'erreur' => $erreur,
         ], $status);
     }

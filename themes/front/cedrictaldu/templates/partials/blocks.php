@@ -20,7 +20,7 @@
 declare(strict_types=1);
 
 use App\Domain\Catalog\Media;
-use App\Domain\Editorial\Block;
+use APress\Core\Composition\Block;
 use App\Domain\Locale;
 
 /** @var list<Block> $blocks */
@@ -29,6 +29,8 @@ $blocks = is_array($data['blocks'] ?? null) ? $data['blocks'] : [];
 $locale = $data['locale'];
 /** @var array<int, Media> $medias médias des blocs image, chargés par le contrôleur */
 $medias = is_array($data['medias'] ?? null) ? $data['medias'] : [];
+/** @var APress\Core\Composition\BlockRegistry $types types de blocs du site, partagés par la vue */
+$types = $data['blockTypes'];
 
 /** Ramène une valeur à une liste blanche ; le premier élément est le défaut. */
 $parmi = static fn (string $valeur, array $autorises): string
@@ -53,7 +55,7 @@ $alignements = ['center' => 'centre', 'left' => 'gauche', 'right' => 'droite'];
 /** Prop de design ramenée aux options du catalogue (la première est le défaut). */
 $choix = static fn (Block $b, string $prop): string => $parmi(
     $b->text($prop),
-    App\Domain\Editorial\BlockCatalog::definition($b->type)['schema'][$prop]['options'] ?? [''],
+    $types->definition($b->type)->schema[$prop]['options'] ?? [''],
 );
 ?>
 <?php foreach ($blocks as $block) : ?>

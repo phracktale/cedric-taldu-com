@@ -7,14 +7,14 @@ namespace App\Http\Controller\Admin;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Editorial\BlockCatalog;
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\ContentBlock;
 use App\Domain\Editorial\ContentTemplate;
 use App\Repository\Admin\SettingsAdminRepository;
 use App\Repository\ContentBlockRepository;
 use App\Repository\SettingRepository;
-use App\Service\Content\BlockPlacement;
+use APress\Core\Composition\BlockPlacement;
 use App\Service\View\AdminChrome;
+use APress\Core\Composition\BlockRegistry;
 
 /**
  * Modèles de contenu composés par glisser-déposer (retours du 2026-09-25).
@@ -33,6 +33,7 @@ final class TemplateController
         private readonly SettingsAdminRepository $save,
         private readonly ContentBlockRepository $library,
         private readonly BlockPlacement $placement,
+        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -71,7 +72,7 @@ final class TemplateController
             'titre' => 'Templates',
             'modeles' => $modeles,
             'bibliotheque' => $bibliotheque,
-            'presets' => BlockCatalog::presets(),
+            'presets' => $this->blockTypes->presets(),
         ]);
     }
 

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\ContentBlock;
 use App\Repository\Admin\RevisionRepository;
+use APress\Core\Composition\BlockLibrary;
 use Closure;
 use DateTimeImmutable;
 use PDO;
@@ -14,7 +15,7 @@ use PDO;
  * Bibliothèque de blocs réutilisables (retours du 2026-09-25). Le contenu
  * arrive ici DÉJÀ assaini (BlockSanitizer) : ce dépôt ne fait que stocker.
  */
-final class ContentBlockRepository
+final class ContentBlockRepository implements BlockLibrary
 {
     private const SELECT_IN = 'SELECT id, name, blocks_fr, blocks_en FROM content_blocks WHERE id IN (%s)';
 
@@ -80,7 +81,7 @@ final class ContentBlockRepository
         return $blocs;
     }
 
-    public function create(string $name, string $blocksFr, DateTimeImmutable $now): int
+    public function create(string $name, string $blocks, DateTimeImmutable $now): int
     {
         $statement = $this->pdo->prepare(
             'INSERT INTO content_blocks (name, blocks_fr, blocks_en, created_at, updated_at)
@@ -88,7 +89,7 @@ final class ContentBlockRepository
         );
         $statement->execute([
             'name' => $name,
-            'fr' => $blocksFr,
+            'fr' => $blocks,
             'now' => $now->format('Y-m-d H:i:s'),
             'now2' => $now->format('Y-m-d H:i:s'),
         ]);

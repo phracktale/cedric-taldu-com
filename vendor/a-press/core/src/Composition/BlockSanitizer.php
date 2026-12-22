@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Content;
+namespace APress\Core\Composition;
 
+use APress\Core\Content\HtmlSanitizer;
 use APress\Core\RandomInterface;
-use App\Domain\Editorial\BlockCatalog;
 
 /**
  * Assainit un document de blocs À L'ÉCRITURE (06-securite §2, comme le HTML du
  * blog) : ce qui est stocké est déjà sûr, la lecture ne fait qu'afficher.
  *
  * Le JSON vient d'un formulaire : on ne lui fait AUCUNE confiance. On ne retient
- * que les TYPES connus du catalogue et, pour chacun, que les PROPS déclarées ;
+ * que les TYPES connus du registre et, pour chacun, que les PROPS déclarées ;
  * chaque prop est ramenée à son type (HTML riche assaini, select en liste
  * blanche, URL à schéma sûr, texte brut). Les enfants ne survivent que sous un
  * conteneur, et la profondeur comme le nombre de blocs sont bornés.
@@ -26,6 +26,7 @@ final class BlockSanitizer
     public function __construct(
         private readonly HtmlSanitizer $html,
         private readonly RandomInterface $random,
+        private readonly BlockRegistry $registry,
     ) {
     }
 
@@ -73,7 +74,7 @@ final class BlockSanitizer
         }
 
         $type = $item['type'] ?? null;
-        $definition = is_string($type) ? BlockCatalog::definition($type) : null;
+        $definition = is_string($type) ? $this->registry->definition($type) : null;
 
         // Type inconnu : rejeté (jamais rendu, jamais stocké).
         if (!is_string($type) || $definition === null) {
@@ -83,7 +84,7 @@ final class BlockSanitizer
         $rawProps = is_array($item['props'] ?? null) ? $item['props'] : [];
         $props = [];
 
-        foreach ($definition['schema'] as $key => $schema) {
+        foreach ($definition->schema as $key => $schema) {
             $props[$key] = $this->cleanProp($schema, $rawProps[$key] ?? null);
         }
 
@@ -95,7 +96,7 @@ final class BlockSanitizer
         ];
 
         // Les enfants ne survivent que sous un conteneur et sous la profondeur max.
-        if (($definition['allowChildren'] ?? false) === true && $depth < self::MAX_DEPTH) {
+        if ($definition->allowChildren && $depth < self::MAX_DEPTH) {
             $children = is_array($item['children'] ?? null) ? $item['children'] : [];
             $block['children'] = $this->cleanList($children, $depth + 1);
         }

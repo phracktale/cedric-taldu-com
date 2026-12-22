@@ -10,7 +10,7 @@ use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Locale;
 use App\Repository\Admin\PageAdminRepository;
-use App\Service\Content\BlockSanitizer;
+use APress\Core\Composition\BlockSanitizer;
 use App\Service\Content\TranslationInput;
 use App\Service\Media\CoverUpload;
 use App\Service\Media\DocumentStore;

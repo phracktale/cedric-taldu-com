@@ -14,7 +14,7 @@ use App\Domain\Exception\InvalidSlug;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Repository\Admin\PostAdminRepository;
-use App\Service\Content\BlockSanitizer;
+use APress\Core\Composition\BlockSanitizer;
 use App\Service\Content\TranslationInput;
 use App\Service\Media\CoverUpload;
 use App\Service\Media\Exception\UploadRejected;

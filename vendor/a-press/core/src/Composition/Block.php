@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Editorial;
+namespace APress\Core\Composition;
 
 /**
- * Un bloc éditorial, au format d'échange `editor-core` (FatPlant).
+ * Un bloc éditorial, au format d'échange `editor-core`.
  *
  * Contrat : `BlockData { id, type, version, props, children? }`. On n'en retient
  * pour le rendu que le TYPE, les PROPS et les ENFANTS ; l'id et la version
@@ -43,34 +43,6 @@ final class Block
     public function raw(string $key): mixed
     {
         return $this->props[$key] ?? null;
-    }
-
-    /**
-     * Identifiants des médias référencés par des blocs image, enfants compris :
-     * le contrôleur les charge en une requête avant le rendu.
-     *
-     * @param list<Block> $blocks
-     * @return list<int>
-     */
-    public static function mediaIdsIn(array $blocks): array
-    {
-        $ids = [];
-
-        foreach ($blocks as $block) {
-            // Toute prop de type « media » du catalogue : image, fond de bannière
-            // ou de section, texte + image (retours du 2026-09-25).
-            foreach (BlockCatalog::definition($block->type)['schema'] ?? [] as $cle => $schema) {
-                $media = $block->text($cle);
-
-                if ($schema['type'] === 'media' && ctype_digit($media) && (int) $media > 0) {
-                    $ids[] = (int) $media;
-                }
-            }
-
-            $ids = [...$ids, ...self::mediaIdsIn($block->children)];
-        }
-
-        return array_values(array_unique($ids));
     }
 
     /**

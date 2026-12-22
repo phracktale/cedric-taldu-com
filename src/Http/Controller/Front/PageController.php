@@ -8,12 +8,13 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Core\View;
-use App\Domain\Editorial\Block;
+use APress\Core\Composition\Block;
 use App\Domain\Locale;
 use App\Repository\MediaRepository;
 use App\Repository\PageRepository;
 use App\Service\I18n\UrlGenerator;
 use App\Service\View\Chrome;
+use APress\Core\Composition\BlockRegistry;
 
 /**
  * Pages éditoriales à code fixe (02-front §6) : À propos, Livret, Mentions
@@ -35,6 +36,7 @@ final class PageController
         private readonly PageRepository $pages,
         private readonly UrlGenerator $url,
         private readonly MediaRepository $medias,
+        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -89,7 +91,7 @@ final class PageController
             'cover' => $page->coverMediaId === null
                 ? null
                 : ($this->medias->findByIds([$page->coverMediaId])[$page->coverMediaId] ?? null),
-            'blockMedias' => $this->medias->findByIds(Block::mediaIdsIn($page->blocks($locale))),
+            'blockMedias' => $this->medias->findByIds($this->blockTypes->mediaIdsIn($page->blocks($locale))),
             'canonical' => $this->url->absolute($route, ['locale' => $locale->value]),
             'alternates' => $this->url->hreflangAlternates($route, $translated),
             // Le code fixe donne le nom de route (page.about, page.terms, …).
