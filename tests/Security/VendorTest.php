@@ -47,6 +47,15 @@ final class VendorTest extends TestCase
         $this->assertContains('vendor/autoload.php', $suivis);
     }
 
+    public function test_phpmailer_n_est_pas_une_version_vulnerable(): void
+    {
+        // Avant 7.4 : injection d'en-tetes et d'adresses (8 avis du 2026-12-04).
+        // L'etiquette 7.4.0 a ete republiee par ses auteurs en 7.4.1.
+        $version = trim((string) file_get_contents(dirname(__DIR__, 2) . '/vendor/phpmailer/phpmailer/VERSION'));
+
+        $this->assertTrue(version_compare($version, '7.4.1', '>='), 'PHPMailer ' . $version . ' est vulnérable.');
+    }
+
     public function test_aucune_dependance_de_developpement_n_est_commitee(): void
     {
         // PHPUnit, PHPStan et PHP_CodeSniffer pesent 44 Mo et n'ont rien a
