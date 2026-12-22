@@ -86,7 +86,7 @@ final class BlocsTest extends FunctionalTestCase
     {
         (new PostFactory($this->pdo))->publishedAt('2026-06-01 09:00:00')
             ->translated('fr', 'vernissage', 'Vernissage', '<p>Le corps.</p>')->create();
-        $this->pdo->prepare("UPDATE post_translations SET blocks = :b WHERE slug = 'vernissage'")->execute([
+        $this->pdo->prepare("UPDATE page_translations SET blocks = :b WHERE slug = 'vernissage'")->execute([
             'b' => json_encode([['type' => 'quote', 'props' => ['text' => 'Une citation']]], JSON_THROW_ON_ERROR),
         ]);
 

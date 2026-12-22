@@ -61,7 +61,10 @@ final class SitemapTest extends FunctionalTestCase
 
         $this->assertStringContainsString('/fr/mentions-legales', $corps);
         $this->assertStringContainsString('/en/legal-notice', $corps);
-        $this->assertStringContainsString('/fr/</loc>', $corps);
+        // L'accueil est une page lui aussi (spec 12, lot T5) : annoncé une seule fois.
+        $this->assertSame(1, substr_count($corps, '/fr/</loc>'));
+        $this->assertSame(1, substr_count($corps, '/fr/actus</loc>'));
+        $this->assertSame(1, substr_count($corps, '/fr/contact</loc>'));
     }
 
     public function test_un_brouillon_n_y_figure_pas(): void

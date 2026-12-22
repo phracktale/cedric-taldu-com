@@ -12,6 +12,7 @@ use App\Repository\Admin\MediaAdminRepository;
 use App\Service\Media\ImageProcessor;
 use App\Service\Media\MediaStore;
 use App\Service\Media\UploadValidator;
+use Tests\Support\ActusAdmin;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\CategoryFactory;
 use Tests\Support\Factory\UserFactory;
@@ -28,6 +29,8 @@ use Tests\Support\ImageFixtures;
  */
 final class CouvertureUploadTest extends AdminTestCase
 {
+    use ActusAdmin;
+
     private ImageFixtures $fixtures;
     private string $racineMedias;
 
@@ -81,12 +84,13 @@ final class CouvertureUploadTest extends AdminTestCase
 
     public function test_une_actualite_recoit_son_image_a_la_une_par_televersement(): void
     {
-        $reponse = $this->avecCouverture('/cedric-taldu/admin/actus', 'couverture_fichier', [
+        $this->creerActu(['titre_fr' => 'Vernissage']);
+        $reponse = $this->avecCouverture($this->ficheActu($this->derniereActu()), 'couverture_fichier', [
             'titre_fr' => 'Vernissage',
         ]);
 
         $this->assertSame(302, $reponse->status);
-        $this->assertNotNull($this->valeur('SELECT cover_media_id FROM posts ORDER BY id DESC LIMIT 1'));
+        $this->assertNotNull($this->valeur('SELECT cover_media_id FROM pages WHERE id = ' . $this->derniereActu()));
         $this->assertSame(1, $this->compter('media'));
     }
 

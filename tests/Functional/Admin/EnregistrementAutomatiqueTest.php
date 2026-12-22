@@ -39,7 +39,6 @@ final class EnregistrementAutomatiqueTest extends AdminTestCase
     public static function reglages(): iterable
     {
         yield 'global' => ['/admin/global', '/admin/global'];
-        yield 'contact' => ['/admin/contact', '/admin/contact'];
         yield 'apparence' => ['/admin/apparence', '/admin/apparence'];
         yield 'impression' => ['/admin/impression', '/admin/impression'];
         yield 'livraison' => ['/admin/livraison', '/admin/livraison'];
@@ -47,12 +46,11 @@ final class EnregistrementAutomatiqueTest extends AdminTestCase
         yield 'carte' => ['/admin/carte', '/admin/carte'];
         yield 'mise en page' => ['/admin/mise-en-page', '/admin/mise-en-page'];
         yield 'menu' => ['/admin/menu', '/admin/menu'];
-        yield 'accueil' => ['/admin/accueil', '/admin/accueil'];
+        yield 'bannière d’accueil' => ['/admin/accueil/hero', '/admin/accueil/hero'];
         yield 'identité du vendeur' => ['/admin/facturation', '/admin/facturation'];
         yield 'page des galeries' => ['/admin/galeries/page', '/admin/galeries/page'];
         yield 'classement des œuvres' => ['/admin/oeuvres', '/admin/oeuvres/classement'];
         yield 'nouvelle œuvre' => ['/admin/oeuvres/nouvelle', '/admin/oeuvres'];
-        yield 'nouvel article' => ['/admin/actus/nouvel-article', '/admin/actus'];
         yield 'nouvelle galerie' => ['/admin/galeries/nouvelle', '/admin/galeries'];
     }
 
@@ -85,7 +83,7 @@ final class EnregistrementAutomatiqueTest extends AdminTestCase
     {
         $id = (new PostFactory($this->pdo))->create();
 
-        $this->assertTrue($this->autoEnregistre('/admin/actus/' . $id, '/admin/actus/' . $id));
+        $this->assertTrue($this->autoEnregistre('/admin/pages/' . $id, '/admin/pages/' . $id));
     }
 
     public function test_une_galerie_s_enregistre_d_elle_meme(): void

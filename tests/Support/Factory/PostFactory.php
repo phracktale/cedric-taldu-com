@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Factory;
 
 /**
- * Article de test.
+ * Actu de test : une page rangée sous Actus.
  *
  * Par défaut : publié, daté dans le passé (donc visible), traduit en français
  * seulement — le cas courant, qui exerce le repli linguistique.
@@ -139,9 +139,10 @@ final class PostFactory extends Factory
         }
 
         $this->insert(
-            'INSERT INTO posts
-                (cover_media_id, author_id, event_date, event_place, is_published, published_at, created_at, updated_at)
-             VALUES (:cover, NULL, :eventDate, :eventPlace, :published, :publishedAt, NOW(), NOW())',
+            'INSERT INTO pages
+                (page_type, parent_id, cover_media_id, event_date, event_place, is_published, published_at, created_at, updated_at)
+             SELECT \'page\', id, :cover, :eventDate, :eventPlace, :published, :publishedAt, NOW(), NOW()
+               FROM pages WHERE code = \'news\'',
             [
                 'cover' => $this->coverMediaId,
                 'eventDate' => $this->eventDate,
@@ -155,8 +156,8 @@ final class PostFactory extends Factory
 
         foreach ($this->translations as $locale => $translation) {
             $this->insert(
-                'INSERT INTO post_translations
-                    (post_id, locale, slug, title, excerpt, body)
+                'INSERT INTO page_translations
+                    (page_id, locale, slug, title, excerpt, body)
                  VALUES (:id, :locale, :slug, :title, :excerpt, :body)',
                 [
                     'id' => $id,
@@ -171,12 +172,12 @@ final class PostFactory extends Factory
 
         // Noms de colonnes fixés par les méthodes ci-dessus, jamais par l'appelant.
         foreach ($this->exposition as $colonne => $valeur) {
-            $this->insert('UPDATE posts SET ' . $colonne . ' = :v WHERE id = :id', ['v' => $valeur, 'id' => $id]);
+            $this->insert('UPDATE pages SET ' . $colonne . ' = :v WHERE id = :id', ['v' => $valeur, 'id' => $id]);
         }
 
         foreach ($this->descriptions as $locale => $texte) {
             $this->insert(
-                'UPDATE post_translations SET event_description = :d WHERE post_id = :id AND locale = :l',
+                'UPDATE page_translations SET event_description = :d WHERE page_id = :id AND locale = :l',
                 ['d' => $texte, 'id' => $id, 'l' => $locale],
             );
         }

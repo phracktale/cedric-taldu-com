@@ -7,7 +7,6 @@ namespace Tests\Functional\Admin;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;
-use Tests\Support\Factory\PostFactory;
 use Tests\Support\Factory\UserFactory;
 
 /**
@@ -30,33 +29,20 @@ final class ModelesAdminTest extends AdminTestCase
         $corps = $this->requete('GET', self::ADMIN)->body;
 
         $this->assertStringContainsString('href="' . self::ADMIN . '"', $corps);
-        foreach (['post', 'category', 'contact', 'artwork'] as $type) {
+        foreach (['category', 'artwork'] as $type) {
             $this->assertStringContainsString('name="template_' . $type . '"', $corps);
         }
-        $this->assertSame(4, substr_count($corps, 'data-composer-zone'));
-    }
-
-    public function test_le_modele_d_actu_pilote_les_articles(): void
-    {
-        (new PostFactory($this->pdo))->publishedAt('2026-06-01 09:00:00')
-            ->translated('fr', 'vernissage', 'Vernissage', body: '<p>Le corps.</p>')->create();
-
-        $this->enregistrer(['template_post' => [['type' => 'body'], ['type' => 'header']]]);
-
-        $corps = $this->requete('GET', '/cedric-taldu/fr/actus/vernissage')->body;
-        $this->assertStringContainsString('Le corps.', $corps);
-        $this->assertLessThan(strpos($corps, '<h1'), strpos($corps, 'Le corps.'));
-        $this->assertStringNotContainsString('article-retour', $corps);
-        $this->assertStringNotContainsString('<nav class="fil"', $corps);
+        $this->assertSame(2, substr_count($corps, 'data-composer-zone'));
     }
 
     public function test_une_section_obligatoire_ne_peut_pas_disparaitre(): void
     {
-        $this->enregistrer(['template_contact' => [['type' => 'rgpd']]]);
+        $galerie = (new CategoryFactory($this->pdo))->translated('fr', 'encres', 'Encres')->create();
+        (new ArtworkFactory($this->pdo))->translated('fr', 'pilier', 'Pilier')->create($galerie);
 
-        $corps = $this->requete('GET', '/cedric-taldu/fr/contact')->body;
-        $this->assertStringContainsString('class="contact-form"', $corps);
-        $this->assertStringContainsString('<h1>', $corps);
+        $this->enregistrer(['template_artwork' => [['type' => 'breadcrumb']]]);
+
+        $this->assertStringContainsString('class="fiche wrap"', $this->requete('GET', '/cedric-taldu/fr/oeuvre/pilier')->body);
     }
 
     public function test_le_modele_d_oeuvre_et_de_galerie_s_appliquent(): void
@@ -78,7 +64,7 @@ final class ModelesAdminTest extends AdminTestCase
 
     public function test_l_enregistrement_sans_jeton_csrf_est_refuse(): void
     {
-        $this->assertContains($this->requete('POST', self::ADMIN, post: ['template_post' => '[]'])->status, [403, 419]);
+        $this->assertContains($this->requete('POST', self::ADMIN, post: ['template_artwork' => '[]'])->status, [403, 419]);
     }
 
     /**

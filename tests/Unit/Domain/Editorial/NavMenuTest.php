@@ -105,4 +105,13 @@ final class NavMenuTest extends TestCase
             NavMenu::fromStored([], NavMenu::defaultFooter(), [])->items(),
         );
     }
+
+    public function test_une_page_creee_en_back_office_entre_au_menu_si_elle_existe(): void
+    {
+        $entrees = [['type' => 'page', 'ref' => '12'], ['type' => 'page', 'ref' => '99'], ['type' => 'page', 'ref' => 'evil']];
+
+        $menu = NavMenu::fromJson(json_encode($entrees, JSON_THROW_ON_ERROR), [], [12]);
+
+        $this->assertSame(['page:12'], array_column($menu->items(), 'key'));
+    }
 }

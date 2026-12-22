@@ -40,7 +40,7 @@ final class AdminMenuTest extends TestCase
         $groupes = AdminMenu::groups(self::BOUTIQUE);
 
         $this->assertSame(['Contenus', 'Boutique', 'Modules', 'Paramètres'], array_column($groupes, 'label'));
-        $this->assertSame(['Médiathèque', 'Accueil', 'Pages', 'Contact', 'Actus'], $this->libelles($groupes[0]));
+        $this->assertSame(['Médiathèque', 'Pages'], $this->libelles($groupes[0]));
         $this->assertSame(['Galeries', 'Œuvres', 'Mise en page', null, 'Facturation', 'Commandes', 'Livraisons'], $this->libelles($groupes[1]));
         $this->assertSame(['Messages', 'Newsletter'], array_slice($this->libelles($groupes[2]), 0, 2));
         $this->assertSame(['Apparence', 'Menu'], array_values(array_intersect($this->libelles($groupes[3]), ['Apparence', 'Menu'])));
@@ -73,6 +73,8 @@ final class AdminMenuTest extends TestCase
     {
         $this->assertSame('Boutique', AdminMenu::groupOf('/admin/commandes/12', self::BOUTIQUE));
         $this->assertSame('Contenus', AdminMenu::groupOf('/admin/pages'));
+        // Contenu des blocs de l'accueil : ouvert depuis la page Accueil.
+        $this->assertSame('Contenus', AdminMenu::groupOf('/admin/accueil/hero'));
         $this->assertNull(AdminMenu::groupOf('/admin'));
     }
 

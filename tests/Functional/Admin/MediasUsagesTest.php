@@ -47,7 +47,7 @@ final class MediasUsagesTest extends AdminTestCase
         $this->assertStringContainsString('Utilisée par', $fiche);
         $this->assertStringContainsString('<a href="/cedric-taldu/admin/oeuvres/' . $oeuvre . '">Œuvre « Pilier » (CT-001) — image principale</a>', $fiche);
         $this->assertStringContainsString('<a href="/cedric-taldu/admin/galeries/' . $galerie . '">Galerie « Encres » — couverture</a>', $fiche);
-        $this->assertStringContainsString('<a href="/cedric-taldu/admin/actus/' . $actu . '">Actu « Vernissage » — couverture</a>', $fiche);
+        $this->assertStringContainsString('<a href="/cedric-taldu/admin/pages/' . $actu . '">Page « Vernissage » — couverture</a>', $fiche);
         $this->assertStringContainsString('<a href="/cedric-taldu/admin/pages/' . $apropos . '">Page « À propos » — bloc image</a>', $fiche);
     }
 

@@ -126,6 +126,21 @@ final class BackOfficeWordPressTest extends TestCase
         }
     }
 
+    public function test_chaque_type_de_champ_employe_a_le_style_du_cadre(): void
+    {
+        $css = (string) file_get_contents(self::racine() . '/public/assets/apress/cadre.css');
+        $gabarits = '';
+        foreach (glob(self::racine() . '/templates/admin/{*,*/*}.php', GLOB_BRACE) ?: [] as $gabarit) {
+            $gabarits .= file_get_contents($gabarit);
+        }
+        preg_match_all('/<input type="([a-z-]+)"/', $gabarits, $types);
+
+        // Ces quatre-là ne sont pas des champs de saisie en ligne.
+        foreach (array_diff(array_unique($types[1]), ['hidden', 'checkbox', 'radio', 'file']) as $type) {
+            $this->assertStringContainsString('body.wp-admin input[type="' . $type . '"]', $css, $type);
+        }
+    }
+
     public function test_il_n_y_a_plus_de_theme_d_administration_alternatif(): void
     {
         // Le choix « classique / façon WordPress » n'existe plus : il n'y a

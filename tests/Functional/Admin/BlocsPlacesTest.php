@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
+use Tests\Support\ActusAdmin;
 use Tests\Support\AdminTestCase;
+use Tests\Support\Factory\ArtworkFactory;
+use Tests\Support\Factory\CategoryFactory;
 use Tests\Support\Factory\PostFactory;
 use Tests\Support\Factory\UserFactory;
 
 /**
- * Blocs génériques placés par glisser-déposer (retours du 2026-09-25) : la
- * palette de l'accueil et celle de chaque template proposent les blocs de la
- * bibliothèque et des modèles (« Nouveau bloc »), créés à l'enregistrement.
- * La page rend chaque bloc à sa place.
+ * Blocs de la bibliothèque placés par référence (retours du 2026-09-25) : sur
+ * l'accueil et une actu, depuis leur page (spec 12, lot T5) ; sur une œuvre ou
+ * une galerie, depuis Mise en page. La page rend chaque bloc à sa place.
  */
 final class BlocsPlacesTest extends AdminTestCase
 {
+    use ActusAdmin;
+
     private int $banniere;
 
     protected function setUp(): void
@@ -32,73 +36,74 @@ final class BlocsPlacesTest extends AdminTestCase
         $this->banniere = (int) $this->pdo->lastInsertId();
     }
 
-    public function test_la_palette_de_l_accueil_propose_blocs_et_modeles(): void
+    public function test_l_accueil_rend_le_bloc_a_sa_place(): void
     {
-        $corps = $this->requete('GET', '/cedric-taldu/admin/accueil')->body;
+        $this->pdo->exec("INSERT INTO settings (`key`, value, updated_at) VALUES ('home.contact', '{\"fr\":{\"title\":\"Rester en lien\"}}', NOW())");
+        $this->assertSame(302, $this->composer('home', [
+            ['type' => 'accueil-contact'], $this->reference($this->banniere), $this->reference(999999),
+        ], 'Accueil')->status);
 
-        $this->assertStringContainsString('Bannière d’automne', $corps);
-        $this->assertStringContainsString(jsonAttr(['type' => 'block', 'ref' => (string) $this->banniere]), $corps);
-        $this->assertStringContainsString(jsonAttr(['type' => 'new', 'ref' => 'section-2']), $corps);
-        $this->assertStringContainsString('Nouveau bloc : Section 2 colonnes', $corps);
+        $this->assertStringContainsString('Bannière d’automne', $this->get('/cedric-taldu/admin/pages/' . $this->idDePage('home'))->body);
+
+        $accueil = $this->get('/cedric-taldu/fr/')->body;
+        $this->assertMatchesRegularExpression('~<div class="bloc-place">\s*<section class="bloc bloc-hero~', $accueil);
+        $this->assertLessThan(strpos($accueil, 'Salon d’automne'), strpos($accueil, 'Rester en lien'));
     }
 
-    public function test_l_accueil_rend_le_bloc_a_sa_place_et_cree_les_nouveaux(): void
+    public function test_une_actu_place_un_bloc_entre_ses_sections(): void
     {
-        $avant = (int) $this->pdo->query('SELECT COUNT(*) FROM content_blocks')->fetchColumn();
-
-        $reponse = $this->postAvecJeton('/cedric-taldu/admin/accueil', ['sections' => json_encode([
-            ['type' => 'block', 'ref' => (string) $this->banniere],
-            ['type' => 'contact'],
-            ['type' => 'new', 'ref' => 'cta'],
-            ['type' => 'new', 'ref' => 'inconnu'],
-            ['type' => 'block', 'ref' => '999999'],
-        ], JSON_THROW_ON_ERROR)]);
-        $this->assertSame(302, $reponse->status);
-
-        // Un seul bloc créé : le modèle inconnu et le bloc absent sont ignorés.
-        $this->assertSame($avant + 1, (int) $this->pdo->query('SELECT COUNT(*) FROM content_blocks')->fetchColumn());
-        $nouveau = (int) $this->pdo->query('SELECT MAX(id) FROM content_blocks')->fetchColumn();
-        $this->assertSame('Appel à l’action (accueil)', $this->pdo->query('SELECT name FROM content_blocks WHERE id = ' . $nouveau)->fetchColumn());
-
-        $admin = $this->requete('GET', '/cedric-taldu/admin/accueil')->body;
-        $this->assertStringContainsString('href="/cedric-taldu/admin/blocs/' . $this->banniere . '"', $admin);
-
-        $accueil = $this->requete('GET', '/cedric-taldu/fr/')->body;
-        $this->assertStringContainsString('Salon d’automne', $accueil);
-        $this->assertStringContainsString('Un titre qui donne envie', $accueil);
-        $this->assertLessThan(strpos($accueil, 'Un titre qui donne envie'), strpos($accueil, 'Salon d’automne'));
-    }
-
-    public function test_un_template_place_un_bloc_entre_ses_sections(): void
-    {
-        (new PostFactory($this->pdo))->publishedAt('2026-06-01 09:00:00')
+        $id = (new PostFactory($this->pdo))->publishedAt('2026-06-01 09:00:00')
             ->translated('fr', 'vernissage', 'Vernissage', body: '<p>Le corps.</p>')->create();
 
-        $templates = $this->requete('GET', '/cedric-taldu/admin/mise-en-page')->body;
-        $this->assertStringContainsString('Bannière d’automne', $templates);
+        $this->postAvecJeton($this->ficheActu($id), [
+            'titre_fr' => 'Vernissage', 'corps_fr' => '<p>Le corps.</p>',
+            'blocs_fr' => json_encode([['type' => 'field:header'], $this->reference($this->banniere), ['type' => 'field:body']], JSON_THROW_ON_ERROR),
+        ]);
 
-        $this->postAvecJeton('/cedric-taldu/admin/mise-en-page', ['template_post' => json_encode([
-            ['type' => 'header'],
-            ['type' => 'block', 'ref' => (string) $this->banniere],
-            ['type' => 'body'],
-        ], JSON_THROW_ON_ERROR)]);
-
-        $article = $this->requete('GET', '/cedric-taldu/fr/actus/vernissage')->body;
-        $this->assertStringContainsString('Salon d’automne', $article);
+        $article = $this->get('/cedric-taldu/fr/actus/vernissage')->body;
         $this->assertLessThan(strpos($article, 'Salon d’automne'), strpos($article, '<h1'));
         $this->assertLessThan(strpos($article, 'Le corps.'), strpos($article, 'Salon d’automne'));
     }
 
+    public function test_une_mise_en_page_place_un_bloc_et_cree_les_nouveaux(): void
+    {
+        $galerie = (new CategoryFactory($this->pdo))->translated('fr', 'encres', 'Encres')->create();
+        (new ArtworkFactory($this->pdo))->translated('fr', 'pilier', 'Pilier')->create($galerie);
+        $avant = (int) $this->pdo->query('SELECT COUNT(*) FROM content_blocks')->fetchColumn();
+
+        $ecran = $this->get('/cedric-taldu/admin/mise-en-page')->body;
+        $this->assertStringContainsString('Bannière d’automne', $ecran);
+        $this->assertStringContainsString(jsonAttr(['type' => 'new', 'ref' => 'section-2']), $ecran);
+
+        $this->postAvecJeton('/cedric-taldu/admin/mise-en-page', ['template_artwork' => json_encode([
+            ['type' => 'block', 'ref' => (string) $this->banniere],
+            ['type' => 'main'],
+            ['type' => 'new', 'ref' => 'cta'],
+            ['type' => 'new', 'ref' => 'inconnu'],
+            ['type' => 'block', 'ref' => '999999'],
+        ], JSON_THROW_ON_ERROR)]);
+
+        // Un seul bloc créé : le modèle inconnu et le bloc absent sont ignorés.
+        $this->assertSame($avant + 1, (int) $this->pdo->query('SELECT COUNT(*) FROM content_blocks')->fetchColumn());
+        $oeuvre = $this->get('/cedric-taldu/fr/oeuvre/pilier')->body;
+        $this->assertLessThan(strpos($oeuvre, 'Un titre qui donne envie'), strpos($oeuvre, 'Salon d’automne'));
+    }
+
     public function test_un_bloc_supprime_disparait_de_la_page_sans_la_casser(): void
     {
-        $this->postAvecJeton('/cedric-taldu/admin/accueil', ['sections' => json_encode([
-            ['type' => 'block', 'ref' => (string) $this->banniere],
-            ['type' => 'contact'],
-        ], JSON_THROW_ON_ERROR)]);
+        $this->composer('home', [$this->reference($this->banniere), ['type' => 'accueil-contact']], 'Accueil');
         $this->postAvecJeton('/cedric-taldu/admin/blocs/' . $this->banniere . '/suppression');
 
         $reponse = $this->requete('GET', '/cedric-taldu/fr/');
         $this->assertSame(200, $reponse->status);
         $this->assertStringNotContainsString('Salon d’automne', $reponse->body);
+    }
+
+    /**
+     * @return array{type: string, props: array{ref: string}}
+     */
+    private function reference(int $id): array
+    {
+        return ['type' => 'library', 'props' => ['ref' => (string) $id]];
     }
 }
