@@ -8,8 +8,7 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Editorial\BlockCatalog;
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\ContentBlock;
 use App\Domain\Editorial\HomeLayout;
 use App\Domain\Editorial\HomeSectionForm;
 use App\Domain\Locale;
@@ -18,10 +17,11 @@ use App\Repository\Admin\SettingsAdminRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\ContentBlockRepository;
 use App\Repository\SettingRepository;
-use App\Service\Content\BlockPlacement;
+use APress\Core\Composition\BlockPlacement;
 use App\Service\Media\CoverUpload;
 use App\Service\Media\Exception\UploadRejected;
 use App\Service\View\AdminChrome;
+use APress\Core\Composition\BlockRegistry;
 
 /**
  * Page d'accueil administrable (audit, P1 accueil ; revue du 2026-09-24).
@@ -43,6 +43,7 @@ final class HomeController
         private readonly CategoryRepository $categories,
         private readonly ContentBlockRepository $library,
         private readonly BlockPlacement $placement,
+        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -82,7 +83,7 @@ final class HomeController
             'titre' => 'Accueil',
             'entrees' => $entrees,
             'bibliotheque' => $bibliotheque,
-            'modeles' => BlockCatalog::presets(),
+            'modeles' => $this->blockTypes->presets(),
         ]);
     }
 

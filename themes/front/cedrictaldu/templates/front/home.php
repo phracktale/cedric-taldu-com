@@ -90,7 +90,7 @@ $bag = [
 ?>
 <?php foreach ($sectionsAffichees as $section) : ?>
   <?php // Le nom du partial vient d'une clef de section EN LISTE BLANCHE. ?>
-  <?php $bloc = App\Domain\Editorial\ContentBlock::idFromKey($section); ?>
+  <?php $bloc = APress\Core\Composition\ContentBlock::idFromKey($section); ?>
   <?php if ($bloc !== null) : ?>
     <?php // Bloc de la bibliothèque (retours du 2026-09-25). ?>
     <?= $partial('partials/content-block', ['placed' => $data['contentBlocks'][$bloc] ?? null, 'locale' => $data['locale'], 'map' => $data['map'] ?? null]) ?>

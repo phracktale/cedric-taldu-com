@@ -175,7 +175,7 @@ final class Chrome
      * Modèle d'un type de contenu prêt à rendre : ordre des sections et blocs
      * de la bibliothèque qui y sont placés (retours du 2026-09-25).
      *
-     * @return array{sections: list<string>, contentBlocks: array<int, array{blocks: list<\App\Domain\Editorial\Block>, medias: array<int, \App\Domain\Catalog\Media>}>}
+     * @return array{sections: list<string>, contentBlocks: array<int, array{blocks: list<\APress\Core\Composition\Block>, medias: array<int, \App\Domain\Catalog\Media>}>}
      */
     public function templateData(string $type, Locale $locale): array
     {
@@ -188,7 +188,7 @@ final class Chrome
      * Blocs de la bibliothèque placés parmi ces clefs (accueil).
      *
      * @param list<string> $keys
-     * @return array<int, array{blocks: list<\App\Domain\Editorial\Block>, medias: array<int, \App\Domain\Catalog\Media>}>
+     * @return array<int, array{blocks: list<\APress\Core\Composition\Block>, medias: array<int, \App\Domain\Catalog\Media>}>
      */
     public function placedBlocks(array $keys, Locale $locale): array
     {

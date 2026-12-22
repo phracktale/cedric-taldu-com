@@ -2,23 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Content;
+namespace APress\Core\Composition;
 
 use APress\Core\ClockInterface;
-use App\Domain\Editorial\BlockCatalog;
-use App\Domain\Editorial\ContentBlock;
-use App\Repository\ContentBlockRepository;
 
 /**
  * Lecture d'une composition postée par un compositeur (accueil, templates),
- * blocs génériques compris (retours du 2026-09-25).
+ * blocs génériques compris.
  *
  * Chaque entrée devient une clef : `{type}` pour une section du site,
  * `block:{id}` pour un bloc de la bibliothèque — seulement s'il existe —, et
  * un « Nouveau bloc » (`{type: new, ref: modèle}`) est créé dans la
  * bibliothèque à partir du modèle, assaini comme tout contenu de bloc. La
- * validation des clefs de section reste celle du modèle (HomeLayout,
- * ContentTemplate).
+ * validation des clefs de section reste à la charge du site.
  */
 final class BlockPlacement
 {
@@ -26,9 +22,10 @@ final class BlockPlacement
     private const MAX_NEW = 10;
 
     public function __construct(
-        private readonly ContentBlockRepository $blocks,
+        private readonly BlockLibrary $blocks,
         private readonly BlockSanitizer $sanitizer,
         private readonly ClockInterface $clock,
+        private readonly BlockRegistry $registry,
     ) {
     }
 
@@ -70,7 +67,7 @@ final class BlockPlacement
                     $cles[] = $existants[$id]->key();
                 }
             } elseif ($type === 'new') {
-                $modele = BlockCatalog::presets()[$ref] ?? null;
+                $modele = $this->registry->presets()[$ref] ?? null;
                 if ($modele !== null && $crees < self::MAX_NEW) {
                     $crees++;
                     $cles[] = ContentBlock::KEY_PREFIX . $this->blocks->create(

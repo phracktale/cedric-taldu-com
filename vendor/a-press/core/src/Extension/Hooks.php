@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace APress\Core\Extension;
 
+use APress\Core\Composition\BlockType;
 use APress\Core\Route;
 use LogicException;
 
@@ -34,6 +35,9 @@ final class Hooks
 
     /** @var list<string> */
     private array $editorPanels = [];
+
+    /** @var list<BlockType> */
+    private array $blockTypes = [];
 
     /**
      * Dossier de gabarits d'une extension. ExtensionManager y inscrit le
@@ -100,6 +104,22 @@ final class Hooks
     public function editorPanels(): array
     {
         return $this->editorPanels;
+    }
+
+    /**
+     * Type de bloc proposé dans la palette et accepté par l'assainisseur.
+     */
+    public function addBlockType(BlockType $type): void
+    {
+        $this->blockTypes[] = $type;
+    }
+
+    /**
+     * @return list<BlockType> à passer à BlockRegistry::adopt()
+     */
+    public function blockTypes(): array
+    {
+        return $this->blockTypes;
     }
 
     public function addService(string $id, callable $factory): void

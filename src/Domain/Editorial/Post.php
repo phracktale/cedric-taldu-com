@@ -7,6 +7,7 @@ namespace App\Domain\Editorial;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Domain\Translations;
+use APress\Core\Composition\Block;
 use DateTimeImmutable;
 
 /**

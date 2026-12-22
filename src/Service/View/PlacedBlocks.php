@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Service\View;
 
 use App\Domain\Catalog\Media;
-use App\Domain\Editorial\Block;
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\Block;
+use APress\Core\Composition\ContentBlock;
 use App\Domain\Locale;
 use App\Repository\ContentBlockRepository;
 use App\Repository\MediaRepository;
+use APress\Core\Composition\BlockRegistry;
 
 /**
  * Blocs de la bibliothèque placés dans une page (accueil, template), prêts à
@@ -21,6 +22,7 @@ final class PlacedBlocks
     public function __construct(
         private readonly ContentBlockRepository $blocks,
         private readonly MediaRepository $medias,
+        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -41,11 +43,11 @@ final class PlacedBlocks
         $parBloc = [];
         $tousLesBlocs = [];
         foreach ($this->blocks->findByIds($ids) as $id => $bloc) {
-            $parBloc[$id] = $bloc->blocks($locale);
+            $parBloc[$id] = $bloc->blocks($locale->value);
             $tousLesBlocs = [...$tousLesBlocs, ...$parBloc[$id]];
         }
 
-        $medias = $this->medias->findByIds(Block::mediaIdsIn($tousLesBlocs));
+        $medias = $this->medias->findByIds($this->blockTypes->mediaIdsIn($tousLesBlocs));
 
         $places = [];
         foreach ($parBloc as $id => $blocs) {

@@ -2,18 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Editorial;
-
-use App\Domain\Locale;
+namespace APress\Core\Composition;
 
 /**
- * Bloc réutilisable de la bibliothèque (retours du 2026-09-25) : un nom pour le
- * back-office et un contenu par langue, au format editor-core. Placé dans
- * l'accueil ou un template sous la clef `block:{id}`.
+ * Bloc réutilisable de la bibliothèque : un nom pour le back-office et un
+ * contenu par langue, au format editor-core. Placé dans une composition sous la
+ * clef `block:{id}`.
  */
 final class ContentBlock
 {
-    /** Préfixe des clefs de placement dans `home.layout` et `template.{type}`. */
+    /** Préfixe des clefs de placement. */
     public const KEY_PREFIX = 'block:';
 
     /**
@@ -23,24 +21,25 @@ final class ContentBlock
         public readonly int $id,
         public readonly string $name,
         private readonly array $blocksJson,
+        private readonly string $referenceLocale = 'fr',
     ) {
     }
 
     /**
-     * Blocs de la langue, ou du français à défaut de traduction.
+     * Blocs de la langue, ou de la langue de référence à défaut de traduction.
      *
      * @return list<Block>
      */
-    public function blocks(Locale $locale): array
+    public function blocks(string $locale): array
     {
-        $blocs = Block::listFromJson($this->blocksJson[$locale->value] ?? null);
+        $blocs = Block::listFromJson($this->blocksJson[$locale] ?? null);
 
-        return $blocs === [] ? Block::listFromJson($this->blocksJson[Locale::Fr->value] ?? null) : $blocs;
+        return $blocs === [] ? Block::listFromJson($this->blocksJson[$this->referenceLocale] ?? null) : $blocs;
     }
 
-    public function rawJson(Locale $locale): string
+    public function rawJson(string $locale): string
     {
-        return $this->blocksJson[$locale->value] ?? '';
+        return $this->blocksJson[$locale] ?? '';
     }
 
     public function key(): string

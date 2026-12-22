@@ -10,7 +10,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Editorial\ContentBlock;
+use APress\Core\Composition\ContentBlock;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';

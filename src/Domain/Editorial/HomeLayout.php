@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
+use APress\Core\Composition\ContentBlock;
+
 /**
  * Disposition de la page d'accueil : ordre et activation des sections.
  *

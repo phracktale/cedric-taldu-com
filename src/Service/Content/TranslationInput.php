@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Content;
 
 use App\Domain\Locale;
+use APress\Core\Content\HtmlSanitizer;
 
 /**
  * Lecture des champs traduisibles d'un formulaire d'administration.

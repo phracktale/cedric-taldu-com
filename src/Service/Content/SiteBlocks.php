@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service\Content;
+
+use APress\Core\Composition\BlockRegistry;
+use APress\Core\Composition\BlockType;
+use APress\Core\Composition\CoreBlocks;
+use APress\Core\Extension\Hooks;
+use APress\Core\LoggerInterface;
+
+/**
+ * Blocs disponibles sur ce site : ceux du cœur A-Press, ceux que le site
+ * déclare, puis ceux de ses extensions actives.
+ */
+final class SiteBlocks
+{
+    public static function registry(Hooks $hooks, LoggerInterface $logger): BlockRegistry
+    {
+        $registry = CoreBlocks::registry();
+
+        // Réglée dans Modules › Carte interactive (retours du 2026-09-25).
+        $registry->register(new BlockType('map', 'Carte interactive', '⌖', 'layout', [
+            'height' => BlockType::choice('Hauteur', ['medium' => 'Moyenne', 'small' => 'Basse', 'large' => 'Haute']),
+        ]));
+
+        // L'appel à l'action du cœur, dont le bouton mène ici à la galerie.
+        $cta = $registry->presets()['cta'];
+        $registry->addPreset('cta', $cta['label'], self::withButtonUrl($cta['blocks'], '/fr/galerie'));
+
+        $registry->adopt($hooks->blockTypes(), $logger);
+
+        return $registry;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $blocks
+     * @return list<array<string, mixed>>
+     */
+    private static function withButtonUrl(array $blocks, string $url): array
+    {
+        return array_map(static function (array $block) use ($url): array {
+            if ($block['type'] === 'button' && is_array($block['props'] ?? null)) {
+                $block['props']['url'] = $url;
+            }
+            if (is_array($block['children'] ?? null)) {
+                /** @var list<array<string, mixed>> $children */
+                $children = $block['children'];
+                $block['children'] = self::withButtonUrl($children, $url);
+            }
+
+            return $block;
+        }, $blocks);
+    }
+}

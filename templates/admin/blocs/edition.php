@@ -10,9 +10,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Editorial\BlockCatalog;
-use App\Domain\Editorial\ContentBlock;
-use App\Domain\Locale;
+use APress\Core\Composition\ContentBlock;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
@@ -48,9 +46,9 @@ $langues = ['fr' => 'Français', 'en' => 'Anglais'];
                         <label for="blocs_<?= attr($langue) ?>">Contenu<?php if ($langue === 'en') : ?> (vide : le français est affiché)<?php endif; ?></label>
                         <textarea id="blocs_<?= attr($langue) ?>" name="blocs_<?= attr($langue) ?>" rows="8"
                                   data-block-editor
-                                  data-catalog="<?= jsonAttr(BlockCatalog::all()) ?>"
-                                  data-presets="<?= jsonAttr(BlockCatalog::presets()) ?>"
-                                  data-media-picker="<?= attr($base) ?>/admin/medias/choix"><?= e($bloc->rawJson(Locale::from($langue))) ?></textarea>
+                                  data-catalog="<?= jsonAttr($data['blockTypes']->toArray()) ?>"
+                                  data-presets="<?= jsonAttr($data['blockTypes']->presets()) ?>"
+                                  data-media-picker="<?= attr($base) ?>/admin/medias/choix"><?= e($bloc->rawJson($langue)) ?></textarea>
                     </p>
                 </fieldset>
             </section>

@@ -71,7 +71,7 @@ use App\Service\View\SiteIdentityProvider;
 use App\Repository\Admin\ShippingAdminRepository;
 use App\Service\Fulfillment\ShipmentRecorder;
 use App\Service\Fulfillment\TrackingRefresh;
-use App\Service\Content\BlockPlacement;
+use APress\Core\Composition\BlockPlacement;
 use App\Service\View\PlacedBlocks;
 use App\Http\Controller\Admin\EcoIndexController;
 use App\Http\Controller\Admin\TemplateController;
@@ -132,8 +132,8 @@ use APress\Core\Auth\BackupCodes;
 use APress\Core\Auth\PasswordHasher;
 use APress\Core\Auth\PasswordReset;
 use APress\Core\Auth\Totp;
-use App\Service\Content\BlockSanitizer;
-use App\Service\Content\HtmlSanitizer;
+use APress\Core\Composition\BlockSanitizer;
+use APress\Core\Content\HtmlSanitizer;
 use App\Service\Content\PreviewToken;
 use App\Service\Content\TranslationInput;
 use App\Service\I18n\Translator;
@@ -200,6 +200,7 @@ use App\Service\Seo\SlugHistory;
 use App\Http\Controller\Admin\PostController as AdminPostController;
 use App\Http\Controller\Admin\MessageController as AdminMessageController;
 use App\Http\Controller\Admin\PageController as AdminPageController;
+use App\Service\Content\SiteBlocks;
 use Stripe\StripeClient;
 use App\Service\View\AdminChrome;
 use App\Service\Newsletter\Newsletter;
@@ -213,6 +214,7 @@ use App\Service\StaticSite\SitePageCatalog;
 use App\Service\View\Chrome;
 use App\Service\View\CtaLinker;
 use App\Service\View\MenuRenderer;
+use APress\Core\Composition\BlockRegistry;
 
 return static function (Config $config, Request $request, string $rootPath, ?Env $env = null): Container {
     // La connexion se construit depuis l'environnement, comme le reste. Le
@@ -361,6 +363,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         // Vignettes nettes (2026-09-30) : le facteur de zoom entre dans le choix des fichiers.
         // Boutique active (extension A-Press, lot 3) : sans elle, aucun lien
         // vers le panier ou l'espace client, aucun formulaire d'achat.
+        $view->share('blockTypes', static fn (): BlockRegistry => $c->get(BlockRegistry::class));
         $view->share('boutique', static fn (): bool => $c->get(Hooks::class)->isBooted('boutique'));
         $view->share('vignetteZoom', static fn (): int => Theme::zoom($c->get(SettingRepository::class)->json(Theme::IMAGES_SETTING)['zoom'] ?? null));
 
@@ -441,7 +444,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     );
     $container->set(
         MediaAdminRepository::class,
-        static fn (Container $c): MediaAdminRepository => new MediaAdminRepository($c->get(PDO::class)),
+        static fn (Container $c): MediaAdminRepository => new MediaAdminRepository($c->get(PDO::class), $c->get(BlockRegistry::class)),
     );
     $container->set(
         CategoryAdminRepository::class,
@@ -471,9 +474,14 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         TranslationInput::class,
         static fn (Container $c): TranslationInput => new TranslationInput($c->get(HtmlSanitizer::class)),
     );
+    $container->set(BlockRegistry::class, static fn (Container $c): BlockRegistry => SiteBlocks::registry(
+        $c->get(Hooks::class),
+        $c->get(LoggerInterface::class),
+    ));
     $container->set(BlockSanitizer::class, static fn (Container $c): BlockSanitizer => new BlockSanitizer(
         $c->get(HtmlSanitizer::class),
         $c->get(RandomInterface::class),
+        $c->get(BlockRegistry::class),
     ));
 
     // --- Televersement d'images --------------------------------------------
@@ -710,11 +718,13 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     $container->set(PlacedBlocks::class, static fn (Container $c): PlacedBlocks => new PlacedBlocks(
         $c->get(ContentBlockRepository::class),
         $c->get(MediaRepository::class),
+        $c->get(BlockRegistry::class),
     ));
     $container->set(BlockPlacement::class, static fn (Container $c): BlockPlacement => new BlockPlacement(
         $c->get(ContentBlockRepository::class),
         $c->get(BlockSanitizer::class),
         $c->get(ClockInterface::class),
+        $c->get(BlockRegistry::class),
     ));
 
     $container->set(AdminChrome::class, static fn (Container $c): AdminChrome => new AdminChrome(
@@ -1017,6 +1027,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(CategoryRepository::class),
         $c->get(ContentBlockRepository::class),
         $c->get(BlockPlacement::class),
+        $c->get(BlockRegistry::class),
     ));
 
     $container->set(DeliveryController::class, static fn (Container $c): DeliveryController => new DeliveryController(
@@ -1041,6 +1052,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SettingsAdminRepository::class),
         $c->get(ContentBlockRepository::class),
         $c->get(BlockPlacement::class),
+        $c->get(BlockRegistry::class),
     ));
 
     $container->set(AppearanceController::class, static fn (Container $c): AppearanceController => new AppearanceController(
@@ -1096,6 +1108,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(PageRepository::class),
         $c->get(UrlGenerator::class),
         $c->get(MediaRepository::class),
+        $c->get(BlockRegistry::class),
     ));
 
     $container->set(StructuredData::class, static fn (Container $c): StructuredData => new StructuredData(
@@ -1127,6 +1140,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SettingRepository::class),
         $c->get(CtaLinker::class),
         $c->get(Translator::class),
+        $c->get(BlockRegistry::class),
     ));
 
     $container->set(ContactController::class, static fn (Container $c): ContactController => new ContactController(
@@ -1348,6 +1362,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(AdminChrome::class),
         $c->get(ContentBlockRepository::class),
         $c->get(BlockSanitizer::class),
+        $c->get(BlockRegistry::class),
     ));
     $container->set(GlobalController::class, static fn (Container $c): GlobalController => new GlobalController(
         $c->get(AdminChrome::class),

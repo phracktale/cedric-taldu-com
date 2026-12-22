@@ -44,8 +44,10 @@ final class SiteBlocksTest extends TestCase
     {
         $src = dirname(__DIR__, 4) . '/src';
 
-        foreach (['Domain/Editorial/Block', 'Domain/Editorial/BlockCatalog', 'Domain/Editorial/ContentBlock',
-            'Service/Content/BlockSanitizer', 'Service/Content/BlockPlacement', 'Service/Content/HtmlSanitizer'] as $classe) {
+        $retirees = ['Domain/Editorial/Block', 'Domain/Editorial/BlockCatalog', 'Domain/Editorial/ContentBlock',
+            'Service/Content/BlockSanitizer', 'Service/Content/BlockPlacement', 'Service/Content/HtmlSanitizer'];
+
+        foreach ($retirees as $classe) {
             $this->assertFileDoesNotExist($src . '/' . $classe . '.php');
         }
     }
