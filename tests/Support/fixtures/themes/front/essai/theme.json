@@ -1,0 +1,1 @@
+{ "name": "essai", "label": "Thème d’essai", "description": "Ne remplace que la mise en page.", "version": "1.0.0", "type": "front", "requires": { "core": "*" } }

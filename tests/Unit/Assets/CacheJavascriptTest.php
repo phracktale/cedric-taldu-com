@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Assets;
 
+use AppendIterator;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -67,7 +68,10 @@ final class CacheJavascriptTest extends TestCase
     private static function pointsDEntree(): array
     {
         $noms = [];
-        $fichiers = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 3) . '/templates'));
+        $fichiers = new AppendIterator();
+        foreach (['/templates', '/themes'] as $dossier) {
+            $fichiers->append(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 3) . $dossier)));
+        }
 
         foreach ($fichiers as $fichier) {
             if (!$fichier->isFile() || $fichier->getExtension() !== 'php') {

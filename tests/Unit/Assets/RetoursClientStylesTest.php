@@ -15,7 +15,7 @@ final class RetoursClientStylesTest extends TestCase
 {
     private static function css(): string
     {
-        return (string) file_get_contents(dirname(__DIR__, 3) . '/public/assets/css/site.css');
+        return (string) file_get_contents(dirname(__DIR__, 3) . '/public/assets/css/themes/cedrictaldu.css');
     }
 
     /**

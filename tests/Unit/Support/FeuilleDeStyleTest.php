@@ -20,7 +20,7 @@ final class FeuilleDeStyleTest extends TestCase
 
     public static function setUpBeforeClass(): void
     {
-        $css = file_get_contents(dirname(__DIR__, 3) . '/public/assets/css/site.css');
+        $css = file_get_contents(dirname(__DIR__, 3) . '/public/assets/css/themes/cedrictaldu.css');
         self::assertIsString($css);
         // Commentaires retirés : ils citent parfois des sélecteurs.
         self::$css = (string) preg_replace('~/\*.*?\*/~s', '', $css);

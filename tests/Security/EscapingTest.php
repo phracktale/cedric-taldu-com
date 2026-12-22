@@ -133,7 +133,7 @@ final class EscapingTest extends TestCase
         // n'importe quelle page. Ses gabarits suivent donc les mêmes règles.
         $chemins = array_keys($this->templates());
 
-        $this->assertContains('themes/admin/wp-like/templates/layouts/admin.php', $chemins);
+        $this->assertContains('themes/front/cedrictaldu/templates/layouts/public.php', $chemins);
     }
 
     // ------------------------------------------------------------------ outils

@@ -43,6 +43,8 @@ final class ExposureTest extends FunctionalTestCase
         yield 'documentation' => ['docs'];
         yield 'configuration' => ['config'];
         yield 'gabarits' => ['templates'];
+        yield 'themes' => ['themes'];
+        yield 'extensions' => ['extensions'];
         yield 'maquettes' => ['maquette'];
         yield 'scripts' => ['bin'];
     }
@@ -114,6 +116,8 @@ final class ExposureTest extends FunctionalTestCase
         yield 'docker' => ['docker'];
         yield 'config' => ['config'];
         yield 'templates' => ['templates'];
+        yield 'themes' => ['|themes'];
+        yield 'extensions' => ['|extensions'];
     }
 
     #[DataProvider('cheminsInterditsParHtaccess')]

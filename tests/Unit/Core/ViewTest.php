@@ -23,7 +23,7 @@ final class ViewTest extends TestCase
     private const TEMPLATES = __DIR__ . '/../../Support/fixtures/templates';
     private const PUBLIC_DIR = __DIR__ . '/../../Support/fixtures/public';
 
-    private function vue(): View
+    private function vue(?\Closure $theme = null): View
     {
         $config = Config::fromEnv(Env::fromArray([
             'APP_ENV' => 'preprod',
@@ -44,7 +44,24 @@ final class ViewTest extends TestCase
             self::TEMPLATES,
             new UrlGenerator($routeur, $config, '/cedric-taldu', self::PUBLIC_DIR),
             \Tests\Support\Lang::translator(),
+            $theme,
         );
+    }
+
+    public function test_le_theme_de_facade_remplace_un_gabarit_public(): void
+    {
+        $theme = static fn (): string => __DIR__ . '/../../Support/fixtures/themes/front/essai/templates';
+
+        $this->assertStringContainsString('<span>thème</span>', $this->vue($theme)->render('partials/pastille', ['etat' => 'x']));
+    }
+
+    public function test_un_gabarit_hors_facade_ne_lit_jamais_le_theme(): void
+    {
+        // La page d'erreur, les e-mails et le back-office doivent s'afficher
+        // même quand la base, où vit le choix du thème, ne répond pas.
+        $theme = static fn (): string => throw new RuntimeException('Le thème ne doit pas être lu.');
+
+        $this->assertStringContainsString('<h1>', $this->vue($theme)->render('simple', ['titre' => 'Erreur']));
     }
 
     public function test_un_gabarit_est_rendu_avec_ses_donnees(): void
