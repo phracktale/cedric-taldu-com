@@ -1,0 +1,228 @@
+# 13 — A-Press, CMS complet : le métier quitte le site
+
+Demande du 2026-12-22 : A-Press porte **toute la logique du back-office et des
+fonctionnalités**. Un site d'artiste ne contient plus que son `.env`, son thème, ses
+contenus et ses médias.
+
+Ce plan remplace la décision de garder la boutique dans le site (spec 12, étape 1 de
+l'extension `boutique`). Les choix du §7 ont été validés le 2026-12-22. Rien n'est encore codé.
+
+## 1. Le résultat attendu
+
+Monter le site d'un deuxième artiste se résume à :
+
+1. copier le site de départ fourni par A-Press, puis `composer install` ;
+2. remplir `.env`, lancer `php bin/migrate.php`, créer l'administrateur ;
+3. activer les extensions voulues et choisir un thème ;
+4. saisir l'identité, les contenus, les tarifs et les mentions dans le back-office.
+
+Aucune ligne de PHP à écrire. Une correction faite dans A-Press se diffuse à chaque site
+par une montée de version.
+
+**Le rendu ne change pas.** Les pages publiques restent du HTML statique écrit par le
+générateur PHP du cœur, sans Astro ni Node.js. Panier, commande, espace client, envoi du
+formulaire de contact et back-office restent dynamiques.
+
+**Hors périmètre** : héberger plusieurs artistes dans une même installation, vendre des
+extensions, ajouter d'autres langues que le français et l'anglais.
+
+## 2. L'existant, mesuré
+
+| Dépôt | Contenu |
+| --- | --- |
+| Site | 289 fichiers PHP dans `src/` (34 000 lignes), 9 700 lignes de gabarits, 41 000 lignes de tests |
+| Cœur | 166 fichiers PHP : noyau, connexion, composition, templates, thèmes, extensions, génération statique |
+
+Ce que la lecture du code impose au plan :
+
+- **Le cœur sait déjà assembler un site** (`APress\Core\Site\Application`), mais
+  cedrictaldu ne s'en sert pas : il câble tout dans `config/services.php` (1 500 lignes).
+- **Deux modèles de contenu coexistent** : les entrées déclaratives du cœur
+  (`content-model.json`, API) et les pages composées du site.
+- **L'extension `boutique` n'a que des routes et un menu.** Son code est dans `src/`.
+- **Prodigi est mêlé à la boutique** : dans une trentaine de fichiers de `src/`, dont le
+  panier, les commandes et le paiement.
+- **`Media` est rangé dans le catalogue**, alors que les pages, les blocs et les menus en
+  dépendent aussi.
+- **Six endroits éditoriaux connaissent les galeries ou les œuvres** : `SitePageCatalog`,
+  `Chrome`, `HomeBlocks`, `MenuRenderer`, `CtaLinker` et `PlacedBlocks`.
+- **Les 37 migrations du site sont déjà appliquées** sur la préproduction. Elles ne
+  doivent jamais être rejouées.
+
+## 3. La cible
+
+| Paquet | Contenu | Dépend de |
+| --- | --- | --- |
+| **Cœur** `a-press/core` | L'existant, plus : langues, réglages, médias, pages et actus, menus, blocs de bibliothèque, contact et messages, anti-spam, référencement, redirections, historique, identité du site, thème neutre | — |
+| **Galerie** | Rubriques, séries, œuvres, techniques, prix et disponibilité affichés | cœur |
+| **Boutique** | Articles et variantes, panier, commandes, Stripe, stock, livraison, TVA, factures, espace client | cœur, galerie |
+| **Prodigi** | Impression à la demande, devis, webhook, fichiers d'impression | cœur, boutique |
+| **Newsletter** | Inscription, désinscription, export | cœur |
+| **Site de départ** | `public/`, `bin/`, `.env.example`, Docker : aucun code métier | cœur |
+
+Trois règles, chacune vérifiée par un test :
+
+1. Le cœur ne connaît aucune extension, et une extension ne connaît que celles dont son
+   manifeste dépend.
+2. Un site sans aucune extension active fonctionne, comme toute combinaison permise.
+3. Aucun nom, ville ou adresse d'un artiste n'apparaît dans `a-press`.
+
+Le site de Cédric garde `themes/front/cedrictaldu`, son `.env`, ses médias, ses
+documents et ses redirections WordPress.
+
+## 4. Les principes techniques
+
+### 4.1 Des points d'accroche à ajouter au cœur
+
+Une extension déclare aujourd'hui des routes, des menus, des services, des gabarits, des
+types de blocs et des panneaux d'éditeur. Il lui manque de quoi déclarer :
+
+| Accroche | Remplace |
+| --- | --- |
+| Pages à générer et adresses du sitemap | `SitePageCatalog`, `SitemapController` |
+| Cibles de menu et de bouton | `MenuRenderer`, `CtaLinker`, `NavMenu` |
+| Rendu et données d'un bloc | `HomeBlocks`, `PlacedBlocks` |
+| Sections et types de page composables | `SiteSections`, `ContentTemplate` |
+| Usages d'un média | requêtes de `MediaAdminRepository` |
+| Contenus historisés et restaurables | `HistoryController` |
+| Encarts du tableau de bord | `DashboardRepository` |
+| Routes sans effet sur les pages statiques | `StaticInvalidation` |
+| Tâches périodiques | purges et libération des réservations |
+| Données personnelles à exporter ou effacer | traitements RGPD |
+
+Une accroche n'entre dans le cœur qu'avec le lot qui s'en sert.
+
+### 4.2 Les données : adopter, jamais recréer
+
+C'est le point le plus délicat. Chaque paquet reçoit des migrations qui créent ses tables
+dans leur état final, et deux cas se présentent :
+
+- **Site neuf** : elles s'exécutent normalement.
+- **Site de Cédric** : les tables existent. Le migrateur les **adopte** : il inscrit les
+  migrations comme appliquées, sans les exécuter.
+
+L'adoption est refusée, avec un message clair, si la migration `0037` n'est pas appliquée
+ou si une table n'a pas les colonnes, index et clés étrangères attendus. Aucune table n'est
+renommée. Un test construit les deux bases, l'ancienne par les 37 migrations et la neuve
+par les paquets, puis compare leurs schémas. Les anciennes migrations ne quittent le site
+qu'une fois ce test vert et la production adoptée.
+
+### 4.3 Les gabarits : une version neutre dans A-Press
+
+Chaque paquet livre des gabarits publics sobres. Un thème ne surcharge que ce qu'il veut
+changer, dans cet ordre : thème du site, extension, thème neutre du cœur. Le thème
+`cedrictaldu` garde ses gabarits : son HTML ne bouge pas.
+
+### 4.4 Les tests suivent le code
+
+Chaque test part avec le code qu'il couvre, dans la même livraison. Le site garde un
+parcours de bout en bout et la comparaison de ses pages générées. Chaque règle de
+`06-securite.md` reste vérifiée dans le paquet qui porte le code concerné.
+
+## 5. Les lots
+
+Chaque lot part de `develop`, se termine par un déploiement en préproduction et laisse le
+site utilisable. **Critère commun** : suites du cœur, des extensions et du site vertes,
+PHPStan niveau 8, pages générées identiques, sauvegarde de la base avant toute migration.
+
+### Lot A0 — Le site ne nomme plus Cédric dans son code
+`refactor/identite-hors-du-code`
+
+Nom, métier, ville, slogan, e-mails de secours, lieu de remise et centre de la carte
+deviennent des réglages, ou restent vides. Le nom du thème par défaut, la feuille de style
+et le PDF des CGV ne sont plus écrits en dur. Les valeurs actuelles sont inscrites dans les
+réglages du site par une migration.
+
+**Fait quand** : un test refuse « Taldu » et « Amiens » dans `src/`, `config/` et
+`templates/`, et une base vide affiche un site sans nom d'artiste.
+
+### Lot A1 — Socle partagé et adoption des tables
+`feature/coeur-socle`
+
+Entrent dans le cœur : `Locale`, `Slug`, `Translations`, `Money`, générateur d'adresses,
+réglages, redirections, `Media` et la médiathèque, anti-spam, envoi d'e-mails. Le
+migrateur apprend l'adoption (§4.2).
+
+**Fait quand** : la médiathèque tourne depuis le cœur, et l'adoption est prouvée sur une
+copie de la base de préproduction.
+
+### Lot A2 — L'éditorial dans le cœur
+`feature/coeur-editorial`
+
+Pages, actus, menus, blocs de bibliothèque, contact et messages, historique, sitemap,
+données structurées, en-têtes de sécurité, thème neutre. Les accroches de menu, de blocs,
+de pages à générer et d'historique sont créées ici : le site y branche provisoirement ses
+galeries.
+
+**Fait quand** : un site sans galerie ni boutique s'installe, se remplit et se génère.
+
+### Lot A3 — Extension Galerie
+`feature/extension-galerie`
+
+Rubriques, séries, œuvres, techniques, fiches et écrans d'administration. La galerie
+affiche un prix et une disponibilité, sans savoir les vendre.
+
+**Fait quand** : la galerie fonctionne avec la boutique désactivée.
+
+### Lot A4 — Extension Boutique, Prodigi détaché
+`feature/extension-boutique`
+
+En deux livraisons, pour ne jamais déplacer et découpler à la fois :
+
+1. **Découpler sur place** : la boutique passe par une interface d'impression à la
+   demande, dont Prodigi est une implémentation.
+2. **Déplacer** la boutique, puis Prodigi, dans leurs extensions.
+
+Prix, stock et statuts restent calculés par le serveur. Les adresses des webhooks Stripe et
+Prodigi ne changent pas : elles sont déclarées chez ces prestataires.
+
+**Fait quand** : un achat complet, un remboursement et une commande Prodigi passent en mode
+test, et la boutique vend les originaux avec Prodigi désactivé.
+
+### Lot A5 — Extension Newsletter
+`feature/extension-newsletter`
+
+Petit et indépendant : il peut passer avant A4 s'il faut éprouver la mécanique des
+extensions sur un cas sans risque.
+
+### Lot A6 — Le site de Cédric s'allège
+`refactor/site-sur-application`
+
+Le démarrage passe par `Site\Application`. `src/`, `config/services.php` et les gabarits
+d'administration du site disparaissent, puis les anciennes migrations (§4.2).
+
+**Fait quand** : le site n'a plus aucune classe PHP à lui.
+
+### Lot A7 — Site de départ et deuxième artiste fictif
+`feature/site-de-depart`
+
+Squelette, guide d'installation, journal des versions et guide de montée de version.
+
+**Fait quand** : un artiste fictif est en ligne sur Thor en suivant le seul guide, avec un
+autre thème, sans une ligne de PHP, à la racine comme sous un préfixe.
+
+## 6. Les risques
+
+| Risque | Parade |
+| --- | --- |
+| Perte ou altération de données | Adoption sans réécriture, sauvegarde, répétition sur une copie avant chaque lot |
+| Régression du paiement | Lot A4 en deux temps, montants comparés avant et après, achat de test complet |
+| Production en retard sur la préproduction | L'état de la production est à établir **avant A1** : l'adoption exige la migration `0037` |
+| Un cœur trop gros | Ce qui ne sert pas à un site sans œuvre ni vente va dans une extension |
+| Deux chantiers mêlés | Aucune fonctionnalité nouvelle pendant un déplacement ; les correctifs passent entre deux lots |
+
+**Avant de commencer** : la recette de la refonte (spec 12) est faite, pour ne pas déplacer
+du code non validé.
+
+## 7. Choix validés le 2026-12-22
+
+1. **Un paquet Composer par extension**, livré comme le cœur dans `vendor/a-press/`.
+   Chaque site choisit et fige ses versions. Ces dépendances internes sont
+   autorisées au titre de la règle 5 du projet.
+2. **Les pages composées sont le modèle principal** ; les entrées déclaratives du cœur
+   restent pour les contenus sur mesure et l'API. Les deux ne sont pas fusionnés.
+3. **L'envoi SMTP du cœur remplace PHPMailer**, si la
+   comparaison faite en A1 montre qu'il couvre les besoins du site. Sinon, PHPMailer devient
+   une dépendance du cœur.
+4. **Les actus dans le cœur** plutôt qu'en extension : depuis le lot T5, ce
+   sont des pages.
