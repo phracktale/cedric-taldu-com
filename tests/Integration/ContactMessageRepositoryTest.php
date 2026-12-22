@@ -6,7 +6,7 @@ namespace Tests\Integration;
 
 use App\Domain\Contact\ContactMessage;
 use App\Domain\Contact\MessageStatus;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\ContactMessageRepository;
 use DateTimeImmutable;
 use DateTimeZone;

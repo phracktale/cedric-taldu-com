@@ -7,8 +7,8 @@ namespace Tests\Functional\Admin;
 use App\Service\Fulfillment\FakeProdigiClient;
 use App\Service\Fulfillment\ProdigiClientInterface;
 use App\Service\Fulfillment\ProdigiOrderState;
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\UserFactory;
 
@@ -33,7 +33,7 @@ final class SuiviCommandesTest extends AdminTestCase
 
         $this->prodigi = new FakeProdigiClient();
         $this->withService(ProdigiClientInterface::class, fn (): ProdigiClientInterface => $this->prodigi);
-        $this->withService(MailerInterface::class, fn (): MailerInterface => new ArrayMailer());
+        $this->withService(EmailSender::class, fn (): EmailSender => new ArrayMailer());
     }
 
     public function test_la_liste_montre_l_expedition_et_le_lien_de_suivi(): void

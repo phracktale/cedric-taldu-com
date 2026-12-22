@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Support\Doubles;
 
-use App\Service\Spam\Throttle;
+use APress\Core\Auth\Throttle;
 
 /**
- * Limitation de débit en mémoire, pour les tests du {@see \App\Service\Spam\SpamGuard}.
+ * Limitation de débit en mémoire, pour les tests du {@see \APress\Core\Spam\SpamGuard}.
  *
  * Compte les appels par portée et refuse au-delà de la limite demandée, sans
  * base ni horloge : il éprouve la logique du garde, pas celle du compteur réel
- * (couvert par les tests d'intégration du {@see \App\Service\Spam\RateLimiter}).
+ * (couvert par les tests d'intégration du {@see \APress\Core\Auth\RateLimiter}).
  */
 final class FakeThrottle implements Throttle
 {

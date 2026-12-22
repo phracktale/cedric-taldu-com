@@ -6,7 +6,7 @@ namespace Tests\Unit\Domain\Catalog;
 
 use App\Domain\Catalog\Dimensions;
 use App\Domain\Exception\InvalidDimensions;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

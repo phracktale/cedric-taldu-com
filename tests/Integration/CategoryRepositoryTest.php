@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\CategoryRepository;
 use Tests\Support\DatabaseTestCase;
 use Tests\Support\Factory\CategoryFactory;

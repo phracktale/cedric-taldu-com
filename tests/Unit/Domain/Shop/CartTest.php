@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Domain\Shop;
 
 use App\Domain\Exception\InvalidCartQuantity;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Shop\Cart;
 use App\Domain\Shop\LineKind;
 use PHPUnit\Framework\Attributes\CoversClass;

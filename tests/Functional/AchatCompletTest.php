@@ -6,8 +6,8 @@ namespace Tests\Functional;
 
 use APress\Core\Csrf;
 use APress\Core\Response;
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
 use App\Service\Payment\FakeGateway;
 use App\Service\Payment\PaymentGateway;
 use Tests\Support\Factory\ArtworkFactory;
@@ -44,7 +44,7 @@ final class AchatCompletTest extends FunctionalTestCase
         // instance, ce qui permet d'inspecter la session Stripe et les
         // courriels apres coup.
         $this->withService(PaymentGateway::class, fn (): PaymentGateway => $this->gateway);
-        $this->withService(MailerInterface::class, fn (): MailerInterface => $this->mailer);
+        $this->withService(EmailSender::class, fn (): EmailSender => $this->mailer);
         $this->withEnv(['STRIPE_WEBHOOK_SECRET' => self::SECRET]);
 
         $this->categoryId = (new CategoryFactory($this->pdo))->published()

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Core\View;
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Order\Address;
 use App\Domain\Order\OrderStatus;
 use App\Domain\Order\VatCategory;
@@ -15,7 +15,7 @@ use App\Repository\PersistedOrder;
 use App\Repository\PersistedOrderLine;
 use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shop\LineKind;
-use App\Service\Mail\ArrayMailer;
+use APress\Core\Mail\ArrayMailer;
 use App\Service\Mail\OrderMailer;
 use PHPUnit\Framework\TestCase;
 
@@ -218,12 +218,12 @@ final class OrderMailerTest extends TestCase
 
     // ------------------------------------------------------------ assistance
 
-    private static function url(string $racine): \App\Service\I18n\UrlGenerator
+    private static function url(string $racine): \APress\Core\I18n\UrlGenerator
     {
         /** @var list<\APress\Core\Route> $routes */
         $routes = \Tests\Support\Routes::all();
 
-        return new \App\Service\I18n\UrlGenerator(
+        return new \APress\Core\I18n\UrlGenerator(
             new \APress\Core\Router($routes),
             \APress\Core\Config::fromEnv(\APress\Core\Env::fromArray([
                 'APP_ENV' => 'preprod',

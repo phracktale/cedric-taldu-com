@@ -25,7 +25,7 @@ final class MoneyTypeTest extends TestCase
      * @var list<string>
      */
     private const ALLOWED = [
-        'src/Domain/Money.php',
+        'vendor/a-press/core/src/Money.php',
     ];
 
     /**

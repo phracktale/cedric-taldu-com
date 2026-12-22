@@ -9,11 +9,10 @@ use APress\Core\ClockInterface;
 use APress\Core\Csrf;
 use APress\Core\RandomInterface;
 use APress\Core\Response;
-use App\Repository\Admin\MediaAdminRepository;
-use App\Service\Media\ImageProcessor;
-use App\Service\Media\MediaStore;
-use App\Service\Media\UploadValidator;
-use APress\Core\Composition\CoreBlocks;
+use APress\Core\Repository\MediaAdminRepository;
+use APress\Core\Media\ImageProcessor;
+use APress\Core\Media\MediaStore;
+use APress\Core\Media\UploadValidator;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\MediaFactory;
 use Tests\Support\Factory\UserFactory;
@@ -70,7 +69,7 @@ final class MediasTest extends AdminTestCase
 
     private function depot(): MediaAdminRepository
     {
-        return new MediaAdminRepository($this->pdo, CoreBlocks::registry());
+        return new MediaAdminRepository($this->pdo);
     }
 
     // ------------------------------------------------------------- fiche

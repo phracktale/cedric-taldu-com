@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Functional;
 
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
 use Tests\Support\FunctionalTestCase;
 
 /**
@@ -22,7 +22,7 @@ final class ProdigiWebhookTest extends FunctionalTestCase
         parent::setUp();
 
         // Aucun SMTP réel : l'e-mail d'expédition est capturé.
-        $this->withService(MailerInterface::class, fn (): MailerInterface => new ArrayMailer());
+        $this->withService(EmailSender::class, fn (): EmailSender => new ArrayMailer());
     }
 
     private function secret(): string

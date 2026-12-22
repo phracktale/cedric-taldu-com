@@ -6,8 +6,8 @@ namespace Tests\Functional;
 
 use APress\Core\Csrf;
 use APress\Core\Response;
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
 use App\Service\Payment\FakeGateway;
 use App\Service\Payment\PaymentGateway;
 use Tests\Support\Factory\ArtworkFactory;
@@ -37,7 +37,7 @@ final class AchatAnglaisTest extends FunctionalTestCase
         $this->gateway = new FakeGateway(self::SECRET);
         $this->mailer = new ArrayMailer();
         $this->withService(PaymentGateway::class, fn (): PaymentGateway => $this->gateway);
-        $this->withService(MailerInterface::class, fn (): MailerInterface => $this->mailer);
+        $this->withService(EmailSender::class, fn (): EmailSender => $this->mailer);
         $this->withEnv(['STRIPE_WEBHOOK_SECRET' => self::SECRET]);
     }
 

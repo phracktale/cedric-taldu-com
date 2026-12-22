@@ -32,28 +32,18 @@ final class VendorTest extends TestCase
      *
      * @var list<string>
      */
-    private const WHITELIST = ['composer', 'stripe', 'phpmailer', 'a-press'];
+    private const WHITELIST = ['composer', 'stripe', 'a-press'];
 
     public function test_les_dependances_de_production_sont_commitees(): void
     {
-        // Sans elles, le site n'a ni paiement ni courriel sur un serveur
+        // Sans elles, le site ne demarre pas et n'encaisse rien sur un serveur
         // depourvu de composer.
         $suivis = $this->fichiersSuivis();
 
         $this->assertNotSame([], preg_grep('#^vendor/stripe/#', $suivis), 'stripe/stripe-php doit être commité.');
-        $this->assertNotSame([], preg_grep('#^vendor/phpmailer/#', $suivis), 'phpmailer doit être commité.');
         // Le cœur A-Press porte le noyau HTTP : sans lui, aucune page ne répond.
         $this->assertNotSame([], preg_grep('#^vendor/a-press/core/src/Kernel\.php$#', $suivis), 'a-press/core doit être commité.');
         $this->assertContains('vendor/autoload.php', $suivis);
-    }
-
-    public function test_phpmailer_n_est_pas_une_version_vulnerable(): void
-    {
-        // Avant 7.4 : injection d'en-tetes et d'adresses (8 avis du 2026-12-04).
-        // L'etiquette 7.4.0 a ete republiee par ses auteurs en 7.4.1.
-        $version = trim((string) file_get_contents(dirname(__DIR__, 2) . '/vendor/phpmailer/phpmailer/VERSION'));
-
-        $this->assertTrue(version_compare($version, '7.4.1', '>='), 'PHPMailer ' . $version . ' est vulnérable.');
     }
 
     public function test_aucune_dependance_de_developpement_n_est_commitee(): void

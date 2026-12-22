@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domain\Shipping;
 
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Shipping\ShippingCalculator;
 use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shipping\ShippingQuote;
@@ -263,7 +263,7 @@ final class ShippingCalculatorTest extends TestCase
         // Hors gabarit (revue du 2026-09-24) : les modalités se fixent ensemble,
         // par téléphone ou visio ; le tunnel ne collecte pas d'adresse.
         $this->assertFalse(ShippingMethod::Appointment->requiresAddress());
-        $this->assertSame('Livraison sur rendez-vous', ShippingMethod::Appointment->label(\App\Domain\Locale::Fr));
+        $this->assertSame('Livraison sur rendez-vous', ShippingMethod::Appointment->label(\APress\Core\I18n\Locale::Fr));
     }
 
     public function test_la_remise_en_main_propre_exige_l_adresse_ou_se_rendre(): void

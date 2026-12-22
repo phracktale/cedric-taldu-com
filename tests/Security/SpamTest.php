@@ -7,9 +7,9 @@ namespace Tests\Security;
 use APress\Core\ClockInterface;
 use APress\Core\Csrf;
 use APress\Core\Response;
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
-use App\Service\Spam\FormTimestamp;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
+use APress\Core\Spam\FormTimestamp;
 use Tests\Support\Doubles\FrozenClock;
 use Tests\Support\FunctionalTestCase;
 
@@ -36,7 +36,7 @@ final class SpamTest extends FunctionalTestCase
 
         $this->mailer = new ArrayMailer();
         $this->withService(ClockInterface::class, static fn (): ClockInterface => new FrozenClock('2026-07-25 14:00:30'));
-        $this->withService(MailerInterface::class, fn (): MailerInterface => $this->mailer);
+        $this->withService(EmailSender::class, fn (): EmailSender => $this->mailer);
     }
 
     public function test_un_honeypot_rempli_est_rejete_en_silence(): void

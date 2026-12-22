@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Domain\Catalog;
 
 use App\Domain\Catalog\ArtworkStatus;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

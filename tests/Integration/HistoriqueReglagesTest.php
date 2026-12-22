@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Repository\Admin\RevisionRepository;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\Repository\SettingsAdminRepository;
 use DateTimeImmutable;
 use Tests\Support\DatabaseTestCase;
 use Tests\Support\Factory\UserFactory;

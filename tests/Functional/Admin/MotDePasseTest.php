@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\UserFactory;
 
@@ -38,7 +38,7 @@ final class MotDePasseTest extends AdminTestCase
         parent::setUp();
 
         $this->mailer = new ArrayMailer();
-        $this->withService(MailerInterface::class, fn (): MailerInterface => $this->mailer);
+        $this->withService(EmailSender::class, fn (): EmailSender => $this->mailer);
         (new UserFactory($this->pdo))->withEmail(self::EMAIL)->create();
     }
 

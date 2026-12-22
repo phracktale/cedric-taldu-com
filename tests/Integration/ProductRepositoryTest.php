@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Order\VatCategory;
 use App\Domain\Shop\ProductKind;
 use App\Repository\ProductRepository;
