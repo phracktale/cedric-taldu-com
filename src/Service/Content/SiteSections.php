@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service\Content;
+
+use APress\Core\Composition\CoreSections;
+use APress\Core\Composition\SectionRegistry;
+use APress\Core\Composition\SectionType;
+use APress\Core\Composition\TemplateKind;
+
+/**
+ * Sections des templates de ce site : celles du cœur, plus le document PDF des
+ * pages, la carte et la mention RGPD de la page contact.
+ */
+final class SiteSections
+{
+    public static function registry(): SectionRegistry
+    {
+        $registry = CoreSections::registry();
+
+        $registry->register(new SectionType('pdf', 'Document PDF', [TemplateKind::Page, TemplateKind::Rubrique]));
+        $registry->register(new SectionType('map', 'Carte', [TemplateKind::Contact]));
+        $registry->register(new SectionType('rgpd', 'Mention sur les données', [TemplateKind::Contact]));
+
+        return $registry;
+    }
+}

@@ -38,6 +38,13 @@ function monter(racine) {
     const champ = racine.querySelector(`input[type="hidden"][name="${zone.dataset.name}"]`);
     const items = [...zone.querySelectorAll(':scope > [data-composer-entry]')].map((li) => JSON.parse(li.dataset.item));
     if (champ) champ.value = JSON.stringify(items);
+    // Un « Nouveau bloc » est créé par l'envoi : la page doit ensuite reprendre
+    // le bloc obtenu, sans quoi chaque enregistrement en créerait un autre.
+    const formulaire = zone.closest('form');
+    const nouveau = zones.some((z) => [...z.querySelectorAll('[data-composer-entry]')]
+      .some((li) => JSON.parse(li.dataset.item).type === 'new'));
+    if (formulaire && nouveau) formulaire.dataset.autosaveUneFois = '';
+    else if (formulaire) delete formulaire.dataset.autosaveUneFois;
     if (champ && pret) champ.dispatchEvent(new Event('change', { bubbles: true }));
     zone.classList.toggle('composer-zone--vide', items.length === 0);
     majPalette();
@@ -49,8 +56,10 @@ function monter(racine) {
     racine.querySelectorAll('[data-composer-source]').forEach((source) => {
       const donnee = JSON.parse(source.dataset.item);
       const cle = cleDe(donnee);
-      // Un « Nouveau bloc » crée un bloc à chaque ajout : jamais grisé.
+      // Un « Nouveau bloc » crée un bloc à chaque ajout : jamais grisé. Dans une
+      // template (data-unique="sections"), un bloc se pose autant de fois qu'on veut.
       const deja = donnee.type !== 'new' && zones.some((z) => z.dataset.unique !== undefined
+        && !(z.dataset.unique === 'sections' && donnee.type === 'block')
         && [...z.querySelectorAll('[data-composer-entry]')].some((li) => cleDe(JSON.parse(li.dataset.item)) === cle));
       source.classList.toggle('composer-source--prise', deja);
       source.querySelector('button')?.toggleAttribute('disabled', deja);

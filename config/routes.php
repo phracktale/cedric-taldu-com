@@ -37,6 +37,7 @@ use App\Http\Controller\Admin\GalleryPageController;
 use App\Http\Controller\Admin\GlobalController;
 use App\Http\Controller\Admin\ContentBlockController;
 use App\Http\Controller\Admin\EcoIndexController;
+use App\Http\Controller\Admin\LayoutController;
 use App\Http\Controller\Admin\TemplateController;
 use App\Http\Controller\Admin\ExtensionController;
 use App\Http\Controller\Admin\ThemeController;
@@ -243,8 +244,18 @@ return [
     new Route('admin.map.update', 'POST', '/admin/carte', [MapController::class, 'update']),
     new Route('admin.generation', 'POST', '/admin/generation', [GenerationController::class, 'generate']),
     new Route('admin.ecoindex', 'GET', '/admin/ecoindex', [EcoIndexController::class, 'show']),
-    new Route('admin.templates.edit', 'GET', '/admin/templates', [TemplateController::class, 'edit']),
-    new Route('admin.templates.update', 'POST', '/admin/templates', [TemplateController::class, 'update']),
+    // Boutique › Mise en page : compositions galerie, œuvre… (spec 12, lot T2).
+    new Route('admin.layouts.edit', 'GET', '/admin/mise-en-page', [LayoutController::class, 'edit']),
+    new Route('admin.layouts.update', 'POST', '/admin/mise-en-page', [LayoutController::class, 'update']),
+    // Paramètres › Templates : templates de page (spec 12, lot T2).
+    new Route('admin.templates.index', 'GET', '/admin/templates', [TemplateController::class, 'index']),
+    new Route('admin.templates.new', 'GET', '/admin/templates/nouvelle', [TemplateController::class, 'new']),
+    new Route('admin.templates.create', 'POST', '/admin/templates', [TemplateController::class, 'create']),
+    new Route('admin.templates.edit', 'GET', '/admin/templates/{id}', [TemplateController::class, 'edit'], requirements: $id),
+    new Route('admin.templates.update', 'POST', '/admin/templates/{id}', [TemplateController::class, 'update'], requirements: $id),
+    new Route('admin.templates.archive', 'POST', '/admin/templates/{id}/archivage', [TemplateController::class, 'archive'], requirements: $id),
+    new Route('admin.templates.restore', 'POST', '/admin/templates/{id}/restauration', [TemplateController::class, 'restore'], requirements: $id),
+    new Route('admin.templates.delete', 'POST', '/admin/templates/{id}/suppression', [TemplateController::class, 'delete'], requirements: $id),
 
     new Route('admin.page.index', 'GET', '/admin/pages', [AdminPageController::class, 'index']),
     new Route('admin.page.edit', 'GET', '/admin/pages/{id}', [AdminPageController::class, 'edit'], requirements: $id),

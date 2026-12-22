@@ -17,6 +17,9 @@
  *   data-autosave="creation"  le premier enregistrement crée l'élément : la
  *                             page bascule ensuite sur sa fiche d'édition
  *   data-autosave="recharger" la page se recharge après l'enregistrement
+ *   data-autosave-une-fois    posé par le compositeur quand l'envoi crée un bloc :
+ *                             la saisie est suspendue le temps de l'envoi, puis la
+ *                             page se recharge. Renvoyé, il créerait un doublon.
  */
 
 const HEURE = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -114,6 +117,14 @@ function armer(formulaire, temoin) {
     }
 
     enCours = true;
+    const uneFois = formulaire.dataset.autosaveUneFois !== undefined;
+    if (uneFois) {
+      // Quitter le champ en cours d'abord : sa valeur part avec cet envoi.
+      if (formulaire.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      formulaire.inert = true;
+    }
     aRefaire = false;
     enAttente = false;
     clearTimeout(relance);
@@ -152,7 +163,7 @@ function armer(formulaire, temoin) {
         formulaire.dataset.autosave = 'recharger';
       }
 
-      if (formulaire.dataset.autosave === 'recharger' || avecFichier) {
+      if (formulaire.dataset.autosave === 'recharger' || avecFichier || uneFois) {
         quitter = reponse.url;
         retenir(`Enregistré à ${HEURE.format(new Date())}`);
       }
@@ -172,6 +183,9 @@ function armer(formulaire, temoin) {
       }
     } finally {
       enCours = false;
+      if (quitter === null) {
+        formulaire.inert = false;
+      }
 
       if (aRefaire) {
         enregistrer();

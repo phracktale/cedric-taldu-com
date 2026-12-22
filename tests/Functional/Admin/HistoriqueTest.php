@@ -31,7 +31,7 @@ final class HistoriqueTest extends AdminTestCase
         $this->template([['type' => 'header'], ['type' => 'body']]);
 
         $liste = $this->get(self::HISTORIQUE)->body;
-        $this->assertStringContainsString('Template « Actualité »', $liste);
+        $this->assertStringContainsString('Mise en page « Actualité »', $liste);
 
         $fiche = $this->get(self::HISTORIQUE . '/setting/template.post')->body;
         $this->assertSame(1, substr_count($fiche, 'Restaurer cette version'));
@@ -139,7 +139,7 @@ final class HistoriqueTest extends AdminTestCase
      */
     private function template(array $sections): void
     {
-        $this->assertSame(302, $this->postAvecJeton('/cedric-taldu/admin/templates', [
+        $this->assertSame(302, $this->postAvecJeton('/cedric-taldu/admin/mise-en-page', [
             'template_post' => json_encode($sections, JSON_THROW_ON_ERROR),
         ])->status);
     }

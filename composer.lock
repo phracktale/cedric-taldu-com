@@ -4,15 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b3d614da362232727adb96ee9287c343",
+    "content-hash": "359a587915bd65956cd54d051e22c29b",
     "packages": [
         {
             "name": "a-press/core",
-            "version": "0.19.0",
+            "version": "0.20.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "28da45ff270b20e2918f11836b4e9b2f466370c6"
+                "reference": "e053ba7e30ca696490cb68a490e96d4410b5d533"
             },
             "require": {
                 "ext-dom": "*",
