@@ -1,21 +1,15 @@
 <?php
 
 /**
- * Mise en page du back-office, présentée comme WordPress (lot T0,
- * 12-refonte-templates-et-pages §6).
+ * Mise en page du back-office : prépare les données du cadre WordPress, que
+ * porte le cœur A-Press (gabarit admin/cadre, feuille apress/cadre.css).
  *
- * C'est la SEULE : il n'y a plus de thème d'administration ni de choix
- * « classique / façon WordPress ». Le back-office n'emprunte plus la charte du
- * site qu'il administre.
+ * C'est la SEULE : il n'y a pas de thème d'administration. Le back-office
+ * n'emprunte pas la charte du site qu'il administre.
  *
- *  - #wpadminbar : barre sombre du haut (site, « Voir le site », compte) ;
- *  - #adminmenu  : menu latéral, une entrée par rubrique ; la rubrique courante
- *    déplie ses écrans, les autres les montrent en survol ou au clavier ;
- *  - #wpcontent  : la page.
- *
- * Garanties inchangées : pas de <script> ni de <style> sans nonce (CSP stricte
- * et sans unsafe-inline), toute sortie par un helper d'échappement,
- * déconnexion en POST avec jeton.
+ * Garanties : pas de <script> ni de <style> sans nonce (CSP stricte et sans
+ * unsafe-inline), toute sortie échappée par le cadre, déconnexion en POST avec
+ * jeton.
  *
  * @var array<string, mixed>          $data
  * @var App\Service\I18n\UrlGenerator $url
@@ -26,122 +20,44 @@
 declare(strict_types=1);
 
 use APress\Core\Admin\AdminUser;
+use App\Domain\Editorial\SiteIdentity;
+use App\Service\StaticSite\GenerationState;
 use App\Service\View\AdminMenu;
 
-$titre = is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration';
-$nonce = is_string($data['nonce'] ?? null) ? $data['nonce'] : '';
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
-$jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 $chemin = is_string($data['chemin'] ?? null) ? $data['chemin'] : '';
-
 $utilisateur = ($data['utilisateur'] ?? null) instanceof AdminUser ? $data['utilisateur'] : null;
+$site = ($data['site'] ?? null) instanceof SiteIdentity ? $data['site'] : SiteIdentity::fromStored([]);
 
 /** @var list<array{chemin: string, libelle: string, groupe?: string}> $menuExtensions */
 $menuExtensions = is_array($data['menuExtensions'] ?? null) ? $data['menuExtensions'] : [];
-$groupes = $utilisateur === null ? [] : AdminMenu::groups($menuExtensions);
-$groupeCourant = AdminMenu::groupOf($chemin, $menuExtensions);
-
-$site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
-    ? $data['site']
-    : App\Domain\Editorial\SiteIdentity::fromStored([]);
-
-// Pictogrammes des rubriques : caractères seuls, aucune police d'icônes à charger.
-$pictos = ['Contenus' => '✎', 'Boutique' => '▣', 'Modules' => '◫', 'Extensions' => '⧉', 'Paramètres' => '⚙'];
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
-<title><?= e($titre) ?> ‹ <?= e($site->name) ?> — Administration</title>
-<link rel="stylesheet" href="<?= attr($url->asset('css/admin.css')) ?>">
-<script type="module" src="<?= attr($url->asset('js/admin.js')) ?>" nonce="<?= attr($nonce) ?>" defer></script>
-</head>
-<body class="admin wp-admin<?= attr($utilisateur === null ? ' wp-connexion' : '') ?>" data-base="<?= attr($base) ?>">
-<a class="skip-link" href="#contenu">Aller au contenu</a>
-
-<?php if ($utilisateur !== null) : ?>
-<div id="wpadminbar" role="navigation" aria-label="Barre d’administration">
-    <ul class="ab-gauche">
-        <li class="ab-site"><a href="<?= attr($base . '/admin') ?>"><span aria-hidden="true">⌂</span> <?= e($site->name) ?></a></li>
-        <li><a href="<?= attr($url->route('home', ['locale' => 'fr'])) ?>">Voir le site</a></li>
-        <?php if (($data['isProduction'] ?? true) === false) : ?>
-        <li class="ab-env">Préproduction — <?= e($data['env'] ?? '') ?></li>
-        <?php endif; ?>
-    </ul>
-    <ul class="ab-droite">
-        <li class="ab-compte">
-            <a href="<?= attr($base . '/admin/compte/2fa') ?>">Bonjour, <?= e($utilisateur->displayName) ?></a>
-            <ul class="ab-sous-menu">
-                <li><span class="ab-role"><?= e($utilisateur->role->label()) ?></span></li>
-                <li><a href="<?= attr($base . '/admin/compte/2fa') ?>">Double authentification</a></li>
-                <li><a href="<?= attr($base . '/admin/compte/mot-de-passe') ?>">Mot de passe</a></li>
-                <li>
-                    <form method="post" action="<?= attr($base . '/admin/deconnexion') ?>">
-                        <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
-                        <button type="submit" class="lien-bouton">Se déconnecter</button>
-                    </form>
-                </li>
-            </ul>
-        </li>
-    </ul>
-</div>
-
-<div id="adminmenuwrap">
-    <nav aria-label="Sections">
-        <ul id="adminmenu">
-            <li class="menu-top<?= attr($chemin === '/admin' ? ' current' : '') ?>">
-                <a class="menu-top-lien" href="<?= attr($base . '/admin') ?>"<?php if ($chemin === '/admin') : ?> aria-current="page"<?php endif; ?>>
-                    <span class="picto" aria-hidden="true">◧</span> Tableau de bord
-                </a>
-            </li>
-            <?php foreach ($groupes as $groupe) : ?>
-                <?php
-                $courant = $groupe['label'] === $groupeCourant;
-                $premier = null;
-                foreach ($groupe['items'] as $entree) {
-                    if ($entree !== null) {
-                        $premier = $entree;
-                        break;
-                    }
-                }
-                if ($premier === null) {
-                    continue;
-                }
-                ?>
-            <li class="menu-top<?= attr($courant ? ' wp-has-current-submenu' : '') ?>">
-                <a class="menu-top-lien" href="<?= attr($base . $premier['chemin']) ?>"<?php if ($courant) : ?> aria-current="true"<?php endif; ?>>
-                    <span class="picto" aria-hidden="true"><?= e($pictos[$groupe['label']] ?? '•') ?></span> <?= e($groupe['label']) ?>
-                </a>
-                <ul class="wp-submenu">
-                    <li class="wp-submenu-head" aria-hidden="true"><?= e($groupe['label']) ?></li>
-                    <?php foreach ($groupe['items'] as $entree) : ?>
-                        <?php if ($entree === null) : ?>
-                    <li class="wp-submenu-separateur" role="separator"></li>
-                        <?php else : ?>
-                    <li<?php if (AdminMenu::isCurrent($chemin, $entree['chemin'])) : ?> class="current"<?php endif; ?>>
-                        <a href="<?= attr($base . $entree['chemin']) ?>"
-                           <?php if (AdminMenu::isCurrent($chemin, $entree['chemin'])) : ?>aria-current="page"<?php endif; ?>
-                        ><?= e($entree['libelle']) ?></a>
-                    </li>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                </ul>
-            </li>
-            <?php endforeach; ?>
-        </ul>
-    </nav>
-</div>
-<?php endif; ?>
-
-<div id="wpcontent">
-    <main id="contenu" class="admin-contenu wrap">
-<?= $content ?>
-    </main>
-</div>
-<?php if (($data['generation'] ?? null) instanceof App\Service\StaticSite\GenerationState) : ?>
-<?= $partial('admin/partials/barre-generation', $data) ?>
-<?php endif; ?>
-</body>
-</html>
+<?= $partial('admin/cadre', [
+    'titre' => is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration',
+    'siteNom' => $site->name,
+    // Le cadre en dernier : ses règles ont le dernier mot sur l'habillage.
+    'feuilles' => [$url->asset('css/admin.css'), $url->asset('apress/cadre.css')],
+    'script' => $url->asset('js/admin.js'),
+    'nonce' => $data['nonce'] ?? '',
+    'base' => $base,
+    'classe' => 'admin',
+    'accueil' => ['url' => $base . '/admin', 'libelle' => $site->name, 'courant' => $chemin === '/admin'],
+    'siteUrl' => $url->route('home', ['locale' => 'fr']),
+    'env' => ($data['isProduction'] ?? true) === false ? ($data['env'] ?? '') : '',
+    'compte' => $utilisateur === null ? null : [
+        'nom' => $utilisateur->displayName,
+        'role' => $utilisateur->role->label(),
+        'url' => $base . '/admin/compte/2fa',
+        'liens' => [
+            ['url' => $base . '/admin/compte/2fa', 'libelle' => 'Double authentification'],
+            ['url' => $base . '/admin/compte/mot-de-passe', 'libelle' => 'Mot de passe'],
+        ],
+        'deconnexion' => $base . '/admin/deconnexion',
+        'jeton' => is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '',
+    ],
+    'menu' => $utilisateur === null ? [] : AdminMenu::cadre($base, $chemin, $menuExtensions),
+    'contenu' => $content,
+    'pied' => ($data['generation'] ?? null) instanceof GenerationState
+        ? $partial('admin/partials/barre-generation', $data)
+        : '',
+]) ?>
