@@ -9,10 +9,10 @@ use App\Domain\Catalog\ArtworkStatus;
 use App\Domain\Catalog\ArtworkTranslation;
 use App\Domain\Catalog\Dimensions;
 use App\Domain\Catalog\StockMode;
-use App\Domain\Locale;
-use App\Domain\Money;
-use App\Domain\Slug;
-use App\Domain\Translations;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
+use APress\Core\Slug;
+use APress\Core\I18n\Translations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -91,25 +91,25 @@ final class ArtworkTest extends TestCase
 
     public function test_les_exemplaires_restants_s_annoncent(): void
     {
-        $this->assertSame('3 exemplaires disponibles', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 3)->copiesLeft(\App\Domain\Locale::Fr));
-        $this->assertSame('1 exemplaire disponible', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 1)->copiesLeft(\App\Domain\Locale::Fr));
-        $this->assertSame('3 copies available', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 3)->copiesLeft(\App\Domain\Locale::En));
-        $this->assertNull($this->oeuvre(stock: StockMode::Unlimited)->copiesLeft(\App\Domain\Locale::Fr));
-        $this->assertNull($this->oeuvre()->copiesLeft(\App\Domain\Locale::Fr));
+        $this->assertSame('3 exemplaires disponibles', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 3)->copiesLeft(\APress\Core\I18n\Locale::Fr));
+        $this->assertSame('1 exemplaire disponible', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 1)->copiesLeft(\APress\Core\I18n\Locale::Fr));
+        $this->assertSame('3 copies available', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 3)->copiesLeft(\APress\Core\I18n\Locale::En));
+        $this->assertNull($this->oeuvre(stock: StockMode::Unlimited)->copiesLeft(\APress\Core\I18n\Locale::Fr));
+        $this->assertNull($this->oeuvre()->copiesLeft(\APress\Core\I18n\Locale::Fr));
     }
 
     public function test_une_oeuvre_en_exemplaires_vendue_est_epuisee_et_non_vendue(): void
     {
-        $this->assertSame('Épuisé', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 0)->statusLabel(\App\Domain\Locale::Fr));
-        $this->assertSame('Sold out', $this->oeuvre(statut: ArtworkStatus::Sold, stock: StockMode::Quantity, exemplaires: 0)->statusLabel(\App\Domain\Locale::En));
-        $this->assertSame(ArtworkStatus::Sold->label(\App\Domain\Locale::Fr), $this->oeuvre(statut: ArtworkStatus::Sold)->statusLabel(\App\Domain\Locale::Fr));
+        $this->assertSame('Épuisé', $this->oeuvre(stock: StockMode::Quantity, exemplaires: 0)->statusLabel(\APress\Core\I18n\Locale::Fr));
+        $this->assertSame('Sold out', $this->oeuvre(statut: ArtworkStatus::Sold, stock: StockMode::Quantity, exemplaires: 0)->statusLabel(\APress\Core\I18n\Locale::En));
+        $this->assertSame(ArtworkStatus::Sold->label(\APress\Core\I18n\Locale::Fr), $this->oeuvre(statut: ArtworkStatus::Sold)->statusLabel(\APress\Core\I18n\Locale::Fr));
     }
 
     public function test_une_oeuvre_en_exemplaires_n_est_pas_decrite_comme_piece_unique(): void
     {
         $this->assertSame(
             'Articulation, encre de Chine sur papier de Cédric Taldu, 2026.',
-            $this->oeuvre(stock: StockMode::Unlimited)->productDescription(\App\Domain\Locale::Fr, 'Cédric Taldu'),
+            $this->oeuvre(stock: StockMode::Unlimited)->productDescription(\APress\Core\I18n\Locale::Fr, 'Cédric Taldu'),
         );
     }
 

@@ -8,13 +8,13 @@
  * à nonce de la mise en page (`--hero-fond`). Le ton règle la couleur du texte.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Media;
+use APress\Core\Media\Media;
 
 $locale = $data['locale'];
 $hero = $data['hero'];

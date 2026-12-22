@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Shop;
 
 use App\Domain\Exception\InvalidCartQuantity;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Panier (03-boutique §2, table carts / cart_items).

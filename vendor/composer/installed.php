@@ -3,7 +3,7 @@
         'name' => 'phracktale/cedric-taldu-com',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => '639ebfd62b33c33b77c46550716398ed283700a1',
+        'reference' => 'b4ec2618b86695035dd0b1c36a80cdab250b3f85',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'a-press/core' => array(
-            'pretty_version' => '0.22.1',
-            'version' => '0.22.1.0',
-            'reference' => 'a7146959d9b266385f24b2653efe8639ea888591',
+            'pretty_version' => '0.23.0',
+            'version' => '0.23.0.0',
+            'reference' => '37abc1a66842c05cdaac91e999f23ffcc344a026',
             'type' => 'library',
             'install_path' => __DIR__ . '/../a-press/core',
             'aliases' => array(),
@@ -54,15 +54,6 @@
             'install_path' => __DIR__ . '/../phar-io/version',
             'aliases' => array(),
             'dev_requirement' => true,
-        ),
-        'phpmailer/phpmailer' => array(
-            'pretty_version' => 'v7.4.1',
-            'version' => '7.4.1.0',
-            'reference' => '4ddb1d8485a4216f8a97beaf185361669c619dc2',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../phpmailer/phpmailer',
-            'aliases' => array(),
-            'dev_requirement' => false,
         ),
         'phpstan/phpstan' => array(
             'pretty_version' => '2.2.5',
@@ -130,7 +121,7 @@
         'phracktale/cedric-taldu-com' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => '639ebfd62b33c33b77c46550716398ed283700a1',
+            'reference' => 'b4ec2618b86695035dd0b1c36a80cdab250b3f85',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -4,12 +4,12 @@
  * Espace client — commandes et newsletter (revue du 2026-09-24).
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  */
 
 declare(strict_types=1);
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\PersistedOrder;
 
 /** @var Locale $locale */

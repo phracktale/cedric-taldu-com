@@ -7,9 +7,9 @@ namespace App\Http\Controller\Front;
 use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\PageRepository;
-use App\Service\Media\DocumentStore;
+use APress\Core\Media\DocumentStore;
 
 /**
  * Document PDF d'une page publiée — le livret (retour client du 2026-09-29).

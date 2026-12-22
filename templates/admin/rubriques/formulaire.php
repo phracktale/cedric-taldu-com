@@ -8,7 +8,7 @@
  * l'artiste fait defiler et saisit tout de meme les deux — c'est la regle du §12.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 

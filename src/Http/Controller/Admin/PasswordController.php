@@ -20,9 +20,9 @@ use APress\Core\Auth\AdminSession;
 use APress\Core\Auth\Authenticator;
 use APress\Core\Auth\PasswordHasher;
 use APress\Core\Auth\PasswordReset;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use App\Service\Mail\AccountMailer;
-use App\Service\Spam\RateLimiter;
+use APress\Core\Auth\RateLimiter;
 use App\Service\View\AdminChrome;
 use Throwable;
 

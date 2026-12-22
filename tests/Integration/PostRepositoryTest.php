@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Domain\Editorial\Post;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\PostRepository;
 use DateTimeImmutable;
 use DateTimeZone;

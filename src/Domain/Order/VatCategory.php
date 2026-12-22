@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Order;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Categorie de TVA d'un objet vendable (03-boutique §5.2).

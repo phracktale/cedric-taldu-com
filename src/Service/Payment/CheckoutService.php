@@ -6,7 +6,7 @@ namespace App\Service\Payment;
 
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Order\OrderDraft;
 use App\Domain\Order\VatPolicy;
 use App\Domain\Shop\Cart;
@@ -51,7 +51,7 @@ final class CheckoutService
         private readonly VatRepository $vat,
         private readonly ShippingPricer $shipping,
         private readonly PaymentGateway $gateway,
-        private readonly \App\Service\I18n\UrlGenerator $url,
+        private readonly \APress\Core\I18n\UrlGenerator $url,
         private readonly LoggerInterface $logger,
     ) {
     }

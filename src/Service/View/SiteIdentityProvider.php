@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Service\View;
 
 use App\Domain\Editorial\SiteIdentity;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 
 /**
  * Identité du site (Paramètres › Global), lue une fois par requête pour les

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Domain\Order;
 
 use App\Domain\Exception\EmptyTaxableOrder;
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Order\TaxableLine;
 use App\Domain\Order\VatBreakdown;
 use App\Domain\Order\VatCategory;

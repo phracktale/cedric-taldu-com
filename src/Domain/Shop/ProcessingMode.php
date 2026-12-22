@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Circuit logistique d'une reproduction (01-modele §4, intégration Prodigi).

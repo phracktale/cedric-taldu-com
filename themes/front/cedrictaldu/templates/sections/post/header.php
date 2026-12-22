@@ -6,14 +6,14 @@
  * Reçoit les données de la page entière. Voir partials/composition.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
 use App\Domain\Editorial\Post;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */
 $locale = $data['locale'];
@@ -55,7 +55,7 @@ $entree = $post->isEvent() ? $post->eventPriceCents : null;
     <?php if ($entree === 0) : ?>
     <p class="article-entree"><?= $t('blog.entry_free') ?></p>
     <?php else : ?>
-    <p class="article-entree"><?= $t('blog.entry_price', ['price' => money(App\Domain\Money::fromCents($entree), $locale)]) ?></p>
+    <p class="article-entree"><?= $t('blog.entry_price', ['price' => money(APress\Core\Money::fromCents($entree), $locale)]) ?></p>
     <?php endif; ?>
   <?php endif; ?>
   <?php if ($post->isEvent() && $post->eventUrl !== null) : ?>

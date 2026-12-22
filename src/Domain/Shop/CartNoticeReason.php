@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Pourquoi une ligne de panier a ete corrigee (03-boutique §2).

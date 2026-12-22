@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Order;
 
-use App\Domain\Money;
+use APress\Core\Money;
 
 /**
  * Ventilation de TVA d'une ligne — ce qui sera fige dans order_items.

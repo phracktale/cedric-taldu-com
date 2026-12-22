@@ -6,10 +6,10 @@ namespace Tests\Integration;
 
 use App\Domain\Contact\ContactMessage;
 use App\Domain\Contact\MessageStatus;
-use App\Domain\Locale;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\Locale;
+use APress\Core\I18n\UrlGenerator;
 use App\Core\View;
-use App\Service\Mail\ArrayMailer;
+use APress\Core\Mail\ArrayMailer;
 use App\Service\Mail\ContactMailer;
 use PHPUnit\Framework\TestCase;
 

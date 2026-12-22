@@ -14,7 +14,7 @@ use App\Domain\Editorial\ContentTemplate;
 use App\Domain\Editorial\HomeSectionForm;
 use App\Repository\Admin\PageAdminRepository;
 use App\Repository\Admin\RevisionRepository;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\Repository\SettingsAdminRepository;
 use App\Repository\ContentBlockRepository;
 use App\Service\Content\PageSlugs;
 use App\Service\Content\TemplateEditor;

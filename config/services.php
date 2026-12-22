@@ -93,7 +93,7 @@ use App\Service\Invoice\InvoiceRenderer;
 use App\Http\Controller\Admin\BillingController;
 use App\Http\Controller\Admin\HomeController as AdminHomeController;
 use App\Http\Controller\Admin\LayoutController;
-use App\Http\Controller\Admin\MediaController;
+use APress\Core\Http\Controller\MediaController;
 use App\Http\Controller\Admin\OrderController as AdminOrderController;
 use App\Http\Controller\Admin\ProductController as AdminProductController;
 use App\Http\Controller\Front\ArtworkController;
@@ -105,28 +105,28 @@ use App\Http\Controller\Front\HomeController;
 use App\Http\Controller\Front\StripeWebhookController;
 use APress\Core\Http\Middleware\AuthGuard;
 use APress\Core\Http\Middleware\CsrfGuard;
-use App\Http\Middleware\Locale;
-use App\Http\Middleware\RedirectMiddleware;
+use APress\Core\Http\Middleware\Locale;
+use APress\Core\Http\Middleware\RedirectMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\StaticInvalidation;
 use App\Repository\Admin\ArtworkAdminRepository;
 use App\Repository\Admin\CategoryAdminRepository;
 use App\Repository\Admin\DashboardRepository;
-use App\Repository\Admin\MediaAdminRepository;
+use APress\Core\Repository\MediaAdminRepository;
 use App\Repository\Admin\OrderAdminRepository;
 use App\Repository\Admin\ProductAdminRepository;
 use App\Repository\Admin\SeriesAdminRepository;
 use App\Repository\Admin\RevisionRepository;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\Repository\SettingsAdminRepository;
 use App\Repository\ArtworkRepository;
 use APress\Core\Repository\AuditLogRepository;
 use App\Repository\CategoryRepository;
-use App\Repository\MediaRepository;
+use APress\Core\Repository\MediaRepository;
 use App\Repository\NewsletterRepository;
 use App\Repository\ProductRepository;
 use APress\Core\Repository\RateLimitRepository;
 use App\Repository\SeriesRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 use APress\Core\Repository\UserRepository;
 use APress\Core\Auth\AdminSession;
 use APress\Core\Auth\AuditTrail;
@@ -140,7 +140,7 @@ use APress\Core\Content\HtmlSanitizer;
 use App\Service\Content\PreviewToken;
 use App\Service\Content\TranslationInput;
 use App\Service\I18n\Translator;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use App\Http\Controller\Front\PrintAssetController;
 use App\Http\Controller\Front\ProdigiWebhookController;
 use App\Repository\FulfillmentRepository;
@@ -150,10 +150,10 @@ use App\Service\Fulfillment\PrintAssetUrl;
 use App\Service\Fulfillment\ProdigiClient;
 use App\Service\Fulfillment\ProdigiClientInterface;
 use App\Service\Fulfillment\ProdigiConfig;
-use App\Service\Media\CoverUpload;
-use App\Service\Media\ImageProcessor;
-use App\Service\Media\MediaStore;
-use App\Service\Media\UploadValidator;
+use APress\Core\Media\CoverUpload;
+use APress\Core\Media\ImageProcessor;
+use APress\Core\Media\MediaStore;
+use APress\Core\Media\UploadValidator;
 use App\Repository\CartRepository;
 use App\Repository\OrderRepository;
 use App\Repository\ShippingRepository;
@@ -161,9 +161,13 @@ use App\Repository\StockRepository;
 use App\Repository\StripeEventRepository;
 use App\Repository\VatRepository;
 use App\Repository\PersistedOrder;
-use App\Service\Mail\MailerInterface;
+use APress\Core\Mail\EmailSender;
+use APress\Core\Mail\MailerFactory;
+use APress\Core\Mail\SiteSender;
+use App\Domain\Catalog\ThumbnailLayout;
+use App\Repository\Admin\SiteMediaUsages;
+use App\Service\Media\SiteMediaPanels;
 use App\Service\Mail\OrderMailer;
-use App\Service\Mail\SmtpMailer;
 use App\Service\Fulfillment\ReproductionShipping;
 use App\Service\Payment\CheckoutService;
 use App\Service\Payment\OrderRefund;
@@ -172,15 +176,15 @@ use App\Service\Payment\ShippingPricer;
 use App\Service\Payment\PaymentGateway;
 use App\Service\Payment\StripeCheckoutGateway;
 use App\Service\Payment\StripeConfig;
-use App\Service\Spam\FormTimestamp;
-use App\Service\Spam\RateLimiter;
-use App\Service\Spam\SpamGuard;
-use App\Service\Spam\SpamHeuristics;
-use App\Service\Spam\Throttle;
+use APress\Core\Spam\FormTimestamp;
+use APress\Core\Auth\RateLimiter;
+use APress\Core\Spam\SpamGuard;
+use APress\Core\Spam\SpamHeuristics;
+use APress\Core\Auth\Throttle;
 use App\Repository\ContactMessageRepository;
 use App\Repository\PostRepository;
 use App\Repository\PageRepository;
-use App\Repository\RedirectRepository;
+use APress\Core\Repository\RedirectRepository;
 use App\Repository\Admin\PageAdminRepository;
 use App\Service\Mail\ContactMailer;
 use App\Http\Controller\Front\ContactController;
@@ -188,7 +192,7 @@ use App\Http\Controller\Front\BlogController;
 use App\Http\Controller\Front\PageController;
 use App\Http\Controller\Front\SitemapController;
 use App\Http\Controller\Front\DocumentController;
-use App\Service\Media\DocumentStore;
+use APress\Core\Media\DocumentStore;
 use App\Http\Controller\Front\StateController;
 use APress\Core\StaticSite\FileInvalidator;
 use APress\Core\StaticSite\GenerationStore;
@@ -198,7 +202,7 @@ use APress\Core\StaticSite\PageAnalyzer;
 use APress\Core\StaticSite\PageCatalog;
 use APress\Core\StaticSite\StaticDirectory;
 use App\Service\Seo\StructuredData;
-use App\Service\Seo\SlugHistory;
+use APress\Core\Seo\SlugHistory;
 use App\Http\Controller\Admin\MessageController as AdminMessageController;
 use App\Http\Controller\Admin\PageController as AdminPageController;
 use App\Service\Content\BlockShelf;
@@ -214,7 +218,7 @@ use App\Service\Shipping\CarrierRegistry;
 use App\Service\Shipping\ColissimoCarrier;
 use App\Service\Shipping\Geocoder;
 use App\Service\Content\DuePublications;
-use App\Service\StaticSite\SettingsGenerationStore;
+use APress\Core\StaticSite\SettingsGenerationStore;
 use App\Service\StaticSite\SitePageCatalog;
 use App\Service\View\Chrome;
 use App\Service\View\CtaLinker;
@@ -473,7 +477,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     );
     $container->set(
         MediaAdminRepository::class,
-        static fn (Container $c): MediaAdminRepository => new MediaAdminRepository($c->get(PDO::class), $c->get(BlockRegistry::class)),
+        static fn (Container $c): MediaAdminRepository => new MediaAdminRepository($c->get(PDO::class)),
     );
     $container->set(
         CategoryAdminRepository::class,
@@ -540,8 +544,20 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(ClockInterface::class),
         $rootPath . '/storage/uploads',
         $rootPath . '/public/media',
-        // Vignettes nettes (2026-09-30) : facteur de zoom d'Apparence.
-        static fn (): int => Theme::zoom($c->get(SettingRepository::class)->json(Theme::IMAGES_SETTING)['zoom'] ?? null),
+        // Vignettes nettes (2026-09-30) : largeurs exactes des grilles, au zoom d'Apparence.
+        static fn (int $largeur, int $hauteur): array => ThumbnailLayout::pixelWidths(
+            $largeur,
+            $hauteur,
+            Theme::zoom($c->get(SettingRepository::class)->json(Theme::IMAGES_SETTING)['zoom'] ?? null),
+        ),
+    ));
+    $container->set(SiteMediaUsages::class, static fn (Container $c): SiteMediaUsages => new SiteMediaUsages(
+        $c->get(PDO::class),
+        $c->get(BlockRegistry::class),
+    ));
+    $container->set(SiteMediaPanels::class, static fn (Container $c): SiteMediaPanels => new SiteMediaPanels(
+        $c->get(SettingRepository::class),
+        $c->get(PageAdminRepository::class),
     ));
 
     // Resout la couverture d'une entite : fichier joint enregistre dans la
@@ -816,16 +832,16 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     $container->set(ShippingRepository::class, static fn (Container $c): ShippingRepository
         => new ShippingRepository($c->get(PDO::class)));
 
-    // Courrier sortant. En preprod, MailHog capture tout : ni chiffrement ni
-    // authentification (MAIL_USERNAME et MAIL_ENCRYPTION vides).
-    $container->set(MailerInterface::class, static fn (Container $c): MailerInterface => new SmtpMailer(
-        $env->getOptional('MAIL_HOST', '127.0.0.1') ?? '127.0.0.1',
-        (int) ($env->getOptional('MAIL_PORT', '1025') ?? '1025'),
-        $env->getOptional('MAIL_USERNAME', '') ?? '',
-        $env->getOptional('MAIL_PASSWORD', '') ?? '',
+    // Courrier sortant, par le client SMTP du cœur (variables MAIL_*).
+    $container->set(EmailSender::class, static fn (Container $c): EmailSender => new SiteSender(
+        MailerFactory::forSite(
+            $env,
+            $c->get(SiteContact::class)->senderAddress(),
+            $c->get(ClockInterface::class),
+            $c->get(RandomInterface::class),
+        ),
         $c->get(SiteContact::class)->senderAddress(),
         $c->get(SiteContact::class)->senderName(),
-        $env->getOptional('MAIL_ENCRYPTION', '') ?? '',
     ));
 
     $container->set(SiteContact::class, static fn (Container $c): SiteContact => new SiteContact(
@@ -836,14 +852,14 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     $container->set(OrderMailer::class, static fn (Container $c): OrderMailer => new OrderMailer(
         $c->get(View::class),
-        $c->get(MailerInterface::class),
+        $c->get(EmailSender::class),
         $c->get(SiteContact::class)->email(),
         $c->get(SiteContact::class)->name(),
     ));
 
     $container->set(ContactMailer::class, static fn (Container $c): ContactMailer => new ContactMailer(
         $c->get(View::class),
-        $c->get(MailerInterface::class),
+        $c->get(EmailSender::class),
         $c->get(SiteContact::class)->email(),
         $c->get(SiteContact::class)->name(),
     ));
@@ -1143,8 +1159,8 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(MediaStore::class),
         $c->get(Validator::class),
         $c->get(UrlGenerator::class),
-        $c->get(SettingRepository::class),
-        $c->get(PageAdminRepository::class),
+        $c->get(SiteMediaUsages::class),
+        $c->get(SiteMediaPanels::class),
     ));
 
     $container->set(CheckoutController::class, static fn (Container $c): CheckoutController => new CheckoutController(
@@ -1274,7 +1290,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     ));
     $container->set(AccountMailer::class, static fn (Container $c): AccountMailer => new AccountMailer(
         $c->get(View::class),
-        $c->get(MailerInterface::class),
+        $c->get(EmailSender::class),
         $c->get(SiteContact::class)->email(),
     ));
     // Factures PDF (revue du 2026-09-24).

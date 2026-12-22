@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Une correction apportee au panier, et de quoi l'expliquer au visiteur.

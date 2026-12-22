@@ -9,13 +9,13 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\Page;
-use App\Domain\Exception\InvalidSlug;
-use App\Domain\Locale;
-use App\Domain\Slug;
-use App\Repository\MediaRepository;
+use APress\Core\Exception\InvalidSlug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
+use APress\Core\Repository\MediaRepository;
 use App\Repository\PageRepository;
 use App\Repository\PostRepository;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use App\Service\Seo\StructuredData;
 use App\Service\View\PageView;
 
@@ -100,7 +100,7 @@ final class BlogController
      *
      * @return list<array<string, mixed>>
      */
-    private function articleGraph(\App\Domain\Editorial\Post $post, Locale $locale, ?\App\Domain\Catalog\Media $cover): array
+    private function articleGraph(\App\Domain\Editorial\Post $post, Locale $locale, ?\APress\Core\Media\Media $cover): array
     {
         $url = $this->url->absolute('blog.show', ['locale' => $locale->value, 'slug' => $post->slug($locale)->value]);
         $home = $locale === Locale::Fr ? 'Accueil' : 'Home';
@@ -128,7 +128,7 @@ final class BlogController
             'organizerUrl' => $post->eventOrganizerUrl,
             'eventPriceDecimal' => $post->eventPriceCents === null
                 ? null
-                : \App\Domain\Money::fromCents($post->eventPriceCents)->decimal(),
+                : \APress\Core\Money::fromCents($post->eventPriceCents)->decimal(),
             'eventUrl' => $post->eventUrl,
         ]);
 
@@ -143,7 +143,7 @@ final class BlogController
      * Image d'une actu pour Google : la couverture, en URL absolue, à sa plus
      * grande largeur produite en JPEG (même règle que la fiche d'œuvre).
      */
-    private function imageUrl(?\App\Domain\Catalog\Media $media): ?string
+    private function imageUrl(?\APress\Core\Media\Media $media): ?string
     {
         if ($media === null) {
             return null;
@@ -160,7 +160,7 @@ final class BlogController
      * Couvertures des articles listés, indexées par identifiant de média.
      *
      * @param list<\App\Domain\Editorial\Post> $posts
-     * @return array<int, \App\Domain\Catalog\Media>
+     * @return array<int, \APress\Core\Media\Media>
      */
     private function coversFor(array $posts): array
     {

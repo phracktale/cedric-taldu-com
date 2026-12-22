@@ -7,7 +7,7 @@ namespace App\Http\Controller\Front;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Core\View;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Service\Newsletter\Newsletter;
 use App\Service\Newsletter\UnsubscribeToken;
 use App\Service\View\Chrome;

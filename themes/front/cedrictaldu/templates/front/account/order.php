@@ -5,12 +5,12 @@
  * adresses de livraison et de facturation, paiement, suivi, facture.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  */
 
 declare(strict_types=1);
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Order\Address;
 use App\Repository\PersistedOrder;
 

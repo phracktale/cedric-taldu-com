@@ -50,6 +50,8 @@ final class CoreRoutes
             new Route('apress.content.restore', 'POST', '/admin/contenu/{type}/{id}/historique/{revision}/restaurer', [ContentController::class, 'restore'], requirements: $revision),
             new Route('apress.content.preview', 'GET', '/admin/contenu/{type}/{id}/apercu', [ContentController::class, 'preview'], requirements: $entry),
 
+            ...MediaRoutes::all(),
+
             new Route('apress.api.content', 'GET', '/api/content', [ContentApiController::class, 'content']),
             new Route('apress.api.preview', 'GET', '/api/preview', [ContentApiController::class, 'preview']),
         ];

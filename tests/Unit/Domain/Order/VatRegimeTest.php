@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domain\Order;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Order\VatMode;
 use App\Domain\Order\VatRegime;
 use DateTimeImmutable;

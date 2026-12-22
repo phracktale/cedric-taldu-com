@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Order\Address;
 use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shop\LineKind;
@@ -644,13 +644,13 @@ final class CheckoutServiceTest extends DatabaseTestCase
         return (int) $this->pdo->lastInsertId();
     }
 
-    private static function urlGenerator(): \App\Service\I18n\UrlGenerator
+    private static function urlGenerator(): \APress\Core\I18n\UrlGenerator
     {
         $racine = dirname(__DIR__, 2);
         /** @var list<\APress\Core\Route> $routes */
         $routes = \Tests\Support\Routes::all();
 
-        return new \App\Service\I18n\UrlGenerator(
+        return new \APress\Core\I18n\UrlGenerator(
             new \APress\Core\Router($routes),
             \APress\Core\Config::fromEnv(\APress\Core\Env::fromArray([
                 'APP_ENV' => 'preprod',

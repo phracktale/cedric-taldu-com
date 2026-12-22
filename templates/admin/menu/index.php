@@ -5,7 +5,7 @@
  * menu principal et menu du pied de page à droite. L'ordre est la position.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 

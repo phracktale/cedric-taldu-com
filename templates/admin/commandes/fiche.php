@@ -8,13 +8,13 @@
  * il n'appartient qu'au webhook signé.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Domain\Order\OrderStatus;
 use App\Repository\PersistedOrder;
 

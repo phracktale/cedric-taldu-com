@@ -114,6 +114,7 @@ abstract class DatabaseTestCase extends TestCase
 
         CoreMigrations::migrator($pdo, new FrozenClock())->migrate();
         (new Migrator($pdo, dirname(__DIR__, 2) . '/migrations', new FrozenClock()))->migrate();
+        CoreMigrations::adoptShared($pdo, new FrozenClock());
 
         self::$migrated = true;
     }

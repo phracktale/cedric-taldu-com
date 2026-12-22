@@ -7,7 +7,7 @@
  * sections viennent du modèle composé en back-office. Voir front/category.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
@@ -16,7 +16,7 @@ declare(strict_types=1);
 use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Category;
 use App\Domain\Catalog\Series;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */
 $locale = $data['locale'];
@@ -28,7 +28,7 @@ $series = $data['series'];
 $serieChoisie = $data['selectedSeries'];
 /** @var list<Artwork> $oeuvres */
 $oeuvres = $data['artworks'];
-/** @var array<int, App\Domain\Catalog\Media> $medias */
+/** @var array<int, APress\Core\Media\Media> $medias */
 $medias = $data['medias'];
 
 $page = is_int($data['page']) ? $data['page'] : 1;

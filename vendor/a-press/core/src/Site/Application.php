@@ -36,17 +36,26 @@ use APress\Core\Content\NullPublishNotifier;
 use APress\Core\Content\PublishNotifier;
 use APress\Core\Content\WebhookPublishNotifier;
 use APress\Core\Http\Controller\DashboardController;
+use APress\Core\Http\Controller\MediaController;
 use APress\Core\Http\Middleware\AuthGuard;
 use APress\Core\Http\Middleware\CsrfGuard;
 use APress\Core\Http\Middleware\SecurityHeaders;
+use APress\Core\I18n\UrlGenerator;
 use APress\Core\Kernel;
 use APress\Core\LoggerInterface;
 use APress\Core\Migrator;
 use APress\Core\PhpSession;
 use APress\Core\Mail\Mailer;
 use APress\Core\Mail\MailerFactory;
+use APress\Core\Media\ImageProcessor;
+use APress\Core\Media\MediaPanels;
+use APress\Core\Media\MediaStore;
+use APress\Core\Media\MediaUsages;
+use APress\Core\Media\NoMediaPanels;
+use APress\Core\Media\UploadValidator;
 use APress\Core\RandomInterface;
 use APress\Core\Repository\AuditLogRepository;
+use APress\Core\Repository\MediaAdminRepository;
 use APress\Core\Repository\PdoEntryRepository;
 use APress\Core\Repository\PdoExtensionStateStore;
 use APress\Core\Repository\RateLimitRepository;
@@ -60,6 +69,7 @@ use APress\Core\Ui\AdminShell;
 use APress\Core\Ui\AdminView;
 use APress\Core\Ui\EditorPanels;
 use APress\Core\Ui\UrlBuilder;
+use APress\Core\Validator;
 use PDO;
 
 /**
@@ -138,6 +148,23 @@ final class Application
                 : new WebhookPublishNotifier($url, $env->get('APRESS_BUILD_TOKEN'), self::get($c, LoggerInterface::class));
         });
 
+        // --- Médiathèque ----------------------------------------------------------
+        // Demande les tables du jeu « core-socle » (CoreMigrations::socleMigrator).
+        $c->set(MediaAdminRepository::class, static fn (Container $c): MediaAdminRepository => new MediaAdminRepository(self::get($c, PDO::class)));
+        $c->set(MediaStore::class, static fn (Container $c): MediaStore => new MediaStore(
+            new UploadValidator(),
+            new ImageProcessor(),
+            self::get($c, MediaAdminRepository::class),
+            self::get($c, RandomInterface::class),
+            self::get($c, ClockInterface::class),
+            $sitePath . '/storage/uploads',
+            $sitePath . '/public/media',
+        ));
+        $c->set(MediaUsages::class, static fn (): MediaUsages => new MediaUsages());
+        $c->set(MediaPanels::class, static fn (): MediaPanels => new NoMediaPanels());
+        $c->set(UrlGenerator::class, static fn (Container $c): UrlGenerator
+            => new UrlGenerator(self::get($c, Router::class), $config, $config->basePath, $sitePath . '/public'));
+
         // Courriel : aucun envoi tant qu'APRESS_SMTP_HOST n'est pas défini.
         $c->set(Mailer::class, static fn (Container $c): Mailer
             => MailerFactory::fromEnv($env, self::get($c, ClockInterface::class), self::get($c, RandomInterface::class)));
@@ -208,6 +235,15 @@ final class Application
             $env->getOptional('APRESS_PREVIEW_URL', '') ?? '',
             self::get($c, PublishNotifier::class),
             new EditorPanels(self::get($c, Hooks::class), $c, self::get($c, LoggerInterface::class)),
+        ));
+        $c->set(MediaController::class, static fn (Container $c): MediaController => new MediaController(
+            self::get($c, AdminShell::class),
+            self::get($c, MediaAdminRepository::class),
+            self::get($c, MediaStore::class),
+            new Validator(),
+            self::get($c, UrlGenerator::class),
+            self::get($c, MediaUsages::class),
+            self::get($c, MediaPanels::class),
         ));
         $c->set(ContentApiController::class, static fn (Container $c): ContentApiController
             => new ContentApiController(self::get($c, ContentApi::class), self::get($c, PreviewToken::class)));

@@ -20,8 +20,8 @@ use APress\Core\Config;
 use APress\Core\Container;
 use APress\Core\Env;
 use APress\Core\Request;
-use App\Repository\Admin\MediaAdminRepository;
-use App\Service\Media\MediaStore;
+use APress\Core\Repository\MediaAdminRepository;
+use APress\Core\Media\MediaStore;
 
 $root = dirname(__DIR__);
 

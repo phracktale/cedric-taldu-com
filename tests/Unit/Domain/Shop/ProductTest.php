@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domain\Shop;
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Order\VatCategory;
 use App\Domain\Shop\Product;
 use App\Domain\Shop\ProductKind;

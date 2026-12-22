@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Editorial;
 
 use APress\Core\Composition\TemplateKind;
-use App\Domain\Locale;
-use App\Domain\Slug;
-use App\Domain\Translations;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
+use APress\Core\I18n\Translations;
 
 /**
  * Une page du site (01-modele §6, 04-back-office §9, spec 12).

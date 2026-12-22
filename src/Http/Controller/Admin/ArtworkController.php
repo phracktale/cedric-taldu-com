@@ -13,20 +13,20 @@ use App\Domain\Catalog\StockMode;
 use App\Domain\Catalog\Technique;
 use App\Domain\Catalog\TitleOrder;
 use App\Domain\Catalog\WorksSort;
-use App\Domain\Exception\InvalidSlug;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\Exception\InvalidSlug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\Admin\ArtworkAdminRepository;
 use App\Repository\Admin\CategoryAdminRepository;
 use App\Repository\Admin\SeriesAdminRepository;
 use App\Repository\Admin\ProductAdminRepository;
-use App\Repository\Admin\SettingsAdminRepository;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingsAdminRepository;
+use APress\Core\Repository\SettingRepository;
 use App\Service\Content\PreviewToken;
 use App\Service\Content\TranslationInput;
-use App\Service\I18n\UrlGenerator;
-use App\Service\Media\CoverUpload;
-use App\Service\Media\Exception\UploadRejected;
+use APress\Core\I18n\UrlGenerator;
+use APress\Core\Media\CoverUpload;
+use APress\Core\Exception\UploadRejected;
 use App\Service\View\AdminChrome;
 
 /**
@@ -75,7 +75,7 @@ final class ArtworkController
         private readonly TranslationInput $translations,
         private readonly PreviewToken $preview,
         private readonly UrlGenerator $url,
-        private readonly \App\Service\Seo\SlugHistory $slugHistory,
+        private readonly \APress\Core\Seo\SlugHistory $slugHistory,
         private readonly CoverUpload $covers,
         // Classement de la page « Toutes les œuvres » (demande du 2026-10-12).
         private readonly SettingRepository $settings,

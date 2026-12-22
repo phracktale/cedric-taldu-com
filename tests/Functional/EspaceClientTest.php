@@ -7,9 +7,9 @@ namespace Tests\Functional;
 use APress\Core\ClockInterface;
 use APress\Core\Csrf;
 use APress\Core\Response;
-use App\Service\Mail\MailerInterface;
-use App\Service\Spam\Throttle;
-use App\Service\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
+use APress\Core\Auth\Throttle;
+use APress\Core\Mail\ArrayMailer;
 use Tests\Support\Doubles\FakeThrottle;
 use Tests\Support\Doubles\FrozenClock;
 use Tests\Support\Factory\OrderFactory;
@@ -32,7 +32,7 @@ final class EspaceClientTest extends FunctionalTestCase
 
         $this->mailer = new ArrayMailer();
         $this->throttle = new FakeThrottle();
-        $this->withService(MailerInterface::class, fn (): MailerInterface => $this->mailer);
+        $this->withService(EmailSender::class, fn (): EmailSender => $this->mailer);
         $this->withService(Throttle::class, fn (): Throttle => $this->throttle);
         $this->withService(ClockInterface::class, static fn (): ClockInterface => new FrozenClock('2026-09-24 10:00:00'));
 

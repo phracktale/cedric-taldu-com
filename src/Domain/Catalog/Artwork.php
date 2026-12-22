@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog;
 
-use App\Domain\Locale;
-use App\Domain\Money;
-use App\Domain\Slug;
-use App\Domain\Translations;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
+use APress\Core\Slug;
+use APress\Core\I18n\Translations;
 
 /**
  * Œuvre originale : piece unique, avec au plus un acheteur.

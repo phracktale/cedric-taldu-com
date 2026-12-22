@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Content;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use APress\Core\Content\HtmlSanitizer;
 
 /**

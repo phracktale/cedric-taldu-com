@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shipping;
 
-use App\Domain\Money;
+use APress\Core\Money;
 
 /**
  * Resultat du calcul de port.

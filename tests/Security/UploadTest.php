@@ -7,10 +7,10 @@ namespace Tests\Security;
 use APress\Core\ClockInterface;
 use APress\Core\Container;
 use APress\Core\RandomInterface;
-use App\Repository\Admin\MediaAdminRepository;
-use App\Service\Media\ImageProcessor;
-use App\Service\Media\MediaStore;
-use App\Service\Media\UploadValidator;
+use APress\Core\Repository\MediaAdminRepository;
+use APress\Core\Media\ImageProcessor;
+use APress\Core\Media\MediaStore;
+use APress\Core\Media\UploadValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\UserFactory;
@@ -63,6 +63,8 @@ final class UploadTest extends AdminTestCase
                 $c->get(ClockInterface::class),
                 $this->racineMedias . '/storage/uploads',
                 $this->racineMedias . '/public/media',
+                static fn (int $largeur, int $hauteur): array
+                    => \App\Domain\Catalog\ThumbnailLayout::pixelWidths($largeur, $hauteur, 100),
             ),
         );
 
@@ -276,14 +278,14 @@ final class UploadTest extends AdminTestCase
         $attendus = [];
 
         // Largeurs génériques et largeurs exactes de la fiche (2026-09-28).
-        foreach (\App\Domain\Catalog\Media::derivativeWidthsFor(2400) as $largeur) {
-            foreach (\App\Domain\Catalog\Media::FORMATS as $format) {
+        foreach (\APress\Core\Media\Media::derivativeWidthsFor(2400) as $largeur) {
+            foreach (\APress\Core\Media\Media::FORMATS as $format) {
                 $attendus[] = $base . '-' . $largeur . '.' . $format;
             }
         }
         // Vignettes nettes (2026-09-30), au facteur de zoom par défaut.
         foreach (\App\Domain\Catalog\ThumbnailLayout::pixelWidths(2400, 1800, 100) as $largeur) {
-            foreach (\App\Domain\Catalog\Media::FORMATS as $format) {
+            foreach (\APress\Core\Media\Media::FORMATS as $format) {
                 $attendus[] = $base . '-' . $largeur . '.' . $format;
             }
         }

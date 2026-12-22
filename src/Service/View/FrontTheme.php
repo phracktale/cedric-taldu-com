@@ -6,7 +6,7 @@ namespace App\Service\View;
 
 use APress\Core\Theme\ThemeRegistry;
 use APress\Core\Theme\ThemeType;
-use App\Repository\SettingRepository;
+use APress\Core\Repository\SettingRepository;
 
 /**
  * Thème du site public : celui de Paramètres › Thèmes, et derrière lui un thème

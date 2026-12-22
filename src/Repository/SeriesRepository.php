@@ -6,9 +6,9 @@ namespace App\Repository;
 
 use App\Domain\Catalog\Series;
 use App\Domain\Catalog\SeriesTranslation;
-use App\Domain\Locale;
-use App\Domain\Slug;
-use App\Domain\Translations;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
+use APress\Core\I18n\Translations;
 use PDO;
 
 /**

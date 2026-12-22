@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Service\Content;
 
 use APress\Core\Router;
-use App\Domain\Exception\InvalidSlug;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\Exception\InvalidSlug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\Admin\PageAdminRepository;
 
 /**

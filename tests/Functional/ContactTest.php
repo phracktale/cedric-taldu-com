@@ -6,9 +6,9 @@ namespace Tests\Functional;
 
 use APress\Core\ClockInterface;
 use APress\Core\Csrf;
-use App\Service\Mail\ArrayMailer;
-use App\Service\Mail\MailerInterface;
-use App\Service\Spam\FormTimestamp;
+use APress\Core\Mail\ArrayMailer;
+use APress\Core\Mail\EmailSender;
+use APress\Core\Spam\FormTimestamp;
 use Tests\Support\Doubles\FrozenClock;
 use Tests\Support\FunctionalTestCase;
 use Tests\Support\Factory\ArtworkFactory;
@@ -35,7 +35,7 @@ final class ContactTest extends FunctionalTestCase
         // Horloge gelée : l'horodatage signé doit paraître âgé de 3 s à 2 h.
         $this->withService(ClockInterface::class, static fn (): ClockInterface => new FrozenClock('2026-07-25 14:00:30'));
         // Aucun envoi SMTP réel en test : on inspecte les messages capturés.
-        $this->withService(MailerInterface::class, fn (): MailerInterface => $this->mailer);
+        $this->withService(EmailSender::class, fn (): EmailSender => $this->mailer);
     }
 
     public function test_le_formulaire_de_contact_s_affiche(): void

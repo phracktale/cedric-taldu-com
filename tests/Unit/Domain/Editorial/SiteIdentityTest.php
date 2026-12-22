@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Domain\Editorial;
 
 use App\Domain\Editorial\SiteIdentity;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use PHPUnit\Framework\TestCase;
 
 /**

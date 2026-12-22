@@ -3,10 +3,14 @@
     "description": "A-Press : coeur du CMS (noyau HTTP, routage, conteneur, base, migrations, securite)",
     "type": "library",
     "license": "proprietary",
-    "version": "0.22.1",
+    "version": "0.23.0",
     "require": {
         "php": ">=8.2",
         "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-iconv": "*",
+        "ext-intl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*"

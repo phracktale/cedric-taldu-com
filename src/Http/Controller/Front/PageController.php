@@ -8,9 +8,9 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\Page;
-use App\Domain\Exception\InvalidSlug;
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\Exception\InvalidSlug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 use App\Repository\PageRepository;
 use App\Service\View\PageView;
 

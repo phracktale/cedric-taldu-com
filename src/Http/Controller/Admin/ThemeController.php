@@ -11,7 +11,7 @@ use APress\Core\Response;
 use APress\Core\SessionInterface;
 use APress\Core\Theme\ThemeRegistry;
 use APress\Core\Theme\ThemeType;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\Repository\SettingsAdminRepository;
 use APress\Core\Auth\AdminSession;
 use App\Service\View\AdminChrome;
 use App\Service\View\FrontTheme;

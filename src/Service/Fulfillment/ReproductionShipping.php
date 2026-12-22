@@ -6,7 +6,7 @@ namespace App\Service\Fulfillment;
 
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Shop\ValuedLine;
 use App\Repository\FulfillmentRepository;
 use Throwable;

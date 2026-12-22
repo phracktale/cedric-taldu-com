@@ -44,6 +44,35 @@ final class MailerFactory
         );
     }
 
+    /**
+     * Serveur décrit par les variables MAIL_* d'un site :
+     *
+     *   MAIL_HOST / MAIL_PORT           127.0.0.1 et 1025 par défaut (capture locale)
+     *   MAIL_ENCRYPTION                 vide : aucun ; tls : STARTTLS ; ssl : TLS dès la connexion
+     *   MAIL_USERNAME / MAIL_PASSWORD   refusés sans chiffrement
+     */
+    public static function forSite(
+        Env $env,
+        string $fromAddress,
+        ClockInterface $clock,
+        RandomInterface $random,
+        ?SmtpTransport $transport = null,
+    ): Mailer {
+        $encryption = trim($env->getOptional('MAIL_ENCRYPTION', '') ?? '');
+
+        return new SmtpMailer(
+            $transport ?? new StreamSmtpTransport(),
+            $env->getOptional('MAIL_HOST', '127.0.0.1') ?? '127.0.0.1',
+            (int) ($env->getOptional('MAIL_PORT', '1025') ?? '1025'),
+            ['' => 'none', 'tls' => 'starttls', 'ssl' => 'tls'][$encryption] ?? $encryption,
+            $env->getOptional('MAIL_USERNAME', '') ?? '',
+            $env->getOptional('MAIL_PASSWORD', '') ?? '',
+            Message::isAddress($fromAddress) ? substr($fromAddress, strrpos($fromAddress, '@') + 1) : 'localhost',
+            $clock,
+            $random,
+        );
+    }
+
     /** Adresse d'expédition, vide quand rien n'est configuré. */
     public static function from(Env $env): string
     {

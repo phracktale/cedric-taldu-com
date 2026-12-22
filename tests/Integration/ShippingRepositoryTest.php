@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Shipping\ShippingMethod;
 use App\Repository\ShippingRepository;
 use Tests\Support\DatabaseTestCase;

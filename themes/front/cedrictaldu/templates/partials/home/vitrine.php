@@ -4,7 +4,7 @@
  * Accueil — VITRINE : trois œuvres, celle du centre plus haute.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
@@ -13,7 +13,7 @@ declare(strict_types=1);
 $locale = $data['locale'];
 /** @var list<App\Domain\Catalog\Artwork> $vitrine */
 $vitrine = $data['vitrine'];
-/** @var array<int, App\Domain\Catalog\Media> $medias */
+/** @var array<int, APress\Core\Media\Media> $medias */
 $medias = $data['medias'];
 ?>
 <?php if ($vitrine !== []) : ?>

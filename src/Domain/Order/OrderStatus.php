@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Order;
 
 use App\Domain\Exception\InvalidOrderTransition;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Machine a etats d'une commande (03-boutique §8.4).

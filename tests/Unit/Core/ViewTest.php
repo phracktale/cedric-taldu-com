@@ -10,7 +10,7 @@ use APress\Core\Exception\TemplateNotFound;
 use APress\Core\Route;
 use APress\Core\Router;
 use App\Core\View;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

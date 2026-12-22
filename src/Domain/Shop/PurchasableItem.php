@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Order\VatCategory;
 
 /**

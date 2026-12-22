@@ -11,13 +11,13 @@
  * à `:focus-within` ; nav.js n'ajoute que le clic, les flèches et Échap.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  */
 
 declare(strict_types=1);
 
 use App\Domain\Catalog\Category;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */
 $locale = $data['locale'];

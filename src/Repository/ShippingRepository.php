@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Shipping\ShippingCalculator;
 use App\Domain\Shipping\ShippingZone;
 use App\Domain\Shipping\ShippingZones;

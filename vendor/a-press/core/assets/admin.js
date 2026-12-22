@@ -10,6 +10,8 @@
  * compatible avec la CSP stricte (script-src 'self').
  */
 
+import { monterRecadrage } from './recadrage.js';
+
 const SEP = '--';
 
 /** Renumérote les champs d'une liste : prefixe--INDEX--champ. */
@@ -85,3 +87,4 @@ function equip(list) {
 }
 
 document.querySelectorAll('[data-liste]').forEach(equip);
+monterRecadrage(document);

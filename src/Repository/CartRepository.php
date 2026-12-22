@@ -6,8 +6,8 @@ namespace App\Repository;
 
 use App\Domain\Catalog\ArtworkStatus;
 use App\Domain\Catalog\StockMode;
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Order\VatCategory;
 use App\Domain\Shop\Cart;
 use App\Domain\Shop\CartLine;

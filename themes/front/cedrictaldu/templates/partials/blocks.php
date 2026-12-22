@@ -13,17 +13,17 @@
  * écrites telles quelles.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Media;
+use APress\Core\Media\Media;
 use APress\Core\Composition\Block;
 use APress\Core\Composition\Composition;
 use App\Domain\Editorial\HomeBlock;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var list<Block> $blocks */
 $blocks = is_array($data['blocks'] ?? null) ? $data['blocks'] : [];

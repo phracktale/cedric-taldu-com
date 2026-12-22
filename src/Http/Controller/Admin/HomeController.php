@@ -10,14 +10,14 @@ use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\HomeBlock;
 use App\Domain\Editorial\HomeSectionForm;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\Admin\ArtworkAdminRepository;
 use App\Repository\Admin\PageAdminRepository;
-use App\Repository\Admin\SettingsAdminRepository;
+use APress\Core\Repository\SettingsAdminRepository;
 use App\Repository\CategoryRepository;
-use App\Repository\SettingRepository;
-use App\Service\Media\CoverUpload;
-use App\Service\Media\Exception\UploadRejected;
+use APress\Core\Repository\SettingRepository;
+use APress\Core\Media\CoverUpload;
+use APress\Core\Exception\UploadRejected;
 use App\Service\View\AdminChrome;
 
 /**

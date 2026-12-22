@@ -4,7 +4,7 @@
  * Tableau des lignes et des totaux, partagé par les courriels.
  *
  * @var App\Repository\PersistedOrder $order
- * @var App\Domain\Locale             $locale
+ * @var APress\Core\I18n\Locale             $locale
  * @var array<string, string>         $strings
  */
 
@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 /** @var App\Repository\PersistedOrder $order */
 $order = $data['order'];
-/** @var App\Domain\Locale $locale */
+/** @var APress\Core\I18n\Locale $locale */
 $locale = $data['locale'];
 /** @var array<string, string> $strings */
 $strings = $data['strings'];

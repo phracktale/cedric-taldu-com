@@ -16,7 +16,7 @@ use PDO;
 final class CoreMigrations
 {
     public const SCOPE = 'core';
-    public const VERSION = '0.22.1';
+    public const VERSION = '0.23.0';
 
     public static function directory(): string
     {
@@ -31,11 +31,40 @@ final class CoreMigrations
     /**
      * Tables du socle d'administration (comptes, audit, limitation de débit…),
      * portée « core-admin ». OPTIONNEL : un site neuf les joue, avant les
-     * siennes ; un site qui possède déjà ces tables (cedrictaldu) ne les joue
-     * pas — ses propres migrations les ont créées au même schéma.
+     * siennes ; un site qui possède déjà ces tables (cedrictaldu) les ADOPTE
+     * (adoptShared) : même schéma, inscrit sans être exécuté.
      */
     public static function adminMigrator(PDO $pdo, ClockInterface $clock): Migrator
     {
         return new Migrator($pdo, dirname(__DIR__) . '/migrations-admin', $clock, self::SCOPE . '-admin');
+    }
+
+    /**
+     * Tables du socle de contenu (réglages, médias, redirections), portée
+     * « core-socle ». Mêmes règles que le jeu d'administration.
+     */
+    public static function socleMigrator(PDO $pdo, ClockInterface $clock): Migrator
+    {
+        return new Migrator($pdo, dirname(__DIR__) . '/migrations-socle', $clock, self::SCOPE . '-socle');
+    }
+
+    /**
+     * Installe les deux jeux facultatifs, ou les adopte quand le site possède
+     * déjà ces tables. À appeler APRÈS les migrations du site, pour comparer
+     * un schéma à jour.
+     *
+     * @return array{adopted: list<string>, applied: list<string>}
+     *
+     * @throws Exception\AdoptionRefused
+     */
+    public static function adoptShared(PDO $pdo, ClockInterface $clock): array
+    {
+        $admin = self::adminMigrator($pdo, $clock)->adopt();
+        $socle = self::socleMigrator($pdo, $clock)->adopt();
+
+        return [
+            'adopted' => [...$admin['adopted'], ...$socle['adopted']],
+            'applied' => [...$admin['applied'], ...$socle['applied']],
+        ];
     }
 }

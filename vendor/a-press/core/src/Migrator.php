@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace APress\Core;
 
+use APress\Core\Exception\AdoptionRefused;
 use APress\Core\Exception\MigrationFailed;
+use APress\Core\Repository\SchemaRepository;
 use PDO;
 use Throwable;
 
@@ -61,6 +63,46 @@ final class Migrator
     }
 
     /**
+     * Comme migrate(), pour un site qui possède peut-être déjà les tables.
+     *
+     * Une migration dont TOUTES les tables existent, identiques à ce qu'elle
+     * construirait, est inscrite sans être exécutée : les données du site ne
+     * bougent pas. Le moindre écart arrête tout, avant la moindre écriture.
+     *
+     * Hors de toute transaction : la comparaison crée puis retire des tables.
+     *
+     * @return array{adopted: list<string>, applied: list<string>}
+     *
+     * @throws AdoptionRefused
+     */
+    public function adopt(): array
+    {
+        $schema = new SchemaRepository($this->pdo);
+        $report = ['adopted' => [], 'applied' => []];
+
+        foreach ($this->pending() as $key) {
+            $sql = $this->read($key);
+
+            if ($schema->existing($schema->tablesCreatedBy($sql)) === []) {
+                $this->apply($key);
+                $report['applied'][] = $key;
+                continue;
+            }
+
+            $differences = $schema->differencesWith($sql);
+
+            if ($differences !== []) {
+                throw AdoptionRefused::forFile($key, $differences);
+            }
+
+            $this->record($key);
+            $report['adopted'][] = $key;
+        }
+
+        return $report;
+    }
+
+    /**
      * @return array<string, string|null> nom de fichier => date d'application
      */
     public function status(): array
@@ -89,12 +131,7 @@ final class Migrator
 
     private function apply(string $file): void
     {
-        $sql = file_get_contents($this->directory . '/' . basename($file));
-
-        if ($sql === false) {
-            throw MigrationFailed::forFile($file, new \RuntimeException('Fichier illisible.'));
-        }
-
+        $sql = $this->read($file);
         $own = !$this->pdo->inTransaction();
 
         try {
@@ -127,6 +164,15 @@ final class Migrator
 
             throw MigrationFailed::forFile($file, $exception);
         }
+    }
+
+    private function read(string $file): string
+    {
+        $sql = file_get_contents($this->directory . '/' . basename($file));
+
+        return $sql === false
+            ? throw MigrationFailed::forFile($file, new \RuntimeException('Fichier illisible.'))
+            : $sql;
     }
 
     private function record(string $file): void

@@ -4,7 +4,7 @@
  * Retour à la rubrique de la page ; rien pour une page qui n'est pas rangée.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 use App\Domain\Editorial\Page;
 use App\Domain\Editorial\PageRole;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */
 $locale = $data['locale'];

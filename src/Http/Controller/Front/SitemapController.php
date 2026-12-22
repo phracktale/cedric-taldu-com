@@ -8,12 +8,12 @@ use APress\Core\ClockInterface;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Domain\Editorial\PageRole;
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\PageRepository;
 use App\Repository\PostRepository;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 
 /**
  * `sitemap.xml` généré dynamiquement (05-i18n-seo §5).

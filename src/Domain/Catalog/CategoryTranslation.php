@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog;
 
-use App\Domain\Locale;
-use App\Domain\Slug;
+use APress\Core\I18n\Locale;
+use APress\Core\Slug;
 
 /**
  * Textes d'une rubrique pour une langue.

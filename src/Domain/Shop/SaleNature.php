@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Shop;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Nature marchande d'un objet vendu à partir d'une œuvre (audit commercial).

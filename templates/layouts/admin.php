@@ -12,7 +12,7 @@
  * jeton.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var string                        $content rendu de la page, deja echappe
  * @var callable                      $partial
  */

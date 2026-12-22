@@ -4,7 +4,7 @@
  * Bouton de fin d'actualité (écran Apparence), absent tant qu'il n'est pas réglé.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 

@@ -9,7 +9,7 @@ use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
 use App\Repository\FulfillmentRepository;
 use App\Repository\OrderRepository;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use App\Service\Mail\OrderMailer;
 use Throwable;
 

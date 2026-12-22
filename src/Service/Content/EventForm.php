@@ -6,7 +6,7 @@ namespace App\Service\Content;
 
 use APress\Core\Request;
 use App\Domain\Editorial\EventStatus;
-use App\Domain\EuroAmount;
+use APress\Core\EuroAmount;
 use App\Repository\Admin\PageAdminRepository;
 
 /**

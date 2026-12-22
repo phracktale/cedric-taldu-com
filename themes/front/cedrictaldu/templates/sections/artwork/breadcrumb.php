@@ -7,7 +7,7 @@
  * sections viennent du modèle composé en back-office. Voir front/artwork.
  *
  * @var array<string, mixed>          $data
- * @var App\Service\I18n\UrlGenerator $url
+ * @var APress\Core\I18n\UrlGenerator $url
  * @var callable                      $partial
  */
 
@@ -15,9 +15,9 @@ declare(strict_types=1);
 
 use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Category;
-use App\Domain\Catalog\Media;
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\Media\Media;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Shop\ProductKind;
 
 /** @var Locale $locale */

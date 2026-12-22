@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Order;
 
 use App\Domain\Exception\EmptyTaxableOrder;
-use App\Domain\Money;
+use APress\Core\Money;
 use DateTimeImmutable;
 
 /**

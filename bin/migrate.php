@@ -19,6 +19,7 @@ declare(strict_types=1);
 use APress\Core\Database;
 use APress\Core\CoreMigrations;
 use APress\Core\Env;
+use APress\Core\Exception\AdoptionRefused;
 use APress\Core\Exception\MigrationFailed;
 use APress\Core\Migrator;
 use APress\Core\SystemClock;
@@ -43,7 +44,11 @@ $coreMigrator = CoreMigrations::migrator($pdo, new SystemClock());
 fwrite(STDOUT, sprintf('Base : %s@%s/%s%s', $database->user, $database->host, $database->name, PHP_EOL));
 
 if ($statusOnly) {
-    foreach ([...$coreMigrator->status(), ...$migrator->status()] as $filename => $appliedAt) {
+    $sharedStatus = [
+        ...CoreMigrations::adminMigrator($pdo, new SystemClock())->status(),
+        ...CoreMigrations::socleMigrator($pdo, new SystemClock())->status(),
+    ];
+    foreach ([...$coreMigrator->status(), ...$migrator->status(), ...$sharedStatus] as $filename => $appliedAt) {
         fwrite(STDOUT, sprintf(
             '  [%s] %s%s',
             $appliedAt === null ? ' ' : 'x',
@@ -59,11 +64,23 @@ if ($statusOnly) {
 try {
     // Le cœur d'abord : ses tables (core_extensions…) ne dépendent pas du site.
     $applied = [...$coreMigrator->migrate(), ...$migrator->migrate()];
+    // Puis les tables que le cœur partage avec les autres sites : celui-ci les
+    // possède déjà, elles sont adoptées sans être touchées (spec 13 §4.2).
+    $shared = CoreMigrations::adoptShared($pdo, new SystemClock());
+    $applied = [...$applied, ...$shared['applied']];
+} catch (AdoptionRefused $exception) {
+    fwrite(STDERR, $exception->getMessage() . PHP_EOL);
+
+    exit(1);
 } catch (MigrationFailed $exception) {
     fwrite(STDERR, $exception->getMessage() . PHP_EOL);
     fwrite(STDERR, 'Cause : ' . ($exception->getPrevious()?->getMessage() ?? 'inconnue') . PHP_EOL);
 
     exit(1);
+}
+
+foreach ($shared['adopted'] as $filename) {
+    fwrite(STDOUT, '  adoptée : ' . $filename . ' (tables déjà en place, vérifiées)' . PHP_EOL);
 }
 
 if ($applied === []) {

@@ -24,7 +24,7 @@ use App\Http\Controller\Admin\AuthController;
 use App\Http\Controller\Admin\PasswordController;
 use App\Http\Controller\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controller\Admin\DashboardController;
-use App\Http\Controller\Admin\MediaController;
+use APress\Core\Site\MediaRoutes;
 use App\Http\Controller\Admin\MessageController as AdminMessageController;
 use App\Http\Controller\Admin\HomeController as AdminHomeController;
 use App\Http\Controller\Admin\AppearanceController;
@@ -265,16 +265,7 @@ return [
     new Route('admin.message.delete', 'POST', '/admin/messages/{id}/suppression', [AdminMessageController::class, 'delete'], requirements: $id),
 
     // Mediatheque
-    new Route('admin.media.index', 'GET', '/admin/medias', [MediaController::class, 'index']),
-    new Route('admin.media.upload', 'POST', '/admin/medias', [MediaController::class, 'upload']),
-    // Sélecteur d'images de l'éditeur de blocs (JSON), revue du 2026-09-24.
-    new Route('admin.media.picker', 'GET', '/admin/medias/choix', [MediaController::class, 'picker']),
-    new Route('admin.media.edit', 'GET', '/admin/medias/{id}', [MediaController::class, 'edit'], requirements: $id),
-    new Route('admin.media.update', 'POST', '/admin/medias/{id}', [MediaController::class, 'update'], requirements: $id),
-    new Route('admin.media.replace', 'POST', '/admin/medias/{id}/remplacement', [MediaController::class, 'replace'], requirements: $id),
-    new Route('admin.media.crop', 'POST', '/admin/medias/{id}/recadrage', [MediaController::class, 'crop'], requirements: $id),
-    new Route('admin.media.restore', 'POST', '/admin/medias/{id}/original', [MediaController::class, 'restoreOriginal'], requirements: $id),
-    new Route('admin.media.delete', 'POST', '/admin/medias/{id}/suppression', [MediaController::class, 'delete'], requirements: $id),
+    ...MediaRoutes::all(),
 
     // Pages créées en back-office. Ces deux motifs acceptent tout segment : ils
     // passent APRÈS toutes les autres routes, extensions comprises (services.php).

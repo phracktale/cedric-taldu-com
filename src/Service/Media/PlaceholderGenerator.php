@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Media;
 
-use App\Domain\Catalog\Media;
+use APress\Core\Media\Media;
 use GdImage;
 use RuntimeException;
 

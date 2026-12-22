@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Order;
 
-use App\Domain\Money;
+use APress\Core\Money;
 use App\Domain\Shop\LineKind;
 use App\Domain\Shop\ValuedLine;
 

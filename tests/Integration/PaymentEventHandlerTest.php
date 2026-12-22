@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Order\OrderDraft;
 use App\Domain\Order\OrderStatus;
 use App\Domain\Order\VatCategory;
@@ -31,7 +31,7 @@ use App\Service\Fulfillment\FakeProdigiClient;
 use App\Service\Fulfillment\FulfillmentService;
 use App\Service\Fulfillment\PrintAssetUrl;
 use App\Service\Fulfillment\ProdigiConfig;
-use App\Service\I18n\UrlGenerator;
+use APress\Core\I18n\UrlGenerator;
 use App\Service\Payment\FakeGateway;
 use App\Service\Payment\PaymentEventHandler;
 use App\Service\Payment\WebhookOutcome;

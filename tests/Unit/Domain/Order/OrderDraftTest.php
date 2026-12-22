@@ -6,8 +6,8 @@ namespace Tests\Unit\Domain\Order;
 
 use App\Domain\Exception\InvalidAddress;
 use App\Domain\Exception\MisalignedOrderDraft;
-use App\Domain\Locale;
-use App\Domain\Money;
+use APress\Core\I18n\Locale;
+use APress\Core\Money;
 use App\Domain\Order\Address;
 use App\Domain\Order\OrderDraft;
 use App\Domain\Order\VatCategory;

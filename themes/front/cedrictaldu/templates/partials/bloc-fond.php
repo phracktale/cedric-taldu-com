@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Media;
+use APress\Core\Media\Media;
 
 $media = $data['media'] ?? null;
 ?>

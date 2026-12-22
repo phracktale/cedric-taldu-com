@@ -8,10 +8,10 @@
 
 declare(strict_types=1);
 
-/** @var App\Domain\Locale $locale */
+/** @var APress\Core\I18n\Locale $locale */
 $locale = $data['locale'];
 $lien = is_string($data['link'] ?? null) ? $data['link'] : '';
-$fr = $locale === App\Domain\Locale::Fr;
+$fr = $locale === APress\Core\I18n\Locale::Fr;
 ?>
 <h1 style="margin:0 0 16px;font-size:22px;"><?= e($fr ? 'Votre espace client' : 'Your customer area') ?></h1>
 <p style="margin:0 0 16px;">

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
-use App\Domain\Locale;
+use APress\Core\I18n\Locale;
 
 /**
  * Texte explicatif de la page Galerie (compte rendu client du 2026-10-12 :
