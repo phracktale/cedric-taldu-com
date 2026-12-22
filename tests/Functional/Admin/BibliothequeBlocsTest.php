@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Functional\Admin;
 
 use Tests\Support\AdminTestCase;
+use Tests\Support\Factory\MediaFactory;
 use Tests\Support\Factory\UserFactory;
 
 /**
- * Bibliothèque de blocs réutilisables (retours du 2026-09-25) : Contenus ›
+ * Bibliothèque de blocs réutilisables (retours du 2026-09-25) : Paramètres ›
  * Blocs. Un bloc a un nom et un contenu par langue, composé dans l'éditeur de
- * blocs ; il se place ensuite dans l'accueil ou dans un template.
+ * blocs, une illustration ; il se place ensuite dans l'accueil ou une template.
  */
 final class BibliothequeBlocsTest extends AdminTestCase
 {
@@ -90,5 +91,69 @@ final class BibliothequeBlocsTest extends AdminTestCase
         $this->assertSame(302, $this->postAvecJeton(self::LISTE . '/' . $id . '/suppression')->status);
         $this->assertSame('0', (string) $this->pdo->query('SELECT COUNT(*) FROM content_blocks')->fetchColumn());
         $this->assertSame(404, $this->requete('GET', self::LISTE . '/' . $id)->status);
+    }
+
+    public function test_un_bloc_prend_une_illustration_visible_dans_la_liste(): void
+    {
+        $id = $this->creer('Encart');
+        $media = (new MediaFactory($this->pdo))->named('vignette-encart')->create();
+
+        $this->postAvecJeton(self::LISTE . '/' . $id, ['nom' => 'Encart', 'blocs_fr' => '[]', 'blocs_en' => '', 'illustration' => (string) $media]);
+
+        $this->assertSame($media, $this->illustration($id));
+        $this->assertStringContainsString('vignette-encart-320.jpg', $this->requete('GET', self::LISTE)->body);
+
+        $this->postAvecJeton(self::LISTE . '/' . $id, [
+            'nom' => 'Encart', 'blocs_fr' => '[]', 'blocs_en' => '', 'illustration' => (string) $media, 'illustration_retirer' => '1',
+        ]);
+        $this->assertSame(0, $this->illustration($id));
+    }
+
+    public function test_une_illustration_inconnue_est_refusee_sans_rien_enregistrer(): void
+    {
+        $id = $this->creer('Encart');
+
+        $reponse = $this->postAvecJeton(self::LISTE . '/' . $id, ['nom' => 'Autre', 'blocs_fr' => '[]', 'blocs_en' => '', 'illustration' => '999999']);
+
+        $this->assertSame(422, $reponse->status);
+        $this->assertStringContainsString('role="alert"', $reponse->body);
+        $this->assertSame('Encart', $this->pdo->query('SELECT name FROM content_blocks WHERE id = ' . $id)->fetchColumn());
+    }
+
+    public function test_restaurer_une_version_remet_son_illustration(): void
+    {
+        $id = $this->creer('Encart');
+        $media = (new MediaFactory($this->pdo))->create();
+        $envoi = ['nom' => 'Encart', 'blocs_fr' => '[]', 'blocs_en' => ''];
+        $this->postAvecJeton(self::LISTE . '/' . $id, [...$envoi, 'illustration' => (string) $media]);
+        $this->postAvecJeton(self::LISTE . '/' . $id, [...$envoi, 'nom' => 'Sans image']);
+        $version = (int) $this->pdo->query("SELECT MAX(id) FROM revisions WHERE subject_type = 'content_block'")->fetchColumn();
+
+        $this->assertSame(302, $this->postAvecJeton('/cedric-taldu/admin/historique/' . $version . '/restaurer')->status);
+        $this->assertSame($media, $this->illustration($id));
+    }
+
+    public function test_une_image_qui_illustre_un_bloc_ne_se_supprime_pas(): void
+    {
+        $id = $this->creer('Encart');
+        $media = (new MediaFactory($this->pdo))->create();
+        $this->postAvecJeton(self::LISTE . '/' . $id, ['nom' => 'Encart', 'blocs_fr' => '[]', 'blocs_en' => '', 'illustration' => (string) $media]);
+
+        $this->assertStringContainsString('Bloc « Encart » — illustration', $this->requete('GET', '/cedric-taldu/admin/medias/' . $media)->body);
+        $this->postAvecJeton('/cedric-taldu/admin/medias/' . $media . '/suppression');
+
+        $this->assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM media WHERE id = ' . $media)->fetchColumn());
+    }
+
+    private function creer(string $nom): int
+    {
+        $this->postAvecJeton(self::LISTE, ['nom' => $nom, 'modele' => '']);
+
+        return (int) $this->pdo->query('SELECT MAX(id) FROM content_blocks')->fetchColumn();
+    }
+
+    private function illustration(int $id): int
+    {
+        return (int) $this->pdo->query('SELECT illustration_media_id FROM content_blocks WHERE id = ' . $id)->fetchColumn();
     }
 }

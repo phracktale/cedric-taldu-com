@@ -22,6 +22,7 @@ final class SiteBlocksTest extends TestCase
 
         $this->assertTrue($registre->has('text'));
         $this->assertSame('Carte interactive', $registre->definition('map')?->label);
+        $this->assertSame(['structure', 'base', 'dynamique'], array_keys($registre->categories()));
     }
 
     public function test_le_modele_d_appel_a_l_action_mene_a_la_galerie(): void
