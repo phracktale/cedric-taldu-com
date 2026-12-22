@@ -13,6 +13,9 @@ namespace App\Service\View;
  */
 final class AdminMenu
 {
+    /** Pictogrammes des rubriques : caractères seuls, aucune police d'icônes. */
+    private const PICTOS = ['Contenus' => '✎', 'Boutique' => '▣', 'Modules' => '◫', 'Extensions' => '⧉', 'Paramètres' => '⚙'];
+
     /**
      * @param list<array{chemin: string, libelle: string, groupe?: string}> $extensions entrées
      *        déclarées par les extensions actives (A-Press, lots 2 et 3). Une entrée
@@ -92,6 +95,45 @@ final class AdminMenu
                 ['chemin' => '/admin/historique', 'libelle' => 'Historique'],
             ]],
         ];
+    }
+
+    /**
+     * Menu au format du cadre A-Press (gabarit admin/cadre du cœur) : adresses
+     * complètes, rubrique et écran courants signalés.
+     *
+     * @param list<array{chemin: string, libelle: string, groupe?: string}> $extensions
+     * @return list<array{
+     *     libelle: string, url: string, picto: string, courant: bool,
+     *     entrees: list<array{url: string, libelle: string, courant: bool}|null>
+     * }>
+     */
+    public static function cadre(string $base, string $path, array $extensions = []): array
+    {
+        $rubriques = [];
+        $courante = self::groupOf($path, $extensions);
+
+        foreach (self::groups($extensions) as $groupe) {
+            $entrees = array_map(static fn (?array $item): ?array => $item === null ? null : [
+                'url' => $base . $item['chemin'],
+                'libelle' => $item['libelle'],
+                'courant' => self::isCurrent($path, $item['chemin']),
+            ], $groupe['items']);
+            $premiere = array_values(array_filter($entrees))[0] ?? null;
+
+            if ($premiere === null) {
+                continue;
+            }
+
+            $rubriques[] = [
+                'libelle' => $groupe['label'],
+                'url' => $premiere['url'],
+                'picto' => self::PICTOS[$groupe['label']] ?? '•',
+                'courant' => $groupe['label'] === $courante,
+                'entrees' => $entrees,
+            ];
+        }
+
+        return $rubriques;
     }
 
     /**

@@ -28,10 +28,15 @@ final class BackOfficeWordPressTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    /** Feuille du back-office, commentaires retirés. */
+    /** Feuilles du back-office — écrans du site puis cadre du cœur — sans commentaires. */
     private static function css(): string
     {
-        $css = (string) file_get_contents(self::racine() . '/public/assets/css/admin.css');
+        return self::feuille('css/admin.css') . self::feuille('apress/cadre.css');
+    }
+
+    private static function feuille(string $nom): string
+    {
+        $css = (string) file_get_contents(self::racine() . '/public/assets/' . $nom);
 
         return (string) preg_replace('~/\*.*?\*/~s', '', $css);
     }
@@ -65,7 +70,7 @@ final class BackOfficeWordPressTest extends TestCase
     public function test_la_police_de_base_est_la_pile_systeme(): void
     {
         $this->assertMatchesRegularExpression(
-            '~body\.admin\s*\{[^}]*font-family:\s*-apple-system,~',
+            '~body\.wp-admin\s*\{[^}]*font-family:\s*-apple-system,~',
             self::css(),
         );
     }
@@ -84,17 +89,41 @@ final class BackOfficeWordPressTest extends TestCase
         $this->assertStringNotContainsString('#161513', $css);
     }
 
-    public function test_la_mise_en_page_du_back_office_est_celle_de_wordpress(): void
+    public function test_la_mise_en_page_emploie_le_cadre_du_coeur(): void
     {
         $layout = self::layout();
 
-        $this->assertStringContainsString('wp-admin', $layout);
-        $this->assertStringContainsString('id="wpadminbar"', $layout);
-        $this->assertStringContainsString('id="adminmenu"', $layout);
-        $this->assertStringContainsString('id="wpcontent"', $layout);
+        // Barre et menu ne s'écrivent plus ici : le cœur A-Press (0.17) les
+        // porte, pour ses écrans comme pour ceux du site.
+        $this->assertStringContainsString('$partial(\'admin/cadre\'', $layout);
+        $this->assertStringNotContainsString('id="wpadminbar"', $layout);
+        $this->assertStringNotContainsString('id="adminmenu"', $layout);
+    }
 
-        // L'en-tête de la mise en page « classique » a disparu.
-        $this->assertStringNotContainsString('admin-entete', $layout);
+    public function test_la_feuille_du_site_ne_redit_pas_le_cadre_du_coeur(): void
+    {
+        $css = self::feuille('css/admin.css');
+
+        foreach (['#wpadminbar', '#adminmenu', '--accent:', 'body.wp-admin'] as $regle) {
+            $this->assertStringNotContainsString($regle, $css);
+        }
+    }
+
+    public function test_les_fichiers_publies_sont_ceux_du_coeur_installe(): void
+    {
+        // public/assets/apress/ est commité, comme vendor/ : ce qui est dans le
+        // dépôt est ce qui est déployé. Après une montée du cœur, relancer
+        // « composer apress:assets ».
+        $source = self::racine() . '/vendor/a-press/core/assets/';
+        $fichiers = array_map('basename', glob($source . '*.{css,js}', GLOB_BRACE) ?: []);
+
+        $this->assertContains('cadre.css', $fichiers);
+
+        foreach ($fichiers as $fichier) {
+            $publie = self::racine() . '/public/assets/apress/' . $fichier;
+            $this->assertFileExists($publie);
+            $this->assertFileEquals($source . $fichier, $publie);
+        }
     }
 
     public function test_il_n_y_a_plus_de_theme_d_administration_alternatif(): void

@@ -343,6 +343,8 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
                 ...$c->get(Hooks::class)->templateDirectories(),
                 $rootPath . '/templates',
                 $rootPath . '/themes/front/' . ThemeController::DEFAULT . '/templates',
+                // Cadre WordPress du back-office (admin/cadre), porté par le cœur.
+                $rootPath . '/vendor/a-press/core/templates',
             ]),
             $c->get(UrlGenerator::class),
             $c->get(Translator::class),

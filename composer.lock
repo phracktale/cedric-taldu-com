@@ -4,15 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "529b9c860450c7b01a60bdf86ae8f2f2",
+    "content-hash": "8bd8c258a1b956d6eb35945f7c37b8e1",
     "packages": [
         {
             "name": "a-press/core",
-            "version": "0.16.0",
+            "version": "0.17.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "150bd7ab33f28a42215b9f4a6cf0995c28f96ad2"
+                "reference": "2766f2ef1549462f2f6cf84b500b53d2acbfb527"
             },
             "require": {
                 "ext-dom": "*",
@@ -2092,7 +2092,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": [],
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
@@ -2105,6 +2105,6 @@
         "ext-pdo": "*",
         "ext-pdo_mysql": "*"
     },
-    "platform-dev": {},
+    "platform-dev": [],
     "plugin-api-version": "2.6.0"
 }
