@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
+use APress\Core\Composition\TemplateKind;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Domain\Translations;
-use APress\Core\Composition\Block;
 
 /**
- * Une page éditoriale à code fixe (01-modele §6, 04-back-office §9).
+ * Une page du site (01-modele §6, 04-back-office §9, spec 12).
  *
- * Cinq codes existent et ne changent jamais : `about`, `booklet`, `legal`,
- * `privacy`, `terms`. Le code est la clef de lecture ; le slug ne sert qu'aux
- * URL et au référencement. Le livret peut porter un PDF (`attachmentPath`),
- * servi par un contrôleur, jamais par un chemin fourni par le client.
+ * Cinq pages ont un code qui ne change jamais — `about`, `booklet`, `legal`,
+ * `privacy`, `terms` — et une route à elles. Les autres, créées en back-office,
+ * n'en ont pas : leur slug fait leur adresse. Toute page peut porter un PDF
+ * (`attachmentPath`), servi par un contrôleur, jamais par un chemin du client.
  */
 final class Page
 {
@@ -24,10 +24,12 @@ final class Page
      */
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
+        public readonly ?string $code,
         public readonly ?int $coverMediaId,
         public readonly ?string $attachmentPath,
         public readonly Translations $translations,
+        public readonly TemplateKind $kind = TemplateKind::Page,
+        public readonly ?int $parentId = null,
     ) {
     }
 
@@ -47,18 +49,11 @@ final class Page
     }
 
     /**
-     * Blocs éditoriaux de la page dans cette langue, ou [] si elle suit son HTML.
-     *
-     * @return list<Block>
+     * @return list<array<string, mixed>>
      */
-    public function blocks(Locale $locale): array
+    public function composition(Locale $locale): array
     {
-        return $this->translations->for($locale)->blocks();
-    }
-
-    public function hasBlocks(Locale $locale): bool
-    {
-        return $this->translations->for($locale)->hasBlocks();
+        return PageComposition::nodes($this->translations->for($locale)->blocksJson);
     }
 
     public function isTranslatedIn(Locale $locale): bool
@@ -69,5 +64,31 @@ final class Page
     public function hasAttachment(): bool
     {
         return $this->attachmentPath !== null && $this->attachmentPath !== '';
+    }
+
+    public function routeName(): string
+    {
+        return $this->code === null ? 'page.show' : 'page.' . $this->code;
+    }
+
+    /**
+     * Paramètres de sa route, hors langue.
+     *
+     * @return array<string, string>
+     */
+    public function routeParameters(Locale $locale): array
+    {
+        return $this->code === null ? ['slug' => $this->slug($locale)->value] : [];
+    }
+
+    /** Nom de son document PDF dans l'adresse : `booklet`, ou `page-12`. */
+    public function documentKey(): string
+    {
+        return self::documentKeyOf($this->id, $this->code);
+    }
+
+    public static function documentKeyOf(int $id, ?string $code): string
+    {
+        return $code ?? 'page-' . $id;
     }
 }

@@ -1,10 +1,9 @@
 <?php
 
 /**
- * Édition d'une page à code fixe (04-back-office §9).
- *
- * Le slug n'est pas éditable : les routes en dépendent. On édite le titre, le
- * corps (assaini à l'enregistrement) et le SEO, par langue.
+ * Fiche d'une page (04-back-office §9, spec 12) : textes, composition,
+ * référencement, rangement. L'adresse d'une page à code fixe n'est pas éditable :
+ * sa route en dépend. Le type et la template se changent à part, en bas.
  *
  * @var array<string, mixed>          $data
  * @var App\Service\I18n\UrlGenerator $url
@@ -35,9 +34,16 @@ $valeur = static function (string $champ, string $langue, string $colonne) use (
     return is_array($traduction) && is_string($traduction[$colonne] ?? null) ? $traduction[$colonne] : '';
 };
 
+/** @var array<string, string> $compositions */
+$compositions = $data['compositions'];
+$libre = $page['code'] === null;
+$choix = static fn (string $champ, string $colonne): string
+    => is_string($saisie[$champ] ?? null) ? $saisie[$champ] : (string) ($page[$colonne] ?? '');
+
 $langues = ['fr' => 'Français', 'en' => 'English'];
 ?>
-<div class="admin-page admin-page--etroite">
+<div class="admin-page">
+    <p class="fil"><a href="<?= attr($base) ?>/admin/pages">Pages</a></p>
     <h1><?= e($data['titre'] ?? '') ?></h1>
 
     <?php if (is_string($data['erreur'] ?? null)) : ?>
@@ -54,12 +60,12 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
                  #document-pdf est visée depuis la médiathèque. */ ?>
         <fieldset id="document-pdf">
             <legend>Document PDF à télécharger</legend>
-            <?php $adresseDocument = $url->route('page.document', ['code' => (string) ($page['code'] ?? '')]); ?>
+            <?php $adresseDocument = $url->route('page.document', ['code' => $data['documentCode']]); ?>
             <?php if (is_string($page['attachment_path'] ?? null)) : ?>
             <p class="champ">
                 Document en ligne : <a href="<?= attr($adresseDocument) ?>" target="_blank" rel="noopener"><?= e($adresseDocument) ?></a>
                 <span class="champ-aide">Cette adresse ne change pas quand le PDF est remplacé : un bouton peut la viser.
-                Un bouton « Télécharger » s’affiche aussi sur la page (section « Document PDF » du template).</span>
+                Un bouton « Télécharger » s’affiche aussi sur la page (section « Document PDF » de la composition).</span>
             </p>
             <p class="champ"><label class="case"><input type="checkbox" name="document_retirer" value="1"> Retirer le document</label></p>
             <?php endif; ?>
@@ -85,28 +91,43 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
                                value="<?= attr($valeur('titre', $langue, 'title')) ?>" maxlength="220">
                     </p>
 
+                    <?php if ($libre) : ?>
+                    <p class="champ">
+                        <label for="slug_<?= attr($langue) ?>">Adresse</label>
+                        <input type="text" id="slug_<?= attr($langue) ?>" name="slug_<?= attr($langue) ?>"
+                               value="<?= attr($valeur('slug', $langue, 'slug')) ?>" maxlength="190" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+                        <span class="champ-aide">
+                            <?= e($url->route('page.show', ['locale' => $langue, 'slug' => 'adresse'])) ?> — lettres minuscules,
+                            chiffres et tirets. L’ancienne adresse redirige vers la nouvelle.
+                        </span>
+                    </p>
+                    <?php endif; ?>
+
                     <p class="champ">
                         <label for="corps_<?= attr($langue) ?>">Contenu</label>
                         <textarea id="corps_<?= attr($langue) ?>" name="corps_<?= attr($langue) ?>"
                                   rows="16"><?= e($valeur('corps', $langue, 'body')) ?></textarea>
                         <span class="champ-aide">
                             Titres &lt;h2&gt;/&lt;h3&gt;, &lt;p&gt;, &lt;strong&gt;, &lt;em&gt;, listes, citations, liens,
-                            images. Tout le reste est retiré à l’enregistrement.
+                            images. Tout le reste est retiré à l’enregistrement. S’affiche à la place de la section
+                            « Contenu » de la composition.
                         </span>
                     </p>
 
                     <p class="champ">
-                        <label for="blocs_<?= attr($langue) ?>">Blocs après le contenu (optionnel)</label>
+                        <label for="blocs_<?= attr($langue) ?>">Composition</label>
                         <?= $partial('admin/composition/editeur', [
                             'id' => 'blocs_' . $langue,
                             'nom' => 'blocs_' . $langue,
-                            'valeur' => $valeur('blocs', $langue, 'blocks'),
+                            'valeur' => $compositions[$langue],
                             'blocs' => $data['blockTypes'],
                             'medias' => $base . '/admin/medias/choix',
+                            'sections' => $data['sections'],
+                            'bibliotheque' => $data['bibliotheque'],
                         ]) ?>
                         <span class="champ-aide">
-                            Les blocs s’affichent SOUS le contenu ci-dessus, sans le remplacer. Sans JavaScript,
-                            ce champ contient le JSON brut des blocs.
+                            Les sections montrent les champs de cette page ; blocs et structures se posent autour, ou
+                            dans une colonne. Sans JavaScript, ce champ contient le JSON de la composition.
                         </span>
                     </p>
 
@@ -151,9 +172,36 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
             </p>
         </fieldset>
 
+        <fieldset>
+            <legend>Rangement</legend>
+            <?= $partial('admin/partials/page-parente', ['parents' => $data['parents'], 'parent' => $choix('parent', 'parent_id')]) ?>
+            <p class="champ">
+                <label for="position">Ordre</label>
+                <input type="number" id="position" name="position" min="0" max="9999" value="<?= attr($choix('position', 'position')) ?>">
+                <span class="champ-aide">Entre pages de même niveau : la plus petite valeur d’abord.</span>
+            </p>
+        </fieldset>
+
         <p class="actions">
             <button type="submit" class="bouton">Enregistrer</button>
             <a class="bouton bouton--secondaire" href="<?= attr($base . '/admin/pages') ?>">Retour à la liste</a>
         </p>
+    </form>
+
+    <form method="get" action="<?= attr($action . '/template') ?>" class="formulaire" id="type-et-template">
+        <fieldset>
+            <legend>Type et template</legend>
+            <p class="aide">
+                Page de type « <?= e($data['type']->label()) ?> »<?php if (is_string($data['templateTitre'])) : ?>, composée
+                d’après « <?= e($data['templateTitre']) ?> »<?php endif; ?>. Choisir une autre template remplace la
+                composition de la page ; un avertissement s’affiche d’abord.
+            </p>
+            <?= $partial('admin/partials/page-type', [
+                'type' => $data['type']->value,
+                'template' => (string) ($page['template_id'] ?? ''),
+                'templates' => $data['templates'],
+            ]) ?>
+            <p class="actions"><button type="submit" class="bouton bouton--secondaire">Changer de template…</button></p>
+        </fieldset>
     </form>
 </div>

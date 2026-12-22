@@ -28,7 +28,11 @@ final class DocumentController
 
     public function show(Request $request): Response
     {
-        $page = $this->pages->findByCode((string) $request->attribute('code'));
+        $code = (string) $request->attribute('code');
+        // Une page sans code se désigne par son identifiant : page-12.
+        $page = preg_match('/^page-([1-9][0-9]{0,8})$/D', $code, $m) === 1
+            ? $this->pages->findById((int) $m[1])
+            : $this->pages->findByCode($code);
         $chemin = $page === null ? null : $this->documents->path($page->attachmentPath);
 
         if ($page === null || $chemin === null) {

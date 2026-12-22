@@ -221,7 +221,11 @@ use App\Service\View\MenuRenderer;
 use APress\Core\Composition\BlockRegistry;
 use APress\Core\Composition\CompositionSanitizer;
 use APress\Core\Composition\SectionRegistry;
+use APress\Core\Composition\TemplateApplication;
 use APress\Core\Composition\TemplateRepository;
+use App\Service\Content\PageComposer;
+use App\Service\Content\PageSlugs;
+use App\Service\View\ContactFormView;
 use APress\Core\Repository\PdoTemplateRepository;
 
 return static function (Config $config, Request $request, string $rootPath, ?Env $env = null): Container {
@@ -323,7 +327,15 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         /** @var list<APress\Core\Route> $routes */
         $routes = require $rootPath . '/config/routes.php';
 
-        return new Router([...$routes, ...$c->get(Hooks::class)->routes()]);
+        // Les pages libres (/fr/{slug}) acceptent tout segment : elles passent
+        // après les routes du site ET celles des extensions (/fr/panier…).
+        $libres = array_filter($routes, static fn (APress\Core\Route $r): bool => $r->name === 'page.show');
+
+        return new Router([
+            ...array_diff_key($routes, $libres),
+            ...$c->get(Hooks::class)->routes(),
+            ...array_values($libres),
+        ]);
     });
 
     $container->set(UrlGenerator::class, static fn (Container $c): UrlGenerator => new UrlGenerator(
@@ -1004,8 +1016,12 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             $c->get(PageAdminRepository::class),
             $c->get(TranslationInput::class),
             $c->get(CoverUpload::class),
-            $c->get(BlockSanitizer::class),
             $c->get(DocumentStore::class),
+            $c->get(PageComposer::class),
+            $c->get(PageSlugs::class),
+            $c->get(SlugHistory::class),
+            $c->get(SectionRegistry::class),
+            $c->get(BlockShelf::class),
         ),
     );
 
@@ -1026,6 +1042,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(PageAdminRepository::class),
         $c->get(PostAdminRepository::class),
         $c->get(TemplateEditor::class),
+        $c->get(PageSlugs::class),
     ));
     $container->set(AdminHomeController::class, static fn (Container $c): AdminHomeController => new AdminHomeController(
         $c->get(AdminChrome::class),
@@ -1072,6 +1089,20 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(BlockSanitizer::class),
         $c->get(SectionRegistry::class),
         $c->get(ContentBlockRepository::class),
+    ));
+    $container->set(TemplateApplication::class, static fn (Container $c): TemplateApplication => new TemplateApplication(
+        $c->get(ContentBlockRepository::class),
+        $c->get(BlockRegistry::class),
+        $c->get(RandomInterface::class),
+    ));
+    $container->set(PageComposer::class, static fn (Container $c): PageComposer => new PageComposer(
+        $c->get(TemplateRepository::class),
+        $c->get(TemplateApplication::class),
+        $c->get(CompositionSanitizer::class),
+    ));
+    $container->set(PageSlugs::class, static fn (Container $c): PageSlugs => new PageSlugs(
+        $c->get(Router::class),
+        $c->get(PageAdminRepository::class),
     ));
     $container->set(BlockShelf::class, static fn (Container $c): BlockShelf => new BlockShelf(
         $c->get(ContentBlockRepository::class),
@@ -1145,6 +1176,14 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(UrlGenerator::class),
         $c->get(MediaRepository::class),
         $c->get(BlockRegistry::class),
+        $c->get(SectionRegistry::class),
+        $c->get(TemplateApplication::class),
+        $c->get(ContactFormView::class),
+    ));
+    $container->set(ContactFormView::class, static fn (Container $c): ContactFormView => new ContactFormView(
+        $c->get(UrlGenerator::class),
+        $c->get(FormTimestamp::class),
+        $c->get(Chrome::class),
     ));
 
     $container->set(StructuredData::class, static fn (Container $c): StructuredData => new StructuredData(
@@ -1185,7 +1224,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(ContactMessageRepository::class),
         $c->get(ArtworkRepository::class),
         $c->get(SpamGuard::class),
-        $c->get(FormTimestamp::class),
+        $c->get(ContactFormView::class),
         $c->get(ContactMailer::class),
         $c->get(Validator::class),
         $c->get(UrlGenerator::class),

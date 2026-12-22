@@ -24,13 +24,6 @@ final class ContentTemplate
      * @var array<string, array{0: string, 1: array<string, array{0: string, 1: bool}>}>
      */
     public const TYPES = [
-        'page' => ['Page', [
-            'header' => ['Titre', true],
-            'cover' => ['Image de couverture', false],
-            'body' => ['Contenu', true],
-            'blocks' => ['Blocs', false],
-            'pdf' => ['Document PDF', false],
-        ]],
         'post' => ['Actualité', [
             'breadcrumb' => ['Fil d’Ariane', false],
             'header' => ['Date et titre', true],

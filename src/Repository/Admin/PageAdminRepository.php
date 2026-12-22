@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Repository\Admin;
 
 use App\Domain\Locale;
+use App\Domain\Slug;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
 
 /**
- * Écriture et lecture NON FILTRÉE des pages éditoriales (04-back-office §9).
+ * Écriture et lecture NON FILTRÉE des pages (04-back-office §9, spec 12).
  *
- * On n'y crée ni ne supprime : les cinq codes sont fixes, posés par la migration
- * 0007. Le back-office ne fait qu'éditer leur contenu et, pour certaines,
- * basculer la publication — jamais pour `legal`, `privacy` ni `terms`, qui
- * restent accessibles pour raisons réglementaires.
+ * Cinq pages ont un code, posé par la migration 0007 : elles ne se suppriment
+ * pas, et `legal`, `privacy` et `terms` ne se dépublient pas, pour raisons
+ * réglementaires. Les autres se créent et se suppriment librement.
  */
 final class PageAdminRepository
 {
@@ -24,7 +24,7 @@ final class PageAdminRepository
     public const ALWAYS_PUBLISHED = ['legal', 'privacy', 'terms'];
 
     private const SELECT = <<<'SQL'
-        SELECT p.id, p.code, p.cover_media_id, p.attachment_path, p.is_published,
+        SELECT p.id, p.code, p.page_type, p.template_id, p.parent_id, p.position, p.cover_media_id, p.attachment_path, p.is_published,
                t.locale, t.slug, t.title, t.body, t.blocks, t.meta_title, t.meta_description
         FROM pages p
         LEFT JOIN page_translations t ON t.page_id = p.id
@@ -42,11 +42,13 @@ final class PageAdminRepository
     }
 
     /**
+     * Dans l'ordre voulu entre pages sœurs ; PageTree en tire la hiérarchie.
+     *
      * @return list<array<string, mixed>>
      */
     public function findAll(): array
     {
-        $statement = $this->pdo->query(self::SELECT . ' ORDER BY p.id ASC');
+        $statement = $this->pdo->query(self::SELECT . ' ORDER BY p.position ASC, p.id ASC');
 
         return $statement === false ? [] : $this->hydrateAll($statement->fetchAll());
     }
@@ -63,85 +65,209 @@ final class PageAdminRepository
     }
 
     /**
+     * Page libre, non publiée, en dernière position sous sa page parente.
+     *
+     * @param array<string, array<string, string|null>> $translations
+     */
+    public function insert(string $kind, ?int $templateId, ?int $parentId, array $translations, DateTimeImmutable $now): int
+    {
+        $rang = $this->pdo->prepare('SELECT COALESCE(MAX(position), 0) + 1 FROM pages WHERE parent_id <=> :parent');
+        $rang->execute(['parent' => $parentId]);
+
+        $this->insertRow([
+            'id' => null,
+            'code' => null,
+            'page_type' => $kind,
+            'template_id' => $templateId,
+            'parent_id' => $parentId,
+            'position' => (int) $rang->fetchColumn(),
+            'cover_media_id' => null,
+            'attachment_path' => null,
+            'is_published' => 0,
+        ], $now);
+        $id = (int) $this->pdo->lastInsertId();
+        $this->replaceTranslations($id, $translations);
+
+        return $id;
+    }
+
+    /**
+     * Supprime une page libre ; l'historique garde de quoi la restaurer. Ses
+     * pages enfants remontent à la racine (clef étrangère).
+     */
+    public function delete(int $id, DateTimeImmutable $now): void
+    {
+        $before = $this->findById($id);
+
+        if ($before === null || $before['code'] !== null) {
+            return;
+        }
+
+        $this->remember($id, $before, 'delete', $now);
+        $this->pdo->prepare('DELETE FROM pages WHERE id = :id')->execute(['id' => $id]);
+    }
+
+    public function place(int $id, ?int $parentId, int $position, DateTimeImmutable $now): void
+    {
+        $statement = $this->pdo->prepare('UPDATE pages SET parent_id = :parent, position = :position, updated_at = :now WHERE id = :id');
+        $statement->execute(['parent' => $parentId, 'position' => $position, 'now' => self::toSql($now), 'id' => $id]);
+    }
+
+    /**
+     * Réécrit la composition d'après une template, dans chaque langue de la page.
+     *
+     * @param array<string, string> $compositions JSON assaini par langue
+     */
+    public function applyTemplate(int $id, string $kind, int $templateId, array $compositions, DateTimeImmutable $now): void
+    {
+        $before = $this->findById($id);
+
+        $page = $this->pdo->prepare('UPDATE pages SET page_type = :kind, template_id = :template, updated_at = :now WHERE id = :id');
+        $page->execute(['kind' => $kind, 'template' => $templateId, 'now' => self::toSql($now), 'id' => $id]);
+
+        $textes = $this->pdo->prepare('UPDATE page_translations SET blocks = :blocks WHERE page_id = :id AND locale = :locale');
+        foreach ($compositions as $locale => $json) {
+            $textes->execute(['blocks' => $json, 'id' => $id, 'locale' => $locale]);
+        }
+
+        $this->keepIfChanged($id, $before, 'update', $now);
+    }
+
+    public function slugTaken(Locale $locale, Slug $slug, ?int $exceptId = null): bool
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM page_translations WHERE locale = :locale AND slug = :slug AND page_id <> :except'
+        );
+        $statement->execute(['locale' => $locale->value, 'slug' => $slug->value, 'except' => $exceptId ?? 0]);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    /**
      * @param array<string, array<string, string|null>> $translations
      */
     public function update(int $id, array $translations, ?int $coverMediaId, DateTimeImmutable $now): void
     {
-        $this->writeVersioned($id, $translations, $coverMediaId, $now, 'update');
+        $before = $this->findById($id);
+        $this->write($id, $translations, $coverMediaId, $now);
+        $this->keepIfChanged($id, $before, 'update', $now);
     }
 
     /**
-     * Remet une page dans l'état qu'une version a gardé : textes et couverture.
-     * Le code, la publication et le document PDF ne sont pas concernés.
+     * Remet une page dans l'état qu'une version a gardé : textes, composition,
+     * type et couverture. La publication et le document PDF ne changent pas, sauf
+     * si la page avait été supprimée : elle revient alors tout entière.
      *
-     * @param array<string, mixed> $state
+     * @param array<string, mixed>                       $state
+     * @param array<string, array<string, string|null>> $translations textes de la
+     *        version, adresses déjà rendues disponibles
      */
-    public function restore(int $id, array $state, DateTimeImmutable $now): void
+    public function restore(int $id, array $state, array $translations, DateTimeImmutable $now): void
     {
-        $translations = [];
-        foreach (is_array($state['translations'] ?? null) ? $state['translations'] : [] as $locale => $fields) {
-            if (Locale::tryFrom((string) $locale) === null || !is_array($fields)) {
-                continue;
-            }
-            $clean = [];
-            foreach ($fields as $column => $value) {
-                $clean[(string) $column] = is_string($value) ? $value : null;
-            }
-            $translations[(string) $locale] = $clean;
+        $before = $this->findById($id);
+        // Une version d'avant le lot T4 ne connaît pas le type : c'était une page.
+        $kind = is_string($state['page_type'] ?? null) ? $state['page_type'] : 'page';
+        $templateId = is_int($state['template_id'] ?? null) ? $state['template_id'] : null;
+        $cover = $this->existing('media', $state['cover_media_id'] ?? null);
+
+        if ($before === null) {
+            $this->insertRow([
+                'id' => $id,
+                'code' => null,
+                'page_type' => $kind,
+                'template_id' => $templateId,
+                'parent_id' => $this->existing('pages', $state['parent_id'] ?? null),
+                'position' => is_int($state['position'] ?? null) ? $state['position'] : 0,
+                'cover_media_id' => $cover,
+                'attachment_path' => is_string($state['attachment_path'] ?? null) ? $state['attachment_path'] : null,
+                'is_published' => ($state['is_published'] ?? false) === true ? 1 : 0,
+            ], $now);
+            $this->replaceTranslations($id, $translations);
+
+            return;
         }
 
-        $cover = is_int($state['cover_media_id'] ?? null) ? $state['cover_media_id'] : null;
-        $statement = $this->pdo->prepare('SELECT id FROM media WHERE id = :id');
-        $statement->execute(['id' => $cover ?? 0]);
-
-        $this->writeVersioned($id, $translations, $statement->fetchColumn() === false ? null : $cover, $now, 'restore');
+        $statement = $this->pdo->prepare('UPDATE pages SET page_type = :kind, template_id = :template WHERE id = :id');
+        $statement->execute(['kind' => $kind, 'template' => $templateId, 'id' => $id]);
+        $this->write($id, $translations, $cover, $now);
+        $this->keepIfChanged($id, $before, 'restore', $now);
     }
 
     /**
      * @param array<string, array<string, string|null>> $translations
      */
-    private function writeVersioned(int $id, array $translations, ?int $coverMediaId, DateTimeImmutable $now, string $action): void
+    private function write(int $id, array $translations, ?int $coverMediaId, DateTimeImmutable $now): void
     {
-        $before = $this->findById($id);
-        $statement = $this->pdo->prepare(
-            'UPDATE pages SET cover_media_id = :cover, updated_at = :now WHERE id = :id'
-        );
+        $statement = $this->pdo->prepare('UPDATE pages SET cover_media_id = :cover, updated_at = :now WHERE id = :id');
         $statement->execute(['cover' => $coverMediaId, 'now' => self::toSql($now), 'id' => $id]);
 
         $this->replaceTranslations($id, $translations);
+    }
 
-        if ($before === null || $this->revisions === null) {
-            return;
-        }
+    /**
+     * @param array<string, int|string|null> $row
+     */
+    private function insertRow(array $row, DateTimeImmutable $now): void
+    {
+        $statement = $this->pdo->prepare(
+            'INSERT INTO pages
+                (id, code, page_type, template_id, parent_id, position, cover_media_id, attachment_path, is_published, created_at, updated_at)
+             VALUES (:id, :code, :page_type, :template_id, :parent_id, :position, :cover_media_id, :attachment_path, :is_published, :now, :now2)'
+        );
+        $statement->execute([...$row, 'now' => self::toSql($now), 'now2' => self::toSql($now)]);
+    }
 
+    /** Identifiant d'une ligne qui existe encore, ou null. */
+    private function existing(string $table, mixed $id): ?int
+    {
+        $statement = $this->pdo->prepare(
+            $table === 'media' ? 'SELECT id FROM media WHERE id = :id' : 'SELECT id FROM pages WHERE id = :id'
+        );
+        $statement->execute(['id' => is_int($id) ? $id : 0]);
+
+        return is_int($id) && $statement->fetchColumn() !== false ? $id : null;
+    }
+
+    /**
+     * @param array<string, mixed>|null $before
+     */
+    private function keepIfChanged(int $id, ?array $before, string $action, DateTimeImmutable $now): void
+    {
         $after = $this->findById($id);
-        if ($after !== null && self::content($after) === self::content($before)) {
-            return;
+
+        if ($before !== null && ($after === null || self::content($after) !== self::content($before))) {
+            $this->remember($id, $before, $action, $now);
         }
+    }
 
-        $translationsAvant = is_array($before['translations'] ?? null) ? $before['translations'] : [];
-        $fr = is_array($translationsAvant['fr'] ?? null) ? $translationsAvant['fr'] : [];
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function remember(int $id, array $state, string $action, DateTimeImmutable $now): void
+    {
+        $translations = is_array($state['translations'] ?? null) ? $state['translations'] : [];
+        $fr = is_array($translations['fr'] ?? null) ? $translations['fr'] : [];
 
-        $this->revisions->record(
+        $this->revisions?->record(
             'page',
             (string) $id,
-            is_string($fr['title'] ?? null) ? $fr['title'] : (string) ($before['code'] ?? 'Page'),
+            is_string($fr['title'] ?? null) ? $fr['title'] : (string) ($state['code'] ?? 'Page'),
             $action,
-            $before,
+            $state,
             $this->actor === null ? null : ($this->actor)(),
             $now,
         );
     }
 
     /**
-     * Contenu versionné : textes et couverture — pas la publication ni le PDF.
+     * Contenu versionné — ni la publication, ni le rangement, ni le PDF.
      *
      * @param  array<string, mixed> $page
      * @return array<string, mixed>
      */
     private static function content(array $page): array
     {
-        return ['cover_media_id' => $page['cover_media_id'] ?? null, 'translations' => $page['translations'] ?? []];
+        return array_intersect_key($page, array_flip(['page_type', 'template_id', 'cover_media_id', 'translations']));
     }
 
     /**
@@ -190,7 +316,7 @@ final class PageAdminRepository
      * Bascule la publication et renvoie le nouvel état. Refuse de dépublier une
      * page réglementaire : elle reste alors publiée, et l'état renvoyé le dit.
      */
-    public function togglePublication(int $id, string $code, DateTimeImmutable $now): bool
+    public function togglePublication(int $id, ?string $code, DateTimeImmutable $now): bool
     {
         $read = $this->pdo->prepare('SELECT is_published FROM pages WHERE id = :id');
         $read->execute(['id' => $id]);
@@ -225,8 +351,12 @@ final class PageAdminRepository
 
             $grouped[$id] ??= [
                 'id' => $id,
-                'code' => (string) $row['code'],
-                'cover_media_id' => $row['cover_media_id'] === null ? null : (int) $row['cover_media_id'],
+                'code' => self::nullableString($row['code']),
+                'page_type' => (string) $row['page_type'],
+                'template_id' => self::nullableInt($row['template_id']),
+                'parent_id' => self::nullableInt($row['parent_id']),
+                'position' => (int) $row['position'],
+                'cover_media_id' => self::nullableInt($row['cover_media_id']),
                 'attachment_path' => self::nullableString($row['attachment_path']),
                 'is_published' => (bool) $row['is_published'],
                 'translations' => [],
@@ -252,6 +382,11 @@ final class PageAdminRepository
         }
 
         return array_values($grouped);
+    }
+
+    private static function nullableInt(mixed $value): ?int
+    {
+        return $value === null ? null : (int) $value;
     }
 
     private static function nullableString(mixed $value): ?string

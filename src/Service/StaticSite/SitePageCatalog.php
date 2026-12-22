@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\StaticSite;
 
 use APress\Core\ClockInterface;
+use APress\Core\Composition\Composition;
 use APress\Core\StaticSite\PageCatalog;
 use App\Domain\Locale;
 use App\Repository\ArtworkRepository;
@@ -17,7 +18,7 @@ use App\Service\I18n\UrlGenerator;
  * Pages publiques à rendre en statique : celles du sitemap, plus la liste des
  * actus. Chemins SANS le préfixe de base, dans l'ordre de rendu.
  *
- * N'y figurent jamais : le contact (jeton horodaté émis à l'affichage), le
+ * N'y figurent jamais : le contact et les pages à formulaire (jeton horodaté émis à l'affichage), le
  * panier, le tunnel, le compte client, ni une page à chaîne de requête
  * (filtre de série, pagination) — toutes restent servies par PHP.
  */
@@ -67,7 +68,11 @@ final class SitePageCatalog implements PageCatalog
         }
 
         foreach ($this->pages->findAllPublished() as $page) {
-            $ajouter('page.' . $page->code, $aucun, $page->translations->availableLocales());
+            // Un formulaire porte un jeton horodaté émis à l'affichage.
+            if (in_array('form', Composition::fields($page->composition(Locale::reference())), true)) {
+                continue;
+            }
+            $ajouter($page->routeName(), $page->routeParameters(...), $page->translations->availableLocales());
         }
 
         return array_values(array_unique($chemins));

@@ -8,11 +8,9 @@ use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\UserFactory;
 
 /**
- * 04-back-office §9 : édition des pages à code fixe.
- *
- * On n'y crée ni ne supprime : les cinq pages sont posées par la migration. Le
- * back-office édite leur contenu ; `legal`, `privacy` et `terms` restent
- * toujours accessibles.
+ * 04-back-office §9 : édition des pages à code fixe, posées par la migration.
+ * `legal`, `privacy` et `terms` restent toujours accessibles. La création et la
+ * composition des pages sont éprouvées par PagesTypeesTest.
  */
 final class PagesAdminTest extends AdminTestCase
 {
@@ -135,12 +133,13 @@ final class PagesAdminTest extends AdminTestCase
             'blocs_fr' => '[]',
         ]);
 
-        $stocke = $this->valeur(
+        // Vider l'éditeur ramène la mise en page d'origine, sans aucun bloc (lot T4).
+        $stocke = (string) $this->valeur(
             "SELECT t.blocks FROM page_translations t JOIN pages p ON p.id = t.page_id"
             . " WHERE p.code = 'about' AND t.locale = 'fr'"
         );
 
-        $this->assertNull($stocke);
+        $this->assertSame(['field:header', 'field:cover', 'field:body', 'field:pdf'], array_column((array) json_decode($stocke, true), 'type'));
         $this->assertStringContainsString('Contenu HTML.', $this->get('/cedric-taldu/fr/a-propos')->body);
     }
 

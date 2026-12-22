@@ -89,6 +89,27 @@ function surveillerLesModifications(formulaire) {
   });
 }
 
+/* ------------------------------------------------- type et template d'une page */
+
+/** Ne montre que les templates du type choisi ; en changer revient au défaut. */
+function accorderTemplates(type) {
+  const liste = document.getElementById(type.dataset.typePage);
+  const groupes = [...liste.querySelectorAll('optgroup')];
+
+  const accorder = () => {
+    groupes.forEach((groupe) => {
+      groupe.hidden = groupe.dataset.type !== type.value;
+      groupe.disabled = groupe.hidden;
+    });
+    if (liste.selectedOptions[0]?.closest('optgroup')?.disabled ?? true) liste.value = '';
+  };
+
+  type.addEventListener('change', accorder);
+  accorder();
+}
+
+document.querySelectorAll('select[data-type-page]').forEach(accorderTemplates);
+
 /* ------------------------------------------------- confirmation de suppression */
 
 /**

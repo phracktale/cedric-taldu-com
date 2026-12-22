@@ -2,12 +2,12 @@
     "packages": [
         {
             "name": "a-press/core",
-            "version": "0.21.0",
-            "version_normalized": "0.21.0.0",
+            "version": "0.22.0",
+            "version_normalized": "0.22.0.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "253ce0b30e7447118d9a5faa9b313dee3fb783f4"
+                "reference": "f6465ebac31d49fa8f196a44b78c4ab1598db9fd"
             },
             "require": {
                 "ext-dom": "*",
