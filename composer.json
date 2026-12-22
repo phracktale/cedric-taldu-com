@@ -20,7 +20,7 @@
         "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
-        "phpmailer/phpmailer": "^7.1",
+        "phpmailer/phpmailer": "^7.4.1",
         "stripe/stripe-php": "^21.0"
     },
     "require-dev": {
