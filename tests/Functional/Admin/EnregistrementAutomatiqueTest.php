@@ -45,7 +45,7 @@ final class EnregistrementAutomatiqueTest extends AdminTestCase
         yield 'livraison' => ['/admin/livraison', '/admin/livraison'];
         yield 'tarifs de livraison' => ['/admin/livraison', '/admin/livraison/tarifs'];
         yield 'carte' => ['/admin/carte', '/admin/carte'];
-        yield 'templates' => ['/admin/templates', '/admin/templates'];
+        yield 'mise en page' => ['/admin/mise-en-page', '/admin/mise-en-page'];
         yield 'menu' => ['/admin/menu', '/admin/menu'];
         yield 'accueil' => ['/admin/accueil', '/admin/accueil'];
         yield 'identité du vendeur' => ['/admin/facturation', '/admin/facturation'];

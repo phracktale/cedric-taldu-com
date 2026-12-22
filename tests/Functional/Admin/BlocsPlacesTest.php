@@ -74,10 +74,10 @@ final class BlocsPlacesTest extends AdminTestCase
         (new PostFactory($this->pdo))->publishedAt('2026-06-01 09:00:00')
             ->translated('fr', 'vernissage', 'Vernissage', body: '<p>Le corps.</p>')->create();
 
-        $templates = $this->requete('GET', '/cedric-taldu/admin/templates')->body;
+        $templates = $this->requete('GET', '/cedric-taldu/admin/mise-en-page')->body;
         $this->assertStringContainsString('Bannière d’automne', $templates);
 
-        $this->postAvecJeton('/cedric-taldu/admin/templates', ['template_post' => json_encode([
+        $this->postAvecJeton('/cedric-taldu/admin/mise-en-page', ['template_post' => json_encode([
             ['type' => 'header'],
             ['type' => 'block', 'ref' => (string) $this->banniere],
             ['type' => 'body'],

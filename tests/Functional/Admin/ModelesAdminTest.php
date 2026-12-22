@@ -15,7 +15,7 @@ use Tests\Support\Factory\UserFactory;
  */
 final class ModelesAdminTest extends AdminTestCase
 {
-    private const ADMIN = '/cedric-taldu/admin/templates';
+    private const ADMIN = '/cedric-taldu/admin/mise-en-page';
 
     protected function setUp(): void
     {
