@@ -17,16 +17,16 @@ use APress\Core\Auth\AdminSession;
 use App\Service\View\AdminChrome;
 
 /**
- * Paramètres › Thèmes (A-Press, lot 4) : habillage du back-office.
+ * Paramètres › Thèmes (A-Press, lot 4) : habillage du site public.
  *
- * « classique » désigne la mise en page d'origine (templates/layouts/admin.php)
- * et n'est pas un dossier de thème. Le choix est un réglage (`theme.admin`),
- * historisé comme les autres. Réservé aux comptes qui gèrent les réglages.
+ * Le back-office n'a pas de thème : il est présenté comme WordPress (lot T0).
+ * Le choix est un réglage (`theme.front`), historisé comme les autres. Réservé aux comptes qui gèrent les réglages.
  */
 final class ThemeController
 {
-    public const SETTING = 'theme.admin';
-    public const CLASSIC = 'classique';
+    public const SETTING = 'theme.front';
+    /** Thème livré avec le site, dont les gabarits servent aussi de repli. */
+    public const DEFAULT = 'cedrictaldu';
     private const MESSAGE = 'admin.themes.message';
 
     public function __construct(
@@ -48,9 +48,9 @@ final class ThemeController
 
         return $this->chrome->page($request, 'admin/themes/index', [
             'titre' => 'Thèmes',
-            'themes' => $this->themes->all(ThemeType::Admin),
-            'erreurs' => $this->themes->errors(ThemeType::Admin),
-            'actif' => self::active($this->settings),
+            'themes' => $this->themes->all(ThemeType::Front),
+            'erreurs' => $this->themes->errors(ThemeType::Front),
+            'actif' => self::active($this->settings, $this->themes),
             'message' => $message,
         ]);
     }
@@ -61,9 +61,9 @@ final class ThemeController
 
         $name = $request->attribute('name');
         $name = is_string($name) ? $name : '';
-        $theme = $name === self::CLASSIC ? null : $this->themes->find(ThemeType::Admin, $name);
+        $theme = $this->themes->find(ThemeType::Front, $name);
 
-        if ($name !== self::CLASSIC && $theme === null) {
+        if ($theme === null) {
             $this->flash->set(self::MESSAGE, 'Thème inconnu ou incompatible : rien n’a été changé.');
 
             return RedirectResponse::to($request->basePath . '/admin/themes');
@@ -71,19 +71,20 @@ final class ThemeController
 
         $this->settingsAdmin->save(self::SETTING, ['name' => $name], $this->chrome->now());
         $this->chrome->audit()->record($this->chrome->currentUserId(), 'theme.activate', $request, 'setting', null, ['theme' => $name]);
-        $this->flash->set(self::MESSAGE, sprintf('Thème « %s » appliqué au back-office.', $theme !== null ? $theme->label : 'Classique'));
+        $this->flash->set(self::MESSAGE, sprintf('Thème « %s » appliqué au site.', $theme->label));
 
         return RedirectResponse::to($request->basePath . '/admin/themes');
     }
 
     /**
-     * Nom du thème d'administration enregistré, « classique » par défaut.
+     * Nom du thème de façade actif : celui du réglage s'il est utilisable,
+     * sinon celui livré avec le site.
      */
-    public static function active(SettingRepository $settings): string
+    public static function active(SettingRepository $settings, ThemeRegistry $themes): string
     {
         $name = $settings->json(self::SETTING)['name'] ?? null;
 
-        return is_string($name) && $name !== '' ? $name : self::CLASSIC;
+        return is_string($name) && $themes->find(ThemeType::Front, $name) !== null ? $name : self::DEFAULT;
     }
 
     private function authorize(): void

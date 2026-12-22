@@ -15,7 +15,7 @@ final class MenuMobileStylesTest extends TestCase
 {
     private static function css(): string
     {
-        $css = (string) file_get_contents(dirname(__DIR__, 3) . '/public/assets/css/site.css');
+        $css = (string) file_get_contents(dirname(__DIR__, 3) . '/public/assets/css/themes/cedrictaldu.css');
 
         return (string) preg_replace('~/\*.*?\*/~s', '', $css);
     }

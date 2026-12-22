@@ -334,17 +334,22 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     ));
 
     $container->set(View::class, static function (Container $c) use ($rootPath): View {
-        // Gabarits en couches (A-Press, lot 4) : extensions actives, puis site.
-        // Le thème d'administration choisi passe devant, pour les seuls
-        // gabarits d'administration, et n'est lu qu'au premier d'entre eux.
+        // Gabarits en couches (A-Press, lot 4) : extensions actives, site, puis
+        // thème livré avec le site. Ce dernier reste TOUJOURS en repli : un
+        // thème disparu, incompatible ou partiel ne casse aucune page.
+        // Le thème choisi passe devant, pour les seuls gabarits publics.
         $view = new View(
-            new TemplatePaths([...$c->get(Hooks::class)->templateDirectories(), $rootPath . '/templates']),
+            new TemplatePaths([
+                ...$c->get(Hooks::class)->templateDirectories(),
+                $rootPath . '/templates',
+                $rootPath . '/themes/front/' . ThemeController::DEFAULT . '/templates',
+            ]),
             $c->get(UrlGenerator::class),
             $c->get(Translator::class),
             static function () use ($c): ?string {
-                $name = ThemeController::active($c->get(SettingRepository::class));
+                $name = ThemeController::active($c->get(SettingRepository::class), $c->get(ThemeRegistry::class));
 
-                return $c->get(ThemeRegistry::class)->find(ThemeType::Admin, $name)?->templatesDirectory();
+                return $c->get(ThemeRegistry::class)->find(ThemeType::Front, $name)?->templatesDirectory();
             },
         );
         // Identité du site (Paramètres › Global), commune à tous les gabarits.

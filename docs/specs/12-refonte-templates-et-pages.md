@@ -1,0 +1,284 @@
+# 12 — Refonte du système de templates et de pages
+
+Chantier décidé le 2026-12-22. Il remplace le modèle actuel, où une « template »
+n'est qu'un réglage `template.{type}` par type de contenu codé en dur, par un
+**modèle de templates nommées, archivables, appliquées à des pages typées**.
+
+Le moteur remonte dans le cœur A-Press : c'est une fonction de CMS, pas une
+particularité de cedrictaldu.com.
+
+## 1. Le cap d'A-Press, qui commande tout le reste
+
+A-Press est un **moteur de création de site statique**, qui doit être
+**utilisable comme WordPress**.
+
+Trois conséquences directes sur ce chantier :
+
+1. **Le catalogue de blocs doit être extensible.** Un bloc « vitrine d'œuvres »
+   n'est pas un bloc universel de CMS. Le cœur ne livre que les blocs universels
+   et ouvre un point d'accroche pour les autres — le modèle WordPress, où les
+   greffons enregistrent leurs blocs. Le site et ses extensions (`formulaires`,
+   `ecoindex`, `boutique`) déclarent les leurs.
+2. **Les blocs se partagent en deux familles**, et la distinction est structurante
+   pour un site statique :
+   - **blocs cuits à la génération** — derniers articles, grille de galeries,
+     vitrine : ils interrogent la base *au moment de la génération* et sont figés
+     dans le HTML produit ;
+   - **blocs vivants à la requête** — panier, tunnel, formulaire : ils exigent du
+     PHP à l'exécution.
+3. **Le back-office est présenté comme WordPress**, et non comme le site qu'il
+   administre.
+
+**La boutique reste telle qu'elle** (décision du 2026-12-22) : elle fonctionne,
+son extraction en extension n'est pas au programme, et ce chantier n'y touche pas.
+Ses blocs et ses compositions sont déclarés par le site.
+
+## 2. Décisions prises
+
+| Sujet | Décision |
+| --- | --- |
+| Emplacement du moteur | **Cœur A-Press** (`packages/core`) |
+| Catalogue de blocs | **Extensible**, via un point d'accroche du cœur |
+| Unification des contenus | **Migration complète** : accueil, contact et actus deviennent des pages ; les `posts` deviennent des pages enfants de la rubrique Actus |
+| Galeries et œuvres | **Restent dans la boutique**, hors du modèle de page. La boutique n'est pas touchée par ce chantier |
+| Types de page | **Trois** : Page, Rubrique, Contact |
+| Templates livrées | Page générique, Rubrique générique, Actus, Contact. « Actus » est une template de **type Rubrique** livrée d'origine, choisie à la main |
+| Application d'une template | **Copie complète** (structure, style, contenu de démonstration). La page garde une référence d'information, aucun lien vivant. Rechoisir une template **réécrit** la composition, après confirmation explicite |
+| Archivage | Masquée du choix à la création et de la liste courante, **restaurable**, **lecture seule** tant qu'elle est archivée. Les quatre templates d'origine ne sont ni archivables ni supprimables |
+| Illustrations des blocs | **SVG filaires livrés avec le cœur**, inlinés dans la palette. Les blocs de bibliothèque téléversent la leur |
+| Réutilisation | Blocs et structures : autant de fois qu'on veut, plus aucun grisage. Sections liées à un champ de l'entrée (Titre, Contenu, Couverture, Formulaire) : **uniques**, grisées une fois posées |
+| Habillage du back-office | **`wp-like` devient le seul habillage**, « classique » est retiré |
+| Compatibilité du cœur | **Aucune contrainte** : `saga-ingenierie.eu` est abandonné, cedrictaldu.com est le seul consommateur. Le cœur peut casser et se refactoriser librement |
+
+## 3. État actuel, pour mémoire
+
+Ce que la refonte remplace :
+
+- `App\Domain\Editorial\ContentTemplate` — pas une entité. Une composition par
+  type, cinq types en dur dans `TYPES`, stockée dans le réglage `template.{type}`.
+- `App\Domain\Editorial\BlockCatalog` — onze types de blocs en dur, catégories
+  `base` et `layout`, six modèles de section (`presets()`). **Non extensible.**
+- `App\Domain\Editorial\ContentBlock` + table `content_blocks` — bibliothèque de
+  blocs réutilisables, placés sous la clef `block:{id}`.
+- `App\Domain\Editorial\HomeLayout` — huit sections d'accueil à type fixe, ordre
+  et activation seulement, réglage `home.layout`.
+- Écrans : `Paramètres › Templates` (un composeur par type), `Contenus › Blocs`,
+  `Contenus › Accueil`, `Contenus › Contact`, `Contenus › Actus`.
+
+Quatre contraintes que l'état actuel impose et qu'il faut lever :
+
+1. **Une page ne se crée pas.** `config/routes.php` n'expose que `index`, `edit`,
+   `update`, `togglePublication` : les pages sont fixes, identifiées par un `code`
+   (`about`, `booklet`, `legal`, `privacy`, `terms`). Il faut ajouter création,
+   suppression, slug libre et hiérarchie.
+2. **Les actus sont une autre table.** `posts` / `post_translations`, avec
+   `event_date`, `event_place` et la publication différée (`is_published` ET
+   `published_at <= maintenant`). La migration doit porter ces champs.
+3. **Trois sections d'accueil sont dynamiques.** `vitrine`, `galeries` et `actus`
+   ne portent pas de contenu : elles interrogent la boutique et l'éditorial. En
+   devenant une page composée, l'accueil a besoin de blocs équivalents — des blocs
+   **cuits à la génération**, déclarés par le site.
+4. **L'habillage WordPress existe mais n'est qu'une option.** `theme.admin` vaut
+   « classique » par défaut, c'est-à-dire la mise en page calquée sur le site. Le
+   thème `wp-like` ([themes/admin/wp-like/](../../themes/admin/wp-like/)) et la
+   feuille `admin.css` du cœur sont **déjà** écrits façon WordPress (`body.wp-admin`,
+   `.postbox`, `.notice`, palette `#2271b1` / `#1d2327`). Il reste à en faire le
+   seul habillage et à retirer `public/assets/css/admin.css` (576 lignes aux
+   couleurs du site).
+
+## 4. Modèle cible
+
+### 4.1 Dans le cœur — `APress\Core\Composition`
+
+| Classe | Rôle |
+| --- | --- |
+| `Block` | Nœud de composition : type, props, enfants |
+| `BlockType` | **Définition d'un type**, déclarable de l'extérieur : libellé, catégorie, schéma, illustration, famille (cuit / vivant) |
+| `BlockRegistry` | Registre des types. Le cœur enregistre les siens ; le site et ses extensions ajoutent les leurs via `Hooks::addBlockType()` |
+| `BlockIllustrations` | Vignettes SVG filaires, une par type et par modèle de section |
+| `Composition` | Liste ordonnée de nœuds, profondeur d'imbrication bornée |
+| `CompositionSanitizer` | Assainissement à l'écriture : types connus du registre, props déclarées, profondeur, taille |
+| `Template` | Entité : titre, type, composition par langue, livrée d'origine, date d'archivage |
+| `TemplateKind` | Énumération : `Page`, `Rubrique`, `Contact` |
+| `TemplateRepository` | Interface, avec `PdoTemplateRepository` |
+| `TemplateApplication` | Copie d'une template vers une page, et réécriture après confirmation |
+
+`BlockCatalog` disparaît au profit de `BlockRegistry` : un catalogue statique ne
+peut pas être étendu par une extension.
+
+Le composeur (JS, CSS, vues d'administration) rejoint `packages/core/assets` et
+`packages/core/templates/admin`.
+
+### 4.2 Catégories de blocs
+
+- **`base`** — texte, titre, image, citation, séparateur, bouton, texte + image,
+  bannière. Livrés par le cœur, enrichis d'une illustration.
+- **`structure`** — ce qui accueille des enfants : section, colonnes (2, 3, 4 avec
+  proportions). C'est la « rubrique structure » demandée. Une cellule de structure
+  accepte **une section, une structure ou un bloc**, jusqu'à une profondeur de
+  trois niveaux (hypothèse, voir §7).
+- **`dynamique`** — déclarés par le site, hors du cœur : vitrine d'œuvres, grille
+  de galeries, derniers articles, carte, formulaire. Chacun porte sa famille, cuit
+  ou vivant.
+
+La catégorie `layout` disparaît, répartie entre `base` et `structure`. La section
+`blocks` de `ContentTemplate::TYPES` disparaît aussi : les blocs s'ajoutent
+directement dans le gestionnaire de template.
+
+### 4.3 Dans le site
+
+- `pages` gagne : `page_type`, `template_id`, `parent_id`, `position`,
+  `event_date`, `event_place`, `published_at`.
+- `page_translations.blocks` porte la composition de la page (la colonne existe
+  déjà, créée par `0013_page_blocks.sql`).
+- `posts` et `post_translations` sont migrées puis abandonnées.
+- `ContentTemplate` disparaît.
+
+## 5. Écrans
+
+**`Paramètres › Templates`** — uniquement la liste des titres, et un bouton
+« Nouvelle template ». Par ligne, le titre, puis les actions ferrées à droite :
+
+| Template active | Template archivée |
+| --- | --- |
+| Éditer · Archiver | Restaurer · Supprimer |
+
+Les quatre templates livrées d'origine n'affichent qu'« Éditer ».
+
+**`Paramètres › Templates › {id}`** — le composeur. Palette à gauche, groupée par
+catégorie, chaque élément avec **son nom et son illustration**. Composition à
+droite, chaque élément posé affichant lui aussi nom et illustration.
+
+**`Paramètres › Blocs`** — la bibliothèque, déplacée depuis `Contenus`. Un bloc de
+bibliothèque téléverse son illustration via la médiathèque.
+
+**`Contenus › Pages`** — liste unifiée et hiérarchique : accueil, contact, actus et
+ses enfants, pages. Création, suppression, publication. Sur chaque page : le choix
+du **type** (Rubrique, Page, Contact) et de la **template**, puis le **composeur
+complet** — on y ajoute, modifie, déplace et supprime blocs, structures et
+sections exactement comme dans l'éditeur de template.
+
+Les entrées `Contenus › Accueil`, `Contenus › Contact` et `Contenus › Actus`
+disparaissent du menu, redirigées vers leur page.
+
+## 6. Découpage en lots
+
+Un lot par branche, suite verte et revue de sécurité avant le suivant, selon la
+règle du projet. Chaque lot livre un bump du cœur et la recopie du `vendor/` du
+site dans le même commit.
+
+### Lot T0 — Le back-office est présenté comme WordPress
+`feature/bo-wordpress` · cœur **0.17.0**
+
+`wp-like` devient le seul habillage : le réglage `theme.admin` et le choix
+« classique » sont retirés, la mise en page wp-like devient celle du cœur, et
+`public/assets/css/admin.css` fusionne dans `admin.css` du cœur. L'écran
+`Paramètres › Thèmes` ne garde que les thèmes de façade.
+
+Indépendant du reste et immédiatement visible : il vient en premier.
+
+**Fait quand** : tout écran d'administration, du site comme du cœur comme des
+extensions, est rendu façon WordPress, et plus aucune règle CSS du back-office ne
+vient de la palette du site.
+
+### Lot T1 — Le moteur de composition remonte dans le cœur, et devient extensible
+`feature/composition-dans-le-coeur` · cœur **0.18.0**
+
+`Block`, `BlockSanitizer`, `BlockPlacement`, `PlacedBlocks` et leurs tests passent
+dans `APress\Core\Composition`. `BlockCatalog` devient `BlockRegistry`, alimenté
+par le cœur puis de l'extérieur (`Hooks::addBlockType()`). Chaque type porte sa
+famille, cuit ou vivant.
+
+**Fait quand** : les deux suites sont vertes, le site se comporte à l'identique, et
+un type de bloc enregistré hors du cœur apparaît dans la palette et survit à
+l'assainissement.
+
+### Lot T2 — Les templates deviennent des entités
+`feature/templates-entites` · cœur **0.19.0**
+
+Table `templates`, entité, énumération, dépôt PDO. Création, édition, archivage,
+restauration, suppression. Les quatre templates livrées, protégées. L'écran
+`Paramètres › Templates` devient la liste de titres demandée.
+
+**Fait quand** : on crée, édite, archive, restaure et supprime une template, une
+template archivée n'apparaît plus au choix et n'est plus modifiable, et aucune des
+quatre templates d'origine ne peut être archivée ni supprimée.
+
+### Lot T3 — Structures, réutilisation, illustrations
+`feature/structures-et-illustrations` · cœur **0.20.0**
+
+Catégorie `structure`, imbrication bornée, cellules accueillant sections,
+structures et blocs. Suppression de la section « Blocs ». Illustrations SVG
+filaires, téléversement pour les blocs de bibliothèque. Palette et composition
+affichant nom et illustration. Fin du grisage, sauf sections liées à un champ.
+
+**Fait quand** : on pose deux fois le même bloc, on imbrique une structure dans
+une cellule, chaque élément de la palette et de la composition porte son nom et
+son illustration, et seules les sections de champ restent uniques.
+
+### Lot T4 — Le type de page et la copie de template
+`feature/pages-typees` · cœur **0.21.0** + site
+
+Colonnes `page_type`, `template_id`, `parent_id`, `position` sur `pages`. Choix du
+type et de la template sur une page. Copie complète à l'application. Réécriture
+après confirmation explicite au changement de template. Composeur complet dans
+l'éditeur de page.
+
+**Fait quand** : créer une page applique « Page générique », créer une rubrique
+applique « Rubrique générique », modifier une template n'affecte aucune page
+existante, et changer la template d'une page avertit avant d'écraser.
+
+### Lot T5 — Migration des contenus
+`feature/migration-contenus` · site seul
+
+Blocs cuits à la génération (derniers articles, vitrine, grille de galeries),
+déclarés par le site. Accueil, contact et actus deviennent des pages ; les `posts`
+deviennent des pages enfants de la rubrique Actus, dates d'événement et
+publication différée comprises. Reprise des URLs publiques, des redirections 301,
+du `sitemap`, des `hreflang`, du fil d'Ariane et de la génération statique.
+
+**Fait quand** : toutes les anciennes adresses répondent (200 ou 301), la façade
+est identique à l'œil, et `BasePathTest` rejoue l'ensemble sous `/cedric-taldu`.
+
+C'est le lot le plus risqué : il touche des URLs indexées et des données réelles.
+Il vient en dernier, après que le schéma est en place et éprouvé.
+
+## 7. Hypothèses retenues, à corriger si elles sont fausses
+
+1. **Profondeur d'imbrication bornée à trois niveaux** (une section, une structure
+   dans une cellule, un bloc dans sa cellule). Sans borne, le rendu récursif et
+   l'assainisseur sont exposés à un document absurde ou malveillant.
+2. **L'illustration d'un bloc de bibliothèque passe par la médiathèque**, comme
+   toute image du site.
+3. **La composition d'une template est traduisible** FR/EN avec repli FR, comme
+   celle d'un bloc de bibliothèque.
+4. **Les compositions galerie et œuvre** (`template.category`, `template.artwork`)
+   restent des réglages, déplacées sous `Boutique › Mise en page`, pour que
+   `Paramètres › Templates` ne liste que des templates de page. La boutique n'est
+   pas touchée au-delà de ce déplacement d'écran.
+
+## 8. Le générateur statique doit remonter dans le cœur
+
+`App\Service\StaticSite` est le produit même décrit au §1, et vit pourtant dans le
+site. Ce n'est pas un choix d'architecture : le générateur est né le **2026-09-25**
+(`bf0db09`), le paquet `a-press/core` est arrivé dans le site le **2026-11-13**
+(`e6522c7`). Il a sept semaines d'avance sur sa destination, et le refactor du 13
+novembre (`342feba`) n'a sorti que le noyau HTTP.
+
+En l'état il ne peut pas compiler dans le cœur : la règle testée du dépôt A-Press
+veut que « le cœur ne référence jamais le namespace `App\` d'un site », et le
+générateur en a onze références. Mais la répartition est favorable :
+
+| Classe | Références `App\` | Verdict |
+| --- | --- | --- |
+| `Invalidator`, `FileInvalidator`, `PageAnalyzer`, `StaticDirectory`, `StaticPath` | 0 | Déplaçables telles quelles |
+| `Generator` | 1 — `SecurityHeaders` | Le cœur a déjà la sienne (39 lignes contre 126) : surcharge à réconcilier |
+| `GenerationState`, `PageMetrics` | 1 — `EcoIndex` | EcoIndex est déjà une extension : la dépendance doit devenir un point d'accroche |
+| `GenerationStore` | 2 — dépôts de réglages | Concept générique : une interface dans le cœur |
+| `PageCatalog` | 6 — dépôts et `UrlGenerator` | **Reste dans le site**, et c'est normal : seul le site connaît ses galeries, ses œuvres et ses actus. Devient une interface du cœur, comme `Renderer` |
+
+Cinq classes sur dix sont prêtes, trois ne tiennent qu'à un `use`, et la seule
+vraiment site-spécifique est celle qui doit l'être.
+
+Ce déplacement est **indépendant** de la refonte des templates : il peut se faire
+avant, après, ou en parallèle. Il n'est pas chiffré ici.

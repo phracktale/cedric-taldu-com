@@ -1,68 +1,59 @@
 /* =========================================================================
-   cedrictaldu.com — back-office
+   A-Press — back-office, présenté comme WordPress
    -------------------------------------------------------------------------
-   04-back-office §12 : « Interface sobre reprenant la charte du site, en une
-   seule feuille de style. »
+   Lot T0 (docs/specs/12-refonte-templates-et-pages.md §6). Le back-office
+   n'est plus habillé par la charte du site qu'il administre, et le choix
+   « classique / façon WordPress » n'existe plus : il n'y a qu'une
+   présentation, celle que WordPress a rendue familière — barre sombre en
+   haut, menu latéral, contenu sur gris clair, champs de 30 px, boutons bleus.
 
-   Les jetons de couleur et les polices sont ceux des maquettes, repris ici
-   plutôt qu'importés : le back-office ne doit pas charger la feuille du site
-   public, dix fois plus lourde et pleine de règles de vitrine dont un outil de
-   travail n'a que faire. La duplication porte sur huit variables et deux
-   @font-face — elle coûte moins cher qu'un couplage.
+   Feuille UNIQUE du back-office (04-back-office §12). Elle a absorbé
+   css/themes/wp-like.css, qui n'avait plus lieu d'être une fois le thème
+   d'administration supprimé.
 
-   Aucune image de fond, aucune animation : ce qui compte ici est la densité
-   d'information et la lisibilité des formulaires longs.
-
-   Chemins de polices RELATIFS : le site tourne sous /cedric-taldu en
-   préproduction et à la racine en production (09-environnements §3.4).
+   Aucune police ni image externe : police système, pictogrammes en
+   caractères. Un outil de travail n'a pas à télécharger les deux fontes de la
+   vitrine — c'était le cas jusqu'ici, et « h1, h2, h3 » imposait même son
+   serif aux titres, thème WordPress actif ou non.
    ========================================================================= */
 
-@font-face {
-  font-family: 'Marcellus';
-  src: url('../fonts/Marcellus-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Jost';
-  src: url('../fonts/Jost-VariableFont_wght.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --papier: #FAF9F6;
-  --papier-chaud: #F1EEE8;
-  --mur: #E7E3DB;
-  --encre: #161513;
-  --encre-70: #4A4843;
-  --encre-40: #8C8983;
-  --filet: #D8D4CB;
-  --alerte: #8C2F1F;
+  --papier: #f0f0f1;
+  --papier-chaud: #ffffff;
+  --mur: #dcdcde;
+  --encre: #1d2327;
+  --encre-70: #3c434a;
+  --encre-40: #646970;
+  --filet: #c3c4c7;
+  --alerte: #d63638;
+  --accent: #2271b1;
+  --accent-fonce: #135e96;
+  --barre: #1d2327;
+  --menu: #1d2327;
+  --menu-sous: #2c3338;
+  --menu-texte: #f0f0f1;
+  --menu-texte-doux: rgba(240, 246, 252, .7);
+  --rayon: 4px;
+  --rayon-petit: 3px;
+  --anneau: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+  --largeur-menu: 180px;
+  --hauteur-barre: 32px;
   --max: 1180px;
-  /* Coins adoucis : assez pour un rendu moderne, assez discrets pour rester
-     dans la sobriété éditoriale de la charte. */
-  --rayon: 10px;
-  --rayon-petit: 6px;
-  /* Halo de focus : une encre très diluée, cohérente avec l'outline clavier. */
-  --anneau: 0 0 0 3px rgba(22, 21, 19, .10);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body.admin {
-  background: var(--papier-chaud);
+  background: var(--papier);
   color: var(--encre);
-  font-family: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-weight: 300;
-  line-height: 1.6;
-  font-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  padding-top: var(--hauteur-barre);
 }
 
-h1, h2, h3 { font-family: 'Marcellus', Georgia, serif; font-weight: 400; line-height: 1.25; }
+h1, h2, h3 { font-weight: 400; line-height: 1.25; }
+
 h1 { font-size: 1.7rem; margin-bottom: 1.5rem; }
 h2 { font-size: 1.25rem; margin-bottom: 1rem; }
 
@@ -78,38 +69,6 @@ a:hover { text-decoration-color: var(--encre); }
   background: var(--encre); color: var(--papier); padding: .6rem 1rem;
 }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 10; }
-
-.bandeau-env {
-  background: var(--encre); color: var(--papier);
-  text-align: center; font-size: .78rem; letter-spacing: .12em;
-  text-transform: uppercase; padding: .35rem;
-}
-
-/* ------------------------------------------------------------------ entête */
-
-.admin-entete {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
-  background: var(--papier); border-bottom: 1px solid var(--filet);
-  padding: .9rem clamp(1rem, 4vw, 2.5rem);
-}
-
-.admin-marque { font-family: 'Marcellus', Georgia, serif; font-size: 1.05rem; }
-.admin-marque a { text-decoration: none; }
-.admin-marque span {
-  display: block; font-family: 'Jost', sans-serif; font-size: .7rem;
-  letter-spacing: .18em; text-transform: uppercase; color: var(--encre-40);
-}
-
-.admin-nav { flex: 1 1 auto; }
-.admin-nav ul { display: flex; flex-wrap: wrap; gap: 1.4rem; list-style: none; }
-.admin-nav a { text-decoration: none; font-size: .95rem; padding-bottom: .2rem; }
-.admin-nav a[aria-current='page'] { border-bottom: 2px solid var(--encre); }
-
-.admin-compte { display: flex; align-items: center; gap: .8rem; font-size: .85rem; }
-.admin-role {
-  color: var(--encre-40); font-size: .7rem;
-  letter-spacing: .1em; text-transform: uppercase;
-}
 
 .lien-bouton {
   background: none; border: 0; padding: 0; cursor: pointer;
@@ -303,7 +262,7 @@ legend {
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 }
 .carte { background: var(--papier); border: 1px solid var(--filet); border-radius: var(--rayon-petit); padding: 1.4rem; }
-.carte-nombre { font-family: 'Marcellus', Georgia, serif; font-size: 2.2rem; line-height: 1; }
+.carte-nombre { font-size: 2.2rem; line-height: 1; }
 .carte-libelle { letter-spacing: .1em; text-transform: uppercase; font-size: .78rem; color: var(--encre-70); }
 .carte-detail { font-size: .85rem; color: var(--encre-40); margin: .4rem 0 .8rem; }
 
@@ -423,7 +382,6 @@ legend {
 .onglets-actifs .panneau-langue[hidden] { display: none; }
 
 @media (max-width: 700px) {
-  .admin-entete { flex-direction: column; align-items: flex-start; }
   .tableau { font-size: .85rem; }
 }
 
@@ -446,27 +404,6 @@ legend {
 
 /* Corps de message tel que saisi (retours à la ligne conservés). */
 .message-corps--brut { white-space: pre-wrap; }
-
-/* Menu en rubriques déroulantes (retours du 2026-09-25). Sans JavaScript,
-   <details> suffit à ouvrir et fermer ; admin.js ferme les autres rubriques. */
-.admin-groupes { display: flex; flex-wrap: wrap; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
-.admin-groupe { position: relative; }
-.admin-groupe > summary { cursor: pointer; font-size: .95rem; list-style: none; padding-bottom: .2rem; }
-.admin-groupe > summary::-webkit-details-marker { display: none; }
-.admin-groupe > summary::after { content: ' ▾'; font-size: .75rem; }
-/* Rubrique courante soulignée, menu fermé (retour du 2026-10-29). */
-.admin-groupe[open] > summary,
-.admin-groupe--courant > summary { border-bottom: 2px solid var(--encre); }
-.admin-groupe > ul {
-  position: absolute; top: calc(100% + .4rem); left: 0; z-index: 20; min-width: 13rem;
-  display: flex; flex-direction: column; gap: 0; list-style: none; margin: 0; padding: .4rem 0;
-  background: var(--papier); border: 1px solid var(--filet); box-shadow: 0 8px 24px -12px rgba(22, 21, 19, .3);
-}
-.admin-groupe > ul a { display: block; padding: .45rem 1rem; }
-.admin-separateur { height: 1px; margin: .35rem 1rem; background: var(--filet); }
-@media (max-width: 700px) {
-  .admin-groupe > ul { position: static; box-shadow: none; }
-}
 
 /* ------------------------------------------ compositeur glisser-déposer (2026-09) */
 
@@ -574,3 +511,302 @@ body.admin { padding-bottom: 3.5rem; }
 /* Écran des œuvres : le classement de « Toutes les œuvres » suit le filtre. */
 .classement-oeuvres { margin-top: 2rem; }
 .classement-oeuvres .champ-choix label { margin: 0; cursor: pointer; }
+
+/* ==========================================================================
+   Cadre WordPress — absorbé depuis css/themes/wp-like.css (lot T0).
+   ========================================================================= */
+
+/* --------------------------------------------------- barre d'administration */
+
+#wpadminbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  height: var(--hauteur-barre);
+  background: var(--barre);
+  color: var(--menu-texte);
+}
+
+#wpadminbar ul { list-style: none; display: flex; margin: 0; padding: 0; }
+#wpadminbar li { position: relative; }
+
+#wpadminbar a,
+#wpadminbar .ab-env,
+#wpadminbar .ab-role {
+  display: block;
+  padding: 0 10px;
+  line-height: var(--hauteur-barre);
+  color: var(--menu-texte);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#wpadminbar a:hover,
+#wpadminbar a:focus-visible { background: var(--menu-sous); color: #72aee6; outline: none; }
+#wpadminbar .ab-site a { font-weight: 600; }
+#wpadminbar .ab-env { background: #996800; font-weight: 600; }
+
+#wpadminbar .ab-sous-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: var(--hauteur-barre);
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px 0;
+  background: var(--menu-sous);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, .2);
+}
+
+#wpadminbar .ab-compte:hover .ab-sous-menu,
+#wpadminbar .ab-compte:focus-within .ab-sous-menu { display: flex; }
+#wpadminbar .ab-role { color: var(--menu-texte-doux); }
+
+#wpadminbar .lien-bouton {
+  width: 100%;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--menu-texte);
+  font: inherit;
+  line-height: var(--hauteur-barre);
+  text-align: left;
+  cursor: pointer;
+}
+
+#wpadminbar .lien-bouton:hover,
+#wpadminbar .lien-bouton:focus-visible { color: #72aee6; outline: none; }
+
+/* ---------------------------------------------------------- menu latéral */
+
+#adminmenuwrap {
+  position: fixed;
+  top: var(--hauteur-barre);
+  bottom: 0;
+  left: 0;
+  z-index: 90;
+  width: var(--largeur-menu);
+  background: var(--menu);
+  overflow-y: auto;
+}
+
+#adminmenu { list-style: none; margin: 12px 0; padding: 0; }
+#adminmenu ul { list-style: none; margin: 0; padding: 0; }
+#adminmenu .menu-top { position: relative; }
+
+#adminmenu .menu-top-lien {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--menu-texte);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+#adminmenu .picto { width: 20px; text-align: center; opacity: .6; }
+
+#adminmenu .menu-top:hover > .menu-top-lien,
+#adminmenu .menu-top:focus-within > .menu-top-lien { background: var(--menu-sous); color: #72aee6; }
+
+#adminmenu .current > .menu-top-lien,
+#adminmenu .wp-has-current-submenu > .menu-top-lien { background: var(--accent); color: #fff; }
+
+#adminmenu .current > .menu-top-lien .picto,
+#adminmenu .wp-has-current-submenu > .menu-top-lien .picto { opacity: 1; }
+
+/* Sous-menu de la rubrique courante : déplié sous elle. */
+#adminmenu .wp-submenu { display: none; padding: 7px 0 8px; background: var(--menu-sous); }
+#adminmenu .wp-has-current-submenu > .wp-submenu { display: block; }
+#adminmenu .wp-submenu-head { display: none; }
+
+#adminmenu .wp-submenu a {
+  display: block;
+  padding: 5px 12px 5px 40px;
+  color: var(--menu-texte-doux);
+  text-decoration: none;
+}
+
+#adminmenu .wp-submenu a:hover,
+#adminmenu .wp-submenu a:focus-visible { color: #72aee6; outline: none; }
+#adminmenu .wp-submenu .current a { color: #fff; font-weight: 600; }
+#adminmenu .wp-submenu-separateur { height: 1px; margin: 6px 12px 6px 40px; background: rgba(240, 246, 252, .15); }
+
+/* Autres rubriques : sous-menu en volet au survol ou au clavier. */
+#adminmenu .menu-top:not(.wp-has-current-submenu):hover > .wp-submenu,
+#adminmenu .menu-top:not(.wp-has-current-submenu):focus-within > .wp-submenu {
+  display: block;
+  position: fixed;
+  left: var(--largeur-menu);
+  min-width: 180px;
+  margin-top: -38px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, .2);
+}
+
+#adminmenu .menu-top:not(.wp-has-current-submenu):hover > .wp-submenu .wp-submenu-head,
+#adminmenu .menu-top:not(.wp-has-current-submenu):focus-within > .wp-submenu .wp-submenu-head {
+  display: block;
+  padding: 8px 12px;
+  color: #fff;
+  font-size: 14px;
+}
+
+#adminmenu .menu-top:not(.wp-has-current-submenu) > .wp-submenu a { padding-left: 12px; }
+
+/* ---------------------------------------------------------------- contenu */
+
+#wpcontent { margin-left: var(--largeur-menu); padding: 10px 20px 60px; }
+.wp-connexion #wpcontent { margin-left: 0; }
+
+body.wp-admin .admin-contenu { max-width: none; margin: 0; padding: 0; }
+body.wp-admin .admin-page h1 { margin: 10px 0 16px; font-size: 23px; font-weight: 400; color: var(--encre); }
+body.wp-admin h2 { font-size: 1.3em; font-weight: 600; }
+
+/* Encadrés (« postbox ») */
+body.wp-admin .admin-bloc,
+body.wp-admin .carte {
+  background: #fff;
+  border: 1px solid var(--filet);
+  border-radius: 0;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+}
+
+/* Boutons : primaire bleu, secondaire bordé. */
+body.wp-admin .bouton {
+  display: inline-block;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon-petit);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  line-height: 2.15;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+body.wp-admin .bouton:hover { background: var(--accent-fonce); border-color: var(--accent-fonce); }
+body.wp-admin .bouton:focus-visible { outline: none; box-shadow: var(--anneau); }
+
+body.wp-admin .bouton--secondaire,
+body.wp-admin .bouton-secondaire { background: #f6f7f7; color: var(--accent); }
+body.wp-admin .bouton--secondaire:hover,
+body.wp-admin .bouton-secondaire:hover { background: #f0f0f1; color: var(--accent-fonce); }
+
+body.wp-admin .bouton--danger { background: #fff; border-color: var(--alerte); color: var(--alerte); }
+body.wp-admin .bouton--danger:hover { background: var(--alerte); color: #fff; }
+
+/* Champs */
+body.wp-admin input[type="text"],
+body.wp-admin input[type="email"],
+body.wp-admin input[type="url"],
+body.wp-admin input[type="number"],
+body.wp-admin input[type="password"],
+body.wp-admin input[type="date"],
+body.wp-admin select,
+body.wp-admin textarea {
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 14px;
+}
+
+body.wp-admin input:focus,
+body.wp-admin select:focus,
+body.wp-admin textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; }
+
+/* Tableaux (« wp-list-table ») : lignes alternées, actions discrètes. */
+body.wp-admin .tableau {
+  width: 100%;
+  border: 1px solid var(--filet);
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+}
+
+body.wp-admin .tableau th { padding: 8px 10px; border-bottom: 1px solid var(--filet); font-weight: 400; text-align: left; }
+body.wp-admin .tableau td { padding: 8px 10px; vertical-align: top; }
+body.wp-admin .tableau tbody tr:nth-child(odd) { background: #f6f7f7; }
+body.wp-admin .tableau a { color: var(--accent); }
+
+/* Notices */
+body.wp-admin .message {
+  margin: 5px 0 15px;
+  padding: 1px 12px;
+  border-left: 4px solid #00a32a;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+  line-height: 2.4;
+}
+
+body.wp-admin .erreur,
+body.wp-admin .aide--attention { color: var(--alerte); }
+body.wp-admin a { color: var(--accent); }
+body.wp-admin a:hover { color: var(--accent-fonce); }
+
+/* Typographie WordPress : police système partout, titres et libellés sans
+   capitales espacées (la charte du site les impose à la mise en page classique). */
+body.wp-admin h1,
+body.wp-admin h2,
+body.wp-admin h3,
+body.wp-admin .admin-bloc-tete h2 { font-family: inherit; }
+
+body.wp-admin .formulaire label,
+body.wp-admin label,
+body.wp-admin legend,
+body.wp-admin .tableau th {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--encre);
+}
+
+body.wp-admin .champ-inline label,
+body.wp-admin .champ-choix label { font-weight: 400; }
+
+/* Champs à la hauteur WordPress (30 px), au lieu des grands champs de la charte. */
+body.wp-admin input[type="text"],
+body.wp-admin input[type="email"],
+body.wp-admin input[type="url"],
+body.wp-admin input[type="number"],
+body.wp-admin input[type="password"],
+body.wp-admin input[type="date"],
+body.wp-admin select {
+  min-height: 30px;
+  height: auto;
+  padding: 0 8px;
+  line-height: 2;
+}
+
+body.wp-admin textarea { padding: 6px 8px; }
+
+/* Barre de génération statique : à droite du menu latéral, pas dessous. */
+body.wp-admin .barre-generation { left: var(--largeur-menu); }
+
+/* ---------------------------------------------------------- petits écrans */
+
+@media (max-width: 782px) {
+  body.wp-admin { --hauteur-barre: 46px; }
+
+  #wpadminbar a { padding: 0 8px; }
+  #wpadminbar .ab-gauche li:not(.ab-site) { display: none; }
+
+  #adminmenuwrap { position: static; width: auto; }
+  #adminmenu { display: flex; flex-wrap: wrap; margin: 0; }
+  #adminmenu .menu-top-lien { padding: 10px; }
+  #adminmenu .menu-top:not(.wp-has-current-submenu):hover > .wp-submenu,
+  #adminmenu .menu-top:not(.wp-has-current-submenu):focus-within > .wp-submenu { position: absolute; left: 0; margin-top: 0; z-index: 10; }
+  #adminmenu .wp-has-current-submenu { flex-basis: 100%; }
+
+  #wpcontent { margin-left: 0; padding: 10px; }
+  body.wp-admin .barre-generation { left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

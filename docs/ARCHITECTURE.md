@@ -38,7 +38,7 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   ├── .htaccess                 # réécriture, en-têtes de sécurité, HTTPS
 │   ├── robots.txt
 │   ├── assets/
-│   │   ├── css/site.css          # design system issu des maquettes
+│   │   ├── css/themes/cedrictaldu.css # design system issu des maquettes
 │   │   ├── js/                   # modules ES, sans build
 │   │   │   ├── app.js            # point d'entrée
 │   │   │   ├── nav.js            # menu burger + sous-menu Galerie
@@ -105,11 +105,12 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   └── Support/                  # helpers globaux : e(), attr(), jsonAttr(), money(), asset()
 │
 ├── templates/
-│   ├── layouts/{public.php,admin.php,email.php}
-│   ├── partials/{header.php,footer.php,nav.php,artwork-card.php,stipple.php,flash.php}
-│   ├── front/{home,category,artwork,blog,post,page,contact,cart,checkout,error}.php
+│   ├── layouts/{admin.php,email.php}
 │   ├── admin/**
 │   └── emails/{order-confirmation,order-shipped,contact-notification,contact-ack}.{fr,en}.php
+│
+├── themes/front/                 # thèmes du site public (Paramètres › Thèmes)
+│   └── cedrictaldu/              # theme.json + templates/{layouts,front,partials,sections} ; sert aussi de repli
 │
 ├── storage/                      # HORS webroot. Interdit d'accès HTTP.
 │   ├── uploads/                  # originaux uploadés, noms aléatoires

@@ -6,7 +6,8 @@
 # que pour le cas ou l'hebergeur ne la permet pas.
 #
 # 06-securite §10 : dans TOUS les cas, .env, .git, composer.*, storage/, src/,
-# vendor/, migrations/, tests/, docker/, config/, templates/ et les *.md doivent
+# vendor/, migrations/, tests/, docker/, config/, templates/, themes/,
+# extensions/ et les *.md doivent
 # rester inaccessibles. C'est ce que verifie ExposureTest.
 
 Options -Indexes -MultiViews
@@ -24,7 +25,7 @@ ServerSignature Off
     Require all granted
 </Files>
 
-RedirectMatch 404 ^/(?:\.git|storage|src|tests|vendor|migrations|docker|docs|config|templates|maquette|bin)(?:/|$)
+RedirectMatch 404 ^/(?:\.git|storage|src|tests|vendor|migrations|docker|docs|config|templates|themes|extensions|maquette|bin)(?:/|$)
 
 # --- Redirection vers public/ ------------------------------------------------
 

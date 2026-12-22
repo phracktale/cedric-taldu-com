@@ -13,7 +13,7 @@ use Tests\Support\SourceScanner;
  * La CSP (`style-src 'self' 'nonce-…'`) bloque les attributs style : écrits
  * dans un gabarit, ils ne s'appliquent JAMAIS dans le navigateur, sans erreur
  * visible côté serveur. C'est ainsi que le rapport d'aspect des visuels a été
- * ignoré en silence. Les styles passent par site.css/admin.css, ou par le
+ * ignoré en silence. Les styles passent par la feuille du thème/admin.css, ou par le
  * <style> à nonce de la mise en page. Les e-mails, lus hors du site, sont exclus.
  */
 final class InlineStyleTest extends TestCase
@@ -22,7 +22,7 @@ final class InlineStyleTest extends TestCase
     {
         $fautifs = [];
 
-        foreach (SourceScanner::files('templates') as $chemin => $source) {
+        foreach ([...SourceScanner::files('templates'), ...SourceScanner::files('themes')] as $chemin => $source) {
             if (str_starts_with($chemin, 'templates/emails/') || $chemin === 'templates/layouts/email.php') {
                 continue;
             }
@@ -32,7 +32,9 @@ final class InlineStyleTest extends TestCase
             }
         }
 
-        $this->assertNotSame([], SourceScanner::files('templates'), 'Aucun gabarit trouvé : le test ne vérifierait rien.');
+        foreach (['templates', 'themes'] as $dossier) {
+            $this->assertNotSame([], SourceScanner::files($dossier), 'Aucun gabarit trouvé : le test ne vérifierait rien.');
+        }
 
         $this->assertSame([], $fautifs, 'Attribut style bloqué par la CSP dans : ' . implode(', ', $fautifs));
     }

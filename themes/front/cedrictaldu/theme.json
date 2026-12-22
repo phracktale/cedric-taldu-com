@@ -1,0 +1,9 @@
+{
+    "name": "cedrictaldu",
+    "label": "Cédric Taldu",
+    "description": "Habillage d’origine du site : Marcellus et Jost, papier et encre.",
+    "version": "1.0.0",
+    "type": "front",
+    "requires": { "core": ">=0.16" },
+    "stylesheet": "css/themes/cedrictaldu.css"
+}

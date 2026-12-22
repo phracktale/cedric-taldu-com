@@ -65,7 +65,7 @@ final class GlobalAdminTest extends AdminTestCase
         $this->assertStringContainsString('<title>Pilier — Marie Dupont</title>', $oeuvre);
         $this->assertStringNotContainsString('Cédric Taldu', $oeuvre);
 
-        $this->assertStringContainsString('>Marie Dupont</a> <span>administration</span>', $this->requete('GET', '/cedric-taldu/admin')->body);
+        $this->assertStringContainsString('</span> Marie Dupont</a>', $this->requete('GET', '/cedric-taldu/admin')->body);
     }
 
     public function test_une_saisie_invalide_ne_change_rien(): void

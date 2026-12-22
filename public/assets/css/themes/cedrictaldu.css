@@ -23,7 +23,7 @@
 
 @font-face {
   font-family: 'Marcellus';
-  src: url('../fonts/Marcellus-Regular.woff2') format('woff2');
+  src: url('../../fonts/Marcellus-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   /* Le texte s'affiche immédiatement dans la police de repli, puis bascule :
@@ -33,7 +33,7 @@
 
 @font-face {
   font-family: 'Jost';
-  src: url('../fonts/Jost-VariableFont_wght.woff2') format('woff2-variations');
+  src: url('../../fonts/Jost-VariableFont_wght.woff2') format('woff2-variations');
   /* Fonte variable : les graisses 300, 400 et 500 des maquettes tiennent dans
      un seul fichier, donc une seule requête au lieu de trois. */
   font-weight: 100 900;
