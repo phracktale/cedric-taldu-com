@@ -8,25 +8,20 @@ use APress\Core\ClockInterface;
 use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
-use APress\Core\Composition\Block;
-use App\Domain\Editorial\Cta;
-use App\Domain\Editorial\HomeSectionForm;
+use App\Domain\Editorial\Page;
 use App\Domain\Exception\InvalidSlug;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Repository\MediaRepository;
+use App\Repository\PageRepository;
 use App\Repository\PostRepository;
-use App\Repository\SettingRepository;
-use App\Service\I18n\Translator;
 use App\Service\I18n\UrlGenerator;
 use App\Service\Seo\StructuredData;
-use App\Service\View\Chrome;
-use App\Service\View\CtaLinker;
-use APress\Core\Composition\BlockRegistry;
+use App\Service\View\PageView;
 
 /**
- * Blog public « Actus » : liste paginée et article (02-front §6).
+ * Blog public « Actus » : la page Actus et sa liste paginée, une actu (02-front
+ * §6). Depuis le lot T5 de la spec 12, l'une et l'autre sont des pages.
  *
  * La visibilité — publié ET daté au plus tard maintenant — est portée par le
  * dépôt ; le contrôleur lui passe l'heure courante et ne décide de rien. Un
@@ -37,17 +32,13 @@ final class BlogController
     private const PER_PAGE = 9;
 
     public function __construct(
-        private readonly View $view,
-        private readonly Chrome $chrome,
+        private readonly PageView $view,
+        private readonly PageRepository $pages,
         private readonly PostRepository $posts,
         private readonly MediaRepository $medias,
         private readonly UrlGenerator $url,
         private readonly ClockInterface $clock,
         private readonly StructuredData $seo,
-        private readonly SettingRepository $settings,
-        private readonly CtaLinker $ctas,
-        private readonly Translator $translator,
-        private readonly BlockRegistry $blockTypes,
     ) {
     }
 
@@ -65,22 +56,15 @@ final class BlogController
 
         $posts = $this->posts->findPublished($now, self::PER_PAGE, ($page - 1) * self::PER_PAGE);
 
-        return Response::html($this->view->render('front/blog-list', [
-            ...$this->chrome->base($request, $locale),
-            'metaTitle' => $locale === Locale::Fr ? 'Actus' : 'News',
+        return $this->view->response($request, 'front/blog-list', $this->newsPage(), [
             'posts' => $posts,
             'medias' => $this->coversFor($posts),
-            'page' => $page,
+            // « page » est la page du site ; ceci, le numéro dans la liste.
+            'pageNumber' => $page,
             'pages' => $pages,
-            'canonical' => $this->url->absolute('blog.index', ['locale' => $locale->value]),
-            'alternates' => $this->url->hreflangAlternates('blog.index', [
-                Locale::Fr->value => [],
-                Locale::En->value => [],
-            ]),
-            'localeSwitch' => $this->url->localeAlternates('blog.index'),
             'articleUrl' => fn (string $slug): string
                 => $this->url->route('blog.show', ['locale' => $locale->value, 'slug' => $slug]),
-        ], layout: 'layouts/public'));
+        ]);
     }
 
     public function show(Request $request): Response
@@ -94,61 +78,21 @@ final class BlogController
             throw new NotFoundException('Article introuvable.');
         }
 
-        $cover = $post->coverMediaId === null
-            ? null
-            : ($this->medias->findByIds([$post->coverMediaId])[$post->coverMediaId] ?? null);
+        // L'actu est une page : sa composition la rend, ses champs d'exposition
+        // viennent de Post.
+        $page = $this->pages->findById($post->id) ?? throw new NotFoundException('Article introuvable.');
+        $cover = $post->coverMediaId === null ? null : ($this->coversFor([$post])[$post->coverMediaId] ?? null);
 
-        $chrome = $this->chrome->base($request, $locale);
-        // Bouton de fin d'actualité (écran Apparence) : absent tant qu'il n'est pas réglé.
-        $reglage = $this->settings->json(Cta::END_OF_POST_SETTING);
-
-        return Response::html($this->view->render('front/blog-article', [
-            ...$chrome,
-            'metaTitle' => $post->title($locale),
-            ...$this->chrome->templateData('post', $locale),
+        return $this->view->response($request, 'front/blog-article', $page, [
             'post' => $post,
-            'cover' => $cover,
-            'blockMedias' => $this->medias->findByIds($this->blockTypes->mediaIdsIn($post->blocks($locale))),
-            'endCta' => isset(HomeSectionForm::common($reglage)['cta'])
-                ? $this->ctas->fromSetting(
-                    'blog',
-                    $reglage,
-                    $locale,
-                    $chrome['menuCategories'] ?? [],
-                    $this->translator->tRaw('home.hero_cta', $locale),
-                )
-                : null,
             'listUrl' => $this->url->route('blog.index', ['locale' => $locale->value]),
-            'canonical' => $this->url->absolute('blog.show', [
-                'locale' => $locale->value,
-                'slug' => $post->slug($locale)->value,
-            ]),
-            'alternates' => $this->url->hreflangAlternates('blog.show', $this->translatedSlugs($post)),
-            'localeSwitch' => $this->url->localeAlternates('blog.show', [
-                Locale::Fr->value => ['slug' => $post->slug(Locale::Fr)->value],
-                Locale::En->value => ['slug' => $post->slug(Locale::En)->value],
-            ]),
-            'jsonLd' => $this->articleGraph($post, $locale, $cover instanceof \App\Domain\Catalog\Media ? $cover : null),
-        ], layout: 'layouts/public'));
+            'jsonLd' => $this->articleGraph($post, $locale, $cover),
+        ]);
     }
 
-    /**
-     * Slugs par langue RÉELLEMENT traduite, pour n'émettre le hreflang que des
-     * paires qui existent (05-i18n-seo §3).
-     *
-     * @return array<string, array<string, string>>
-     */
-    private function translatedSlugs(\App\Domain\Editorial\Post $post): array
+    private function newsPage(): Page
     {
-        $slugs = [];
-
-        foreach (Locale::cases() as $locale) {
-            if ($post->isTranslatedIn($locale)) {
-                $slugs[$locale->value] = ['slug' => $post->slug($locale)->value];
-            }
-        }
-
-        return $slugs;
+        return $this->pages->findByCode('news') ?? throw new NotFoundException('Page Actus introuvable.');
     }
 
     /**

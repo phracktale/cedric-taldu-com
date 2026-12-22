@@ -6,6 +6,7 @@ namespace App\Service\View;
 
 use App\Domain\Catalog\Category;
 use App\Domain\Editorial\NavMenu;
+use App\Domain\Editorial\Page;
 use App\Domain\Locale;
 use App\Service\I18n\Translator;
 use App\Service\I18n\UrlGenerator;
@@ -40,10 +41,11 @@ final class MenuRenderer
     }
 
     /**
-     * @param list<Category> $categories galeries publiées
+     * @param list<Category>   $categories galeries publiées
+     * @param array<int, Page> $pages      pages créées en back-office, par identifiant
      * @return list<array{key: string, href: string, label: string, section: string|null, categoryId: int|null, dropdown: bool}>
      */
-    public function resolve(NavMenu $menu, Locale $locale, array $categories, bool $hasNews): array
+    public function resolve(NavMenu $menu, Locale $locale, array $categories, bool $hasNews, array $pages = []): array
     {
         $parId = [];
         foreach ($categories as $categorie) {
@@ -67,6 +69,19 @@ final class MenuRenderer
                     'label' => $perso !== '' ? $perso : $categorie->title($locale),
                     'section' => null,
                     'categoryId' => $categorie->id,
+                    'dropdown' => false,
+                ];
+                continue;
+            }
+
+            $page = $item['type'] === 'page' ? ($pages[(int) $item['ref']] ?? null) : null;
+            if ($page !== null) {
+                $liens[] = [
+                    'key' => $item['key'],
+                    'href' => $this->url->route($page->routeName(), [...$page->routeParameters($locale), ...$langue]),
+                    'label' => $perso !== '' ? $perso : $page->title($locale),
+                    'section' => $item['key'],
+                    'categoryId' => null,
                     'dropdown' => false,
                 ];
                 continue;

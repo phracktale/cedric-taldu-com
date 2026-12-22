@@ -11,6 +11,10 @@
 
 declare(strict_types=1);
 
+use App\Domain\Editorial\HomeBlock;
+use App\Domain\Editorial\HomeSectionForm;
+use App\Domain\Editorial\PageRole;
+
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 
@@ -37,6 +41,10 @@ $valeur = static function (string $champ, string $langue, string $colonne) use (
 /** @var array<string, string> $compositions */
 $compositions = $data['compositions'];
 $libre = $page['code'] === null;
+/** @var PageRole $role */
+$role = $data['role'];
+$actu = $role === PageRole::Article;
+$datePublication = is_string($saisie['date_publication'] ?? null) ? $saisie['date_publication'] : $data['datePublication'];
 $choix = static fn (string $champ, string $colonne): string
     => is_string($saisie[$champ] ?? null) ? $saisie[$champ] : (string) ($page[$colonne] ?? '');
 
@@ -53,6 +61,46 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
     <form method="post" action="<?= attr($action) ?>" data-autosave class="formulaire" data-surveiller
           enctype="multipart/form-data">
         <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
+
+        <?php if ($role === PageRole::Home) : ?>
+        <?php // Blocs au contenu unique (spec 12, lot T5) : chacun a son écran. ?>
+        <fieldset id="contenu-des-blocs">
+            <legend>Contenu des blocs de l’accueil</legend>
+            <p class="aide">La composition, plus bas, règle leur ordre et leur présence ; leurs textes et leurs images se règlent ici.</p>
+            <ul>
+                <?php foreach (HomeBlock::LABELS as $section => $libelle) : ?>
+                    <?php if (HomeSectionForm::isEditable($section)) : ?>
+                <li><a href="<?= attr($base . '/admin/accueil/' . $section) ?>"><?= e($libelle) ?></a></li>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </ul>
+        </fieldset>
+        <?php endif; ?>
+
+        <?php if ($data['contact'] !== null) : ?>
+        <?php $coordonnee = static fn (string $champ, string $enPlace): string => is_string($saisie[$champ] ?? null) ? $saisie[$champ] : $enPlace; ?>
+        <fieldset>
+            <legend>Coordonnées</legend>
+            <p class="aide">
+                Affichées à côté du formulaire ; laissées vides, le formulaire reste seul. La carte se règle dans
+                <a href="<?= attr($base . '/admin/carte') ?>">Modules › Carte interactive</a>.
+            </p>
+            <p class="champ">
+                <label for="adresse">Adresse (une ligne par ligne d’adresse)</label>
+                <textarea id="adresse" name="adresse" rows="3" maxlength="400"><?= e($coordonnee('adresse', $data['contact']->address)) ?></textarea>
+            </p>
+            <div class="grille-champs">
+                <p class="champ">
+                    <label for="telephone">Téléphone</label>
+                    <input type="tel" id="telephone" name="telephone" value="<?= attr($coordonnee('telephone', $data['contact']->phone)) ?>" maxlength="40">
+                </p>
+                <p class="champ">
+                    <label for="email">E-mail affiché</label>
+                    <input type="email" id="email" name="email" value="<?= attr($coordonnee('email', $data['contact']->email)) ?>" maxlength="190">
+                </p>
+            </div>
+        </fieldset>
+        <?php endif; ?>
 
         <?php /* Document PDF (retour client du 2026-09-29). EN TÊTE de fiche depuis le
                  compte rendu du 2026-10-12 : tout en bas, sous les deux langues, les
@@ -97,9 +145,18 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
                         <input type="text" id="slug_<?= attr($langue) ?>" name="slug_<?= attr($langue) ?>"
                                value="<?= attr($valeur('slug', $langue, 'slug')) ?>" maxlength="190" pattern="[a-z0-9]+(-[a-z0-9]+)*">
                         <span class="champ-aide">
-                            <?= e($url->route('page.show', ['locale' => $langue, 'slug' => 'adresse'])) ?> — lettres minuscules,
+                            <?= e($url->route($role->routeName(null), ['locale' => $langue, 'slug' => 'adresse'])) ?> — lettres minuscules,
                             chiffres et tirets. L’ancienne adresse redirige vers la nouvelle.
                         </span>
+                    </p>
+                    <?php endif; ?>
+
+                    <?php if ($actu) : ?>
+                    <p class="champ">
+                        <label for="extrait_<?= attr($langue) ?>">Extrait</label>
+                        <textarea id="extrait_<?= attr($langue) ?>" name="extrait_<?= attr($langue) ?>"
+                                  maxlength="400" rows="3"><?= e($valeur('extrait', $langue, 'excerpt')) ?></textarea>
+                        <span class="champ-aide">Résumé affiché dans la liste des actus. Texte simple.</span>
                     </p>
                     <?php endif; ?>
 
@@ -151,6 +208,10 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
         <?php endforeach; ?>
         </div>
 
+        <?php if ($actu) : ?>
+        <?= $partial('admin/partials/page-exposition', ['page' => $page, 'saisie' => $saisie]) ?>
+        <?php endif; ?>
+
         <fieldset>
             <legend>Couverture</legend>
             <p class="champ">
@@ -181,6 +242,20 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
                 <span class="champ-aide">Entre pages de même niveau : la plus petite valeur d’abord.</span>
             </p>
         </fieldset>
+
+        <?php if ($libre) : ?>
+        <fieldset>
+            <legend>Publication</legend>
+            <p class="champ">
+                <label for="date_publication">Date de publication</label>
+                <input type="datetime-local" id="date_publication" name="date_publication" value="<?= attr($datePublication) ?>">
+                <span class="champ-aide">
+                    Heure de Paris. À venir, une page publiée reste cachée jusque-là. Vide, elle prend la date du jour à
+                    sa publication, depuis la liste des pages.
+                </span>
+            </p>
+        </fieldset>
+        <?php endif; ?>
 
         <p class="actions">
             <button type="submit" class="bouton">Enregistrer</button>

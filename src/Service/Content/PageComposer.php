@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Content;
 
+use App\Domain\Editorial\PageRole;
+use APress\Core\Composition\Composition;
 use APress\Core\Composition\CompositionSanitizer;
 use APress\Core\Composition\Template;
 use APress\Core\Composition\TemplateApplication;
@@ -69,19 +71,42 @@ final class PageComposer
      * Composition reçue du formulaire. Champ absent ou illisible : celle en place
      * est gardée.
      */
-    public function fromForm(TemplateKind $kind, ?string $posted, ?string $current): ?string
+    public function fromForm(TemplateKind $kind, PageRole $role, ?string $posted, ?string $current): ?string
     {
         $noeuds = $posted === null ? null : json_decode($posted, true);
 
         return is_array($noeuds)
-            ? self::json($this->sanitizer->sanitize($kind, PageComposition::complete($noeuds)))
+            ? self::json($this->sanitize($kind, $role, PageComposition::complete($noeuds, $role)))
             : $current;
     }
 
     /** Valeur du champ de l'éditeur, sections comprises. */
-    public function forEditor(TemplateKind $kind, ?string $stored): string
+    public function forEditor(TemplateKind $kind, PageRole $role, ?string $stored): string
     {
-        return self::json($this->sanitizer->sanitize($kind, PageComposition::nodes($stored)));
+        return self::json($this->sanitize($kind, $role, PageComposition::nodes($stored, $role)));
+    }
+
+    /**
+     * L'accueil n'a que des blocs : les sections obligatoires des autres pages ne
+     * s'y ajoutent pas d'elles-mêmes, il porte déjà son titre.
+     *
+     * @param  list<array<string, mixed>> $nodes
+     * @return list<array<string, mixed>>
+     */
+    private function sanitize(TemplateKind $kind, PageRole $role, array $nodes): array
+    {
+        $propres = $this->sanitizer->sanitize($kind, $nodes);
+        if ($role !== PageRole::Home) {
+            return $propres;
+        }
+
+        $voulues = Composition::fields($nodes);
+
+        return array_values(array_filter($propres, static function (array $noeud) use ($voulues): bool {
+            $section = Composition::fieldOf($noeud);
+
+            return $section === null || in_array($section, $voulues, true);
+        }));
     }
 
     /**

@@ -23,7 +23,7 @@ $erreur = is_string($data['erreur'] ?? null) ? $data['erreur'] : null;
 
     <p class="aide">
         Des blocs à composer librement — bannière avec image, sections en colonnes, texte et
-        image, appel à l’action… — puis à placer par glisser-déposer dans l’<a href="<?= attr($base . '/admin/accueil') ?>">accueil</a>,
+        image, appel à l’action… — puis à placer par glisser-déposer dans une <a href="<?= attr($base . '/admin/pages') ?>">page</a>,
         dans une <a href="<?= attr($base . '/admin/templates') ?>">template</a> ou dans une <a href="<?= attr($base . '/admin/mise-en-page') ?>">mise en page</a>. Un même bloc peut servir à plusieurs endroits.
     </p>
 

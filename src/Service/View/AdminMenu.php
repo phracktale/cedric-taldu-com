@@ -67,10 +67,7 @@ final class AdminMenu
         return [
             ['label' => 'Contenus', 'items' => [
                 ['chemin' => '/admin/medias', 'libelle' => 'Médiathèque'],
-                ['chemin' => '/admin/accueil', 'libelle' => 'Accueil'],
                 ['chemin' => '/admin/pages', 'libelle' => 'Pages'],
-                ['chemin' => '/admin/contact', 'libelle' => 'Contact'],
-                ['chemin' => '/admin/actus', 'libelle' => 'Actus'],
             ]],
             ['label' => 'Boutique', 'items' => [
                 ['chemin' => '/admin/galeries', 'libelle' => 'Galeries'],
@@ -146,7 +143,7 @@ final class AdminMenu
     {
         foreach (self::groups($extensions) as $groupe) {
             foreach ($groupe['items'] as $item) {
-                if ($item !== null && ($path === $item['chemin'] || str_starts_with($path, $item['chemin'] . '/'))) {
+                if ($item !== null && self::isCurrent($path, $item['chemin'])) {
                     return $groupe['label'];
                 }
             }
@@ -160,6 +157,9 @@ final class AdminMenu
      */
     public static function isCurrent(string $path, string $chemin): bool
     {
+        // Le contenu des blocs de l'accueil s'ouvre depuis la page Accueil.
+        $path = str_starts_with($path, '/admin/accueil/') ? '/admin/pages' : $path;
+
         return $path === $chemin || str_starts_with($path, $chemin . '/');
     }
 }

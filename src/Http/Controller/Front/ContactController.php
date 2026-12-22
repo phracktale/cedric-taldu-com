@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controller\Front;
 
 use APress\Core\ClockInterface;
+use APress\Core\Exception\NotFoundException;
 use APress\Core\Exception\ValidationFailed;
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
@@ -13,22 +14,23 @@ use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\Rule;
 use APress\Core\Validator;
-use App\Core\View;
 use App\Domain\Contact\ContactMessage;
 use App\Domain\Contact\MessageStatus;
 use App\Domain\Catalog\Artwork;
+use App\Domain\Editorial\Page;
 use App\Domain\Exception\InvalidSlug;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Repository\ArtworkRepository;
 use App\Repository\ContactMessageRepository;
+use App\Repository\PageRepository;
 use App\Service\I18n\UrlGenerator;
 use App\Service\Mail\ContactMailer;
 use App\Service\Spam\SpamGuard;
 use App\Service\Spam\SpamSignals;
 use App\Service\Newsletter\Newsletter;
-use App\Service\View\Chrome;
 use App\Service\View\ContactFormView;
+use App\Service\View\PageView;
 
 /**
  * Formulaire de contact, général ou rattaché à une œuvre (02-front §6, §4.6).
@@ -47,12 +49,11 @@ final class ContactController
     private const MESSAGE_MAX = 3000;
 
     public function __construct(
-        private readonly View $view,
-        private readonly Chrome $chrome,
+        private readonly PageView $view,
+        private readonly PageRepository $pages,
         private readonly ContactMessageRepository $messages,
         private readonly ArtworkRepository $artworks,
         private readonly SpamGuard $spamGuard,
-        private readonly ContactFormView $form,
         private readonly ContactMailer $mailer,
         private readonly Validator $validator,
         private readonly UrlGenerator $url,
@@ -77,18 +78,12 @@ final class ContactController
             }
         }
 
-        return Response::html($this->view->render('front/contact', [
-            ...$this->chrome->base($request, $locale),
-            'metaTitle' => 'Contact',
-            ...$this->chrome->templateData('contact', $locale),
-            ...$this->form->data($locale),
+        return $this->view->response($request, 'front/contact', $this->page(), [
             'localeSwitch' => $this->url->localeAlternates('contact.form', $paramsByLocale),
             'artwork' => $artwork,
             'artworkSlug' => $artwork?->slug($locale)->value,
             'sent' => $request->query('envoye') === '1',
-            'error' => null,
-            'values' => [],
-        ], layout: 'layouts/public'));
+        ]);
     }
 
     public function submit(Request $request): Response
@@ -222,14 +217,9 @@ final class ContactController
         ?Artwork $artwork,
         ValidationFailed $failure,
     ): Response {
-        return Response::html($this->view->render('front/contact', [
-            ...$this->chrome->base($request, $locale),
-            'metaTitle' => 'Contact',
-            ...$this->chrome->templateData('contact', $locale),
-            ...$this->form->data($locale),
+        return $this->view->response($request, 'front/contact', $this->page(), [
             'artwork' => $artwork,
             'artworkSlug' => $artwork?->slug($locale)->value,
-            'sent' => false,
             'error' => 'Le formulaire comporte des erreurs.',
             'errors' => $failure->errors(),
             'values' => [
@@ -237,7 +227,12 @@ final class ContactController
                 'email' => (string) ($request->input('email') ?? ''),
                 'message' => (string) ($request->input('message') ?? ''),
             ],
-        ], layout: 'layouts/public'), 422);
+        ], 422);
+    }
+
+    private function page(): Page
+    {
+        return $this->pages->findByCode('contact') ?? throw new NotFoundException('Page Contact introuvable.');
     }
 
     private function confirmed(Locale $locale): Response

@@ -48,7 +48,7 @@ Modules dans l'ordre, tous éditables en back-office (`settings` + sélection d'
 | 4 | **Galeries** | Une carte par rubrique publiée : image de couverture, titre, description, lien | `categories` |
 | 5 | **Boutique** | Bande contrastée fond encre, texte de réassurance, bouton vers la boutique | Réglages |
 | 6 | **Atelier** | Portrait + bio courte + bouton « Parcours et démarche » | Page `about` |
-| 7 | **Actus** | 3 derniers articles publiés, format liste date / titre / lieu | `posts` |
+| 7 | **Actus** | 3 derniers articles publiés, format liste date / titre / lieu | `pages` rangées sous Actus |
 | 8 | **Contact** | Texte + bouton vers le formulaire de contact | Réglages |
 
 Le module 4 est **dynamique** : ajouter une rubrique en back-office fait apparaître une

@@ -11,7 +11,8 @@ use App\Domain\Slug;
 use App\Repository\Admin\PageAdminRepository;
 
 /**
- * Adresse d'une page créée en back-office : /{langue}/{slug}.
+ * Adresse d'une page créée en back-office : /{langue}/{slug}, ou sous Actus pour
+ * une actu.
  *
  * Unique parmi les pages, et jamais celle d'une route du site ou d'une extension
  * (/fr/contact, /fr/panier…), qui passerait devant et rendrait la page muette.
@@ -24,13 +25,14 @@ final class PageSlugs
 
     /**
      * Slug demandé s'il est valide, sinon tiré du titre ; numéroté s'il est pris.
+     * Sous Actus, les routes du site ne gênent pas.
      */
-    public function available(Locale $locale, ?string $submitted, string $title, ?int $exceptId = null): string
+    public function available(Locale $locale, ?string $submitted, string $title, ?int $exceptId = null, bool $article = false): string
     {
         $voulu = self::wanted(trim((string) $submitted), $title);
         $slug = $voulu;
 
-        for ($n = 2; $n < 1000 && $this->taken($locale, $slug, $exceptId); $n++) {
+        for ($n = 2; $n < 1000 && $this->taken($locale, $slug, $exceptId, $article); $n++) {
             $slug = $voulu->withSuffix($n);
         }
 
@@ -60,7 +62,7 @@ final class PageSlugs
             }
             // L'adresse d'une page à code fixe est celle de sa route : intouchable.
             if (!is_string($state['code'] ?? null)) {
-                $propres['slug'] = $this->available($locale, $propres['slug'] ?? null, (string) ($propres['title'] ?? ''), $id);
+                $propres['slug'] = $this->available($locale, $propres['slug'] ?? null, (string) ($propres['title'] ?? ''), $id, ($state['parent_code'] ?? null) === 'news');
             }
             $textes[$locale->value] = $propres;
         }
@@ -68,10 +70,14 @@ final class PageSlugs
         return $textes;
     }
 
-    private function taken(Locale $locale, Slug $slug, ?int $exceptId): bool
+    private function taken(Locale $locale, Slug $slug, ?int $exceptId, bool $article): bool
     {
         if ($this->pages->slugTaken($locale, $slug, $exceptId)) {
             return true;
+        }
+
+        if ($article) {
+            return false;
         }
 
         $chemin = '/' . $locale->value . '/' . $slug->value;

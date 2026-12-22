@@ -30,7 +30,7 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
 <div class="admin-page admin-page--etroite">
     <h1><?= e($data['titre'] ?? '') ?></h1>
 
-    <p><a href="<?= attr($base . '/admin/accueil') ?>">← Ordre des sections</a></p>
+    <p><a href="<?= attr($base . '/admin/pages/' . $data['page']) ?>">← Page Accueil</a></p>
 
     <?php if (is_string($data['erreur'] ?? null)) : ?>
     <p class="erreur" role="alert"><?= e($data['erreur']) ?></p>

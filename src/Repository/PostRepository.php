@@ -15,7 +15,8 @@ use DateTimeZone;
 use PDO;
 
 /**
- * Accès aux articles publiés du blog (01-modele §6, 02-front §6).
+ * Accès aux actus publiées (01-modele §6, 02-front §6) : les pages rangées sous
+ * Actus (spec 12, lot T5), lues avec leurs champs d'exposition.
  *
  * Un article est VISIBLE quand il est publié ET daté au plus tard maintenant :
  * la publication différée (04-back-office §9) tient dans cette seconde condition.
@@ -28,16 +29,17 @@ use PDO;
 final class PostRepository
 {
     /** Condition de visibilité publique. Littéral figé, jamais concaténé à une entrée. */
-    private const VISIBLE = 'p.is_published = 1 AND p.published_at IS NOT NULL AND p.published_at <= :now';
+    private const VISIBLE = 'p.is_published = 1 AND COALESCE(p.published_at, p.created_at) <= :now';
 
     private const SELECT = <<<'SQL'
-        SELECT p.id, p.cover_media_id, p.author_id, p.event_date, p.event_place, p.published_at,
+        SELECT p.id, p.cover_media_id, p.event_date, p.event_place, COALESCE(p.published_at, p.created_at) AS published_at,
                p.event_end_date, p.event_url, p.event_street, p.event_postal_code, p.event_city,
                p.event_country, p.event_status, p.event_organizer, p.event_organizer_url, p.event_price_cents,
-               t.locale, t.slug, t.title, t.excerpt, t.body, t.blocks, t.meta_title, t.meta_description,
+               t.locale, t.slug, t.title, t.excerpt, t.body, t.meta_title, t.meta_description,
                t.event_description
-        FROM posts p
-        INNER JOIN post_translations t ON t.post_id = p.id
+        FROM pages p
+        INNER JOIN pages r ON r.id = p.parent_id AND r.code = 'news'
+        INNER JOIN page_translations t ON t.page_id = p.id
         SQL;
 
     public function __construct(private readonly PDO $pdo)
@@ -57,7 +59,7 @@ final class PostRepository
 
         $statement = $this->pdo->prepare(
             self::SELECT . ' WHERE ' . self::VISIBLE
-            . ' ORDER BY p.published_at DESC, p.id DESC LIMIT :limit OFFSET :offset'
+            . ' ORDER BY COALESCE(p.published_at, p.created_at) DESC, p.id DESC LIMIT :limit OFFSET :offset'
         );
         $statement->bindValue('now', self::utc($now));
         $statement->bindValue('limit', $limit, PDO::PARAM_INT);
@@ -80,7 +82,7 @@ final class PostRepository
     public function countPublished(DateTimeImmutable $now): int
     {
         $statement = $this->pdo->prepare(
-            'SELECT COUNT(DISTINCT p.id) FROM posts p WHERE ' . self::VISIBLE
+            "SELECT COUNT(*) FROM pages p INNER JOIN pages r ON r.id = p.parent_id AND r.code = 'news' WHERE " . self::VISIBLE
         );
         $statement->bindValue('now', self::utc($now));
         $statement->execute();
@@ -97,8 +99,10 @@ final class PostRepository
         $statement = $this->pdo->prepare(
             self::SELECT . ' WHERE ' . self::VISIBLE . <<<'SQL'
                AND p.id = (
-                   SELECT s.post_id
-                   FROM post_translations s
+                   SELECT s.page_id
+                   FROM page_translations s
+                   INNER JOIN pages q ON q.id = s.page_id
+                   INNER JOIN pages m ON m.id = q.parent_id AND m.code = 'news'
                    WHERE s.slug = :slug AND s.locale IN (:locale, :reference)
                    ORDER BY s.locale = :ordering DESC
                    LIMIT 1
@@ -128,7 +132,7 @@ final class PostRepository
      */
     private function hydrateAll(array $rows): array
     {
-        /** @var array<int, array{id: int, cover: int|null, author: int|null, eventDate: string|null,
+        /** @var array<int, array{id: int, cover: int|null, eventDate: string|null,
          *                         eventPlace: string|null, publishedAt: string|null,
          *                         eventEnd: string|null, eventUrl: string|null,
          *                         eventStreet: string|null, eventPostalCode: string|null, eventCity: string|null,
@@ -143,7 +147,6 @@ final class PostRepository
             $grouped[$id] ??= [
                 'id' => $id,
                 'cover' => $row['cover_media_id'] === null ? null : (int) $row['cover_media_id'],
-                'author' => $row['author_id'] === null ? null : (int) $row['author_id'],
                 'eventDate' => self::nullableString($row['event_date']),
                 'eventPlace' => self::nullableString($row['event_place']),
                 'publishedAt' => self::nullableString($row['published_at']),
@@ -174,7 +177,6 @@ final class PostRepository
                 body: self::nullableString($row['body']),
                 metaTitle: self::nullableString($row['meta_title']),
                 metaDescription: self::nullableString($row['meta_description']),
-                blocksJson: self::nullableString($row['blocks']),
                 eventDescription: self::nullableString($row['event_description']),
             );
         }
@@ -183,7 +185,6 @@ final class PostRepository
             static fn (array $data): Post => new Post(
                 id: $data['id'],
                 coverMediaId: $data['cover'],
-                authorId: $data['author'],
                 eventDate: self::toDate($data['eventDate']),
                 eventPlace: $data['eventPlace'],
                 publishedAt: self::toDate($data['publishedAt']),

@@ -9,6 +9,7 @@ use APress\Core\CookieFactory;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Repository\CartRepository;
+use App\Service\Content\DuePublications;
 
 /**
  * État du visiteur pour les pages statiques (retours du 2026-09-25, point 7).
@@ -24,11 +25,15 @@ final class StateController
     public function __construct(
         private readonly Csrf $csrf,
         private readonly CartRepository $carts,
+        private readonly DuePublications $publications,
     ) {
     }
 
     public function show(Request $request): Response
     {
+        // Seul appel de chaque visite qui atteigne PHP quand les pages sont statiques.
+        $this->publications->apply();
+
         return Response::json([
             'token' => $this->csrf->token(),
             'cartCount' => $this->carts->countByToken($request->cookie(self::CART_COOKIE)),

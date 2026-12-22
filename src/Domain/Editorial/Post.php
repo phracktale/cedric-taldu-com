@@ -7,7 +7,6 @@ namespace App\Domain\Editorial;
 use App\Domain\Locale;
 use App\Domain\Slug;
 use App\Domain\Translations;
-use APress\Core\Composition\Block;
 use DateTimeImmutable;
 
 /**
@@ -26,7 +25,6 @@ final class Post
     public function __construct(
         public readonly int $id,
         public readonly ?int $coverMediaId,
-        public readonly ?int $authorId,
         public readonly ?DateTimeImmutable $eventDate,
         public readonly ?string $eventPlace,
         public readonly ?DateTimeImmutable $publishedAt,
@@ -74,16 +72,6 @@ final class Post
     public function body(Locale $locale): ?string
     {
         return $this->translations->for($locale)->body;
-    }
-
-    /**
-     * Blocs de l'article dans cette langue, rendus après le corps.
-     *
-     * @return list<Block>
-     */
-    public function blocks(Locale $locale): array
-    {
-        return $this->translations->for($locale)->blocks();
     }
 
     public function eventDescription(Locale $locale): ?string

@@ -4,24 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Editorial;
 
-use App\Domain\Locale;
-
 /**
- * Contenu de la page contact (retour client du 2026-09-29, point 13) : titre
- * et introduction par langue ; adresse, téléphone et e-mail de l'artiste,
- * affichés en vis-à-vis du formulaire. Réglage `contact.page`.
+ * Coordonnées de l'artiste (retour client du 2026-09-29, point 13) : adresse,
+ * téléphone et e-mail, affichés en vis-à-vis du formulaire et au bas du menu
+ * mobile. Réglage `contact.page`, édité dans la page Contact ; le titre et
+ * l'introduction sont ceux de la page (spec 12, lot T5).
  */
 final class ContactPage
 {
     public const SETTING = 'contact.page';
 
-    /**
-     * @param array{fr: string, en: string} $title  vide : le titre d'interface « Contact »
-     * @param array{fr: string, en: string} $intro
-     */
     private function __construct(
-        private readonly array $title,
-        private readonly array $intro,
         public readonly string $address,
         public readonly string $phone,
         public readonly string $email,
@@ -34,16 +27,10 @@ final class ContactPage
     public static function fromStored(array $stored): self
     {
         $texte = static fn (mixed $v, int $max): string => is_string($v) ? mb_substr(trim($v), 0, $max) : '';
-        $parLangue = static fn (string $cle, int $max): array => [
-            'fr' => $texte(is_array($stored['fr'] ?? null) ? ($stored['fr'][$cle] ?? null) : null, $max),
-            'en' => $texte(is_array($stored['en'] ?? null) ? ($stored['en'][$cle] ?? null) : null, $max),
-        ];
         $commun = is_array($stored['common'] ?? null) ? $stored['common'] : [];
         $email = $texte($commun['email'] ?? null, 190);
 
         return new self(
-            $parLangue('title', 120),
-            $parLangue('intro', 2000),
             $texte($commun['address'] ?? null, 400),
             $texte($commun['phone'] ?? null, 40),
             filter_var($email, FILTER_VALIDATE_EMAIL) === false ? '' : $email,
@@ -70,22 +57,10 @@ final class ContactPage
         }
 
         $page = self::fromStored([
-            'fr' => ['title' => $valeur('title_fr'), 'intro' => $valeur('intro_fr')],
-            'en' => ['title' => $valeur('title_en'), 'intro' => $valeur('intro_en')],
             'common' => ['address' => str_replace("\r\n", "\n", $valeur('adresse')), 'phone' => $telephone, 'email' => $email],
         ]);
 
         return [$page, $erreurs];
-    }
-
-    public function title(Locale $locale): ?string
-    {
-        return self::localized($this->title, $locale);
-    }
-
-    public function intro(Locale $locale): ?string
-    {
-        return self::localized($this->intro, $locale);
     }
 
     public function hasCoordinates(): bool
@@ -119,24 +94,10 @@ final class ContactPage
     }
 
     /**
-     * @return array{fr: array{title: string, intro: string}, en: array{title: string, intro: string}, common: array{address: string, phone: string, email: string}}
+     * @return array{common: array{address: string, phone: string, email: string}}
      */
     public function toArray(): array
     {
-        return [
-            'fr' => ['title' => $this->title['fr'], 'intro' => $this->intro['fr']],
-            'en' => ['title' => $this->title['en'], 'intro' => $this->intro['en']],
-            'common' => ['address' => $this->address, 'phone' => $this->phone, 'email' => $this->email],
-        ];
-    }
-
-    /**
-     * @param array{fr: string, en: string} $valeurs
-     */
-    private static function localized(array $valeurs, Locale $locale): ?string
-    {
-        $texte = $valeurs[$locale->value] !== '' ? $valeurs[$locale->value] : $valeurs['fr'];
-
-        return $texte === '' ? null : $texte;
+        return ['common' => ['address' => $this->address, 'phone' => $this->phone, 'email' => $this->email]];
     }
 }

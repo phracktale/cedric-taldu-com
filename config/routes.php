@@ -32,7 +32,7 @@ use App\Http\Controller\Admin\MenuController;
 use App\Http\Controller\Admin\GenerationController;
 use App\Http\Controller\Admin\HistoryController;
 use App\Http\Controller\Admin\MapController;
-use App\Http\Controller\Admin\ContactPageController;
+use App\Http\Controller\Admin\LegacyController;
 use App\Http\Controller\Admin\GalleryPageController;
 use App\Http\Controller\Admin\GlobalController;
 use App\Http\Controller\Admin\ContentBlockController;
@@ -44,7 +44,6 @@ use App\Http\Controller\Admin\ThemeController;
 use App\Http\Controller\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controller\Front\NewsletterController;
 use App\Http\Controller\Admin\PageController as AdminPageController;
-use App\Http\Controller\Admin\PostController as AdminPostController;
 use App\Http\Controller\Front\ArtworkController;
 use App\Http\Controller\Front\BlogController;
 use App\Http\Controller\Front\CategoryController;
@@ -182,8 +181,6 @@ return [
     new Route('admin.artwork.move', 'POST', '/admin/oeuvres/{id}/position', [AdminArtworkController::class, 'move'], requirements: $id),
     new Route('admin.artwork.delete', 'POST', '/admin/oeuvres/{id}/suppression', [AdminArtworkController::class, 'delete'], requirements: $id),
 
-    // Actus (blog) — CRUD. La contrainte $id empêche « nouvel-article » d'être
-    // capté par la route {id}.
     // Bibliothèque de blocs réutilisables (retours du 2026-09-25).
     new Route('admin.block.index', 'GET', '/admin/blocs', [ContentBlockController::class, 'index']),
     new Route('admin.block.create', 'POST', '/admin/blocs', [ContentBlockController::class, 'create']),
@@ -191,19 +188,14 @@ return [
     new Route('admin.block.update', 'POST', '/admin/blocs/{id}', [ContentBlockController::class, 'update'], requirements: $id),
     new Route('admin.block.delete', 'POST', '/admin/blocs/{id}/suppression', [ContentBlockController::class, 'delete'], requirements: $id),
 
-    new Route('admin.post.index', 'GET', '/admin/actus', [AdminPostController::class, 'index']),
-    new Route('admin.post.create', 'GET', '/admin/actus/nouvel-article', [AdminPostController::class, 'create']),
-    new Route('admin.post.store', 'POST', '/admin/actus', [AdminPostController::class, 'store']),
-    new Route('admin.post.edit', 'GET', '/admin/actus/{id}', [AdminPostController::class, 'edit'], requirements: $id),
-    new Route('admin.post.update', 'POST', '/admin/actus/{id}', [AdminPostController::class, 'update'], requirements: $id),
-    new Route('admin.post.publish', 'POST', '/admin/actus/{id}/publication', [AdminPostController::class, 'togglePublication'], requirements: $id),
-    new Route('admin.post.delete', 'POST', '/admin/actus/{id}/suppression', [AdminPostController::class, 'delete'], requirements: $id),
+    // Écrans devenus des pages (spec 12, lot T5) : leurs adresses y mènent.
+    new Route('admin.legacy.home', 'GET', '/admin/accueil', [LegacyController::class, 'home']),
+    new Route('admin.legacy.contact', 'GET', '/admin/contact', [LegacyController::class, 'contact']),
+    new Route('admin.legacy.news', 'GET', '/admin/actus', [LegacyController::class, 'news']),
+    new Route('admin.legacy.post.create', 'GET', '/admin/actus/nouvel-article', [LegacyController::class, 'newPost']),
+    new Route('admin.legacy.post.edit', 'GET', '/admin/actus/{id}', [LegacyController::class, 'post'], requirements: $id),
 
-    // Pages éditoriales à code fixe : édition seule, ni création ni suppression.
-    // On les adresse par id (comme le reste du back-office) ; le code reste la
-    // clef métier, porté par la ligne.
-    new Route('admin.home.edit', 'GET', '/admin/accueil', [AdminHomeController::class, 'edit']),
-    new Route('admin.home.update', 'POST', '/admin/accueil', [AdminHomeController::class, 'update']),
+    // Contenu des blocs de l'accueil, ouvert depuis la page Accueil.
     new Route('admin.home.section.edit', 'GET', '/admin/accueil/{section}', [AdminHomeController::class, 'editSection'], requirements: $section),
     new Route('admin.home.section.update', 'POST', '/admin/accueil/{section}', [AdminHomeController::class, 'updateSection'], requirements: $section),
 
@@ -225,9 +217,6 @@ return [
     // Paramètres › Global : identité du site (retours du 2026-09-25).
     new Route('admin.global.edit', 'GET', '/admin/global', [GlobalController::class, 'edit']),
     new Route('admin.global.update', 'POST', '/admin/global', [GlobalController::class, 'update']),
-    // Contenus › Contact (retour client du 2026-09-29).
-    new Route('admin.contact.edit', 'GET', '/admin/contact', [ContactPageController::class, 'edit']),
-    new Route('admin.contact.update', 'POST', '/admin/contact', [ContactPageController::class, 'update']),
     // Paramètres › Historique des versions (demande du 2026-09-30).
     new Route('admin.history.index', 'GET', '/admin/historique', [HistoryController::class, 'index']),
     new Route('admin.history.purge', 'POST', '/admin/historique/purge', [HistoryController::class, 'purge']),

@@ -18,6 +18,8 @@ $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 /** @var array<int, string> $galeries */
 $galeries = is_array($data['galeries'] ?? null) ? $data['galeries'] : [];
+/** @var array<int, string> $pages */
+$pages = is_array($data['pages'] ?? null) ? $data['pages'] : [];
 /** @var array<string, NavMenu> $menus */
 $menus = ['menu_principal' => $data['principal'], 'menu_pied' => $data['pied']];
 $titres = ['menu_principal' => 'Menu principal', 'menu_pied' => 'Menu du pied de page'];
@@ -60,6 +62,9 @@ $titres = ['menu_principal' => 'Menu principal', 'menu_pied' => 'Menu du pied de
                     <?php foreach (NavMenu::PAGES as $code => $libelle) : ?>
                     <?= $partial('admin/partials/composer-source', ['item' => ['type' => 'page', 'ref' => $code, 'labels' => ['fr' => '', 'en' => '']], 'label' => $libelle]) ?>
                     <?php endforeach; ?>
+                    <?php foreach ($pages as $id => $titre) : ?>
+                    <?= $partial('admin/partials/composer-source', ['item' => ['type' => 'page', 'ref' => (string) $id, 'labels' => ['fr' => '', 'en' => '']], 'label' => $titre]) ?>
+                    <?php endforeach; ?>
                 </ul>
 
                 <h3>Galeries</h3>
@@ -88,7 +93,7 @@ $titres = ['menu_principal' => 'Menu principal', 'menu_pied' => 'Menu du pied de
                         <?php foreach ($menu->toArray() as $item) : ?>
                         <?= $partial('admin/partials/composer-entree', [
                             'item' => $item,
-                            'label' => MenuController::adminLabel($item, $galeries),
+                            'label' => MenuController::adminLabel($item, $galeries, $pages),
                             'labels' => true,
                         ]) ?>
                         <?php endforeach; ?>

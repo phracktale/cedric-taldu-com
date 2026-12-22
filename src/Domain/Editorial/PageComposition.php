@@ -11,69 +11,62 @@ use APress\Core\Composition\Composition;
  * Lecture de la composition d'une page (spec 12, lot T4).
  *
  * Une page d'avant ce lot n'a que des blocs, ou rien, et aucune section : elle se
- * relit avec la mise en page qu'elle a toujours eue, ses blocs sous le contenu.
+ * relit avec la mise en page qu'elle a toujours eue (PageRole), ses blocs sous le
+ * contenu.
  */
 final class PageComposition
 {
     /**
      * @return list<array<string, mixed>>
      */
-    public static function nodes(?string $json): array
+    public static function nodes(?string $json, PageRole $role = PageRole::Standard): array
     {
         $noeuds = json_decode((string) $json, true);
 
-        return self::complete(is_array($noeuds) ? $noeuds : []);
+        return self::complete(is_array($noeuds) ? $noeuds : [], $role);
     }
 
     /**
      * @param  array<mixed> $nodes
      * @return list<array<string, mixed>>
      */
-    public static function complete(array $nodes): array
+    public static function complete(array $nodes, PageRole $role = PageRole::Standard): array
     {
         $noeuds = Composition::fromStored($nodes);
 
-        if (Composition::fields($noeuds) !== []) {
-            return $noeuds;
-        }
-
-        return [
-            Composition::field('header'),
-            Composition::field('cover'),
-            Composition::field('body'),
-            ...$noeuds,
-            Composition::field('pdf'),
-        ];
+        return Composition::fields($noeuds) !== [] ? $noeuds : $role->layout($noeuds);
     }
 
     /**
-     * Découpe pour le rendu : une section, ou une suite de blocs.
+     * Découpe pour le rendu : une section, une suite de blocs, ou un bloc qui
+     * prend toute la largeur (`full`).
      *
      * @param  list<array<string, mixed>> $nodes
-     * @return list<array{section: string|null, blocks: list<Block>}>
+     * @param  list<string>               $fullTypes types de blocs rendus seuls
+     * @return list<array{section: string|null, full: bool, blocks: list<Block>}>
      */
-    public static function segments(array $nodes): array
+    public static function segments(array $nodes, array $fullTypes = []): array
     {
         $segments = [];
         $blocs = [];
 
         foreach ($nodes as $noeud) {
             $section = Composition::fieldOf($noeud);
+            $plein = in_array($noeud['type'] ?? null, $fullTypes, true);
 
-            if ($section === null) {
+            if ($section === null && !$plein) {
                 $blocs = [...$blocs, ...Block::listFromArray([$noeud])];
                 continue;
             }
 
             if ($blocs !== []) {
-                $segments[] = ['section' => null, 'blocks' => $blocs];
+                $segments[] = ['section' => null, 'full' => false, 'blocks' => $blocs];
                 $blocs = [];
             }
-            $segments[] = ['section' => $section, 'blocks' => []];
+            $segments[] = ['section' => $section, 'full' => $plein, 'blocks' => $plein ? Block::listFromArray([$noeud]) : []];
         }
-
         if ($blocs !== []) {
-            $segments[] = ['section' => null, 'blocks' => $blocs];
+            $segments[] = ['section' => null, 'full' => false, 'blocks' => $blocs];
         }
 
         return $segments;

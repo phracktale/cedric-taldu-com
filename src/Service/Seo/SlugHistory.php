@@ -28,6 +28,7 @@ final class SlugHistory
     /**
      * @param array<string, array<string, string|null>> $before traductions AVANT (locale => champs)
      * @param array<string, array<string, string|null>> $after  traductions APRÈS
+     * @param string|null $newRouteName route de la nouvelle adresse, si elle change aussi
      */
     public function capture(
         string $routeName,
@@ -35,6 +36,7 @@ final class SlugHistory
         array $after,
         string $basePath,
         DateTimeImmutable $now,
+        ?string $newRouteName = null,
     ): void {
         foreach ($after as $locale => $fields) {
             $oldSlug = $before[$locale]['slug'] ?? null;
@@ -44,16 +46,12 @@ final class SlugHistory
                 continue;
             }
 
-            if ($oldSlug === $newSlug) {
-                continue;
-            }
+            $avant = $this->localPath($routeName, $locale, $oldSlug, $basePath);
+            $apres = $this->localPath($newRouteName ?? $routeName, $locale, $newSlug, $basePath);
 
-            $this->redirects->record(
-                $locale,
-                $this->localPath($routeName, $locale, $oldSlug, $basePath),
-                $this->localPath($routeName, $locale, $newSlug, $basePath),
-                $now,
-            );
+            if ($avant !== $apres) {
+                $this->redirects->record($locale, $avant, $apres, $now);
+            }
         }
     }
 

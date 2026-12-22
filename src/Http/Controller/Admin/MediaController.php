@@ -356,7 +356,6 @@ final class MediaController
                     'artwork' => '/admin/oeuvres/' . $u['id'],
                     'category' => '/admin/galeries/' . $u['id'],
                     'page' => '/admin/pages/' . $u['id'],
-                    'post' => '/admin/actus/' . $u['id'],
                     'block' => '/admin/blocs/' . $u['id'],
                     default => $u['id'] === 0 ? '/admin/accueil/hero' : '/admin/accueil/atelier',
                 },

@@ -10,7 +10,7 @@ use JsonException;
  * Menu du site composé par glisser-déposer (retours du 2026-09-25).
  *
  * Deux menus : principal (`nav.menu`) et pied de page (`nav.footer`). Une entrée
- * est une page à code fixe, une rubrique du site (galerie, toutes les œuvres,
+ * est une page (à code fixe, ou créée en back-office), une rubrique du site (galerie, toutes les œuvres,
  * actus, contact, accueil), une galerie précise ou un lien direct. L'ORDRE est
  * celui de la liste : aucune position numérique. Tout ce qui vient du formulaire
  * est validé ici : type en liste fermée, galerie existante, lien interne ou https.
@@ -83,8 +83,9 @@ final class NavMenu
      * Composition postée par l'éditeur (JSON), validée.
      *
      * @param list<int> $categoryIds galeries existantes
+     * @param list<int> $pageIds     pages créées en back-office
      */
-    public static function fromJson(string $json, array $categoryIds): self
+    public static function fromJson(string $json, array $categoryIds, array $pageIds = []): self
     {
         try {
             $data = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
@@ -92,7 +93,7 @@ final class NavMenu
             return new self([]);
         }
 
-        return self::fromArray(is_array($data) ? $data : [], $categoryIds);
+        return self::fromArray(is_array($data) ? $data : [], $categoryIds, $pageIds);
     }
 
     /**
@@ -101,8 +102,9 @@ final class NavMenu
      *
      * @param array<mixed> $stored
      * @param list<int>    $categoryIds
+     * @param list<int>    $pageIds
      */
-    public static function fromStored(array $stored, self $default, array $categoryIds): self
+    public static function fromStored(array $stored, self $default, array $categoryIds, array $pageIds = []): self
     {
         if ($stored === []) {
             return $default;
@@ -123,14 +125,15 @@ final class NavMenu
             return self::fromArray($converti, $categoryIds);
         }
 
-        return self::fromArray($stored, $categoryIds);
+        return self::fromArray($stored, $categoryIds, $pageIds);
     }
 
     /**
      * @param array<mixed> $entries
      * @param list<int>    $categoryIds
+     * @param list<int>    $pageIds
      */
-    private static function fromArray(array $entries, array $categoryIds): self
+    private static function fromArray(array $entries, array $categoryIds, array $pageIds = []): self
     {
         $items = [];
 
@@ -139,7 +142,7 @@ final class NavMenu
                 break;
             }
 
-            $item = is_array($entree) ? self::item($entree, $categoryIds) : null;
+            $item = is_array($entree) ? self::item($entree, $categoryIds, $pageIds) : null;
 
             if ($item !== null) {
                 $items[] = $item;
@@ -152,9 +155,10 @@ final class NavMenu
     /**
      * @param array<mixed> $entree
      * @param list<int>    $categoryIds
+     * @param list<int>    $pageIds
      * @return array{key: string, type: string, ref: string|null, url: string|null, labels: array{fr: string, en: string}}|null
      */
-    private static function item(array $entree, array $categoryIds): ?array
+    private static function item(array $entree, array $categoryIds, array $pageIds): ?array
     {
         $type = $entree['type'] ?? null;
         $ref = isset($entree['ref']) && is_scalar($entree['ref']) ? (string) $entree['ref'] : null;
@@ -168,7 +172,7 @@ final class NavMenu
 
         switch ($type) {
             case 'page':
-                if ($ref === null || !isset(self::PAGES[$ref])) {
+                if ($ref === null || !(isset(self::PAGES[$ref]) || (ctype_digit($ref) && in_array((int) $ref, $pageIds, true)))) {
                     return null;
                 }
                 $key = 'page:' . $ref;

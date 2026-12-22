@@ -11,7 +11,7 @@ use APress\Core\Composition\TemplateKind;
 
 /**
  * Sections des templates de ce site : celles du cœur, plus le document PDF des
- * pages, la carte et la mention RGPD de la page contact.
+ * pages, la carte et la mention RGPD de la page contact, la fin d'une actu.
  */
 final class SiteSections
 {
@@ -22,6 +22,10 @@ final class SiteSections
         $registry->register(new SectionType('pdf', 'Document PDF', [TemplateKind::Page, TemplateKind::Rubrique], illustration: 'document'));
         $registry->register(new SectionType('map', 'Carte', [TemplateKind::Contact]));
         $registry->register(new SectionType('rgpd', 'Mention sur les données', [TemplateKind::Contact], illustration: 'body'));
+
+        // Actus (lot T5) : ce qui suit l'article, réglé dans Apparence.
+        $registry->register(new SectionType('cta', 'Bouton de fin d’actualité', [TemplateKind::Page], illustration: 'button'));
+        $registry->register(new SectionType('back', 'Retour à la rubrique', [TemplateKind::Page], illustration: 'breadcrumb'));
 
         return $registry;
     }

@@ -18,11 +18,10 @@ use APress\Core\Composition\BlockRegistry;
 
 /**
  * Boutique › Mise en page : modèles de contenu composés par glisser-déposer
- * (retours du 2026-09-25). Ceux des galeries et des œuvres y restent ; ceux des
- * pages, actus et de la page contact, jusqu’à ce que ces contenus adoptent les
- * templates de Paramètres › Templates (spec 12, lots T4 et T5).
+ * (retours du 2026-09-25), pour les galeries et les œuvres. Les pages se composent
+ * dans leur fiche, d'après Paramètres › Templates (spec 12).
  *
- * Un compositeur par type (page, actualité, galerie, contact, œuvre) : les
+ * Un compositeur par type (galerie, œuvre) : les
  * sections du type et les blocs génériques à gauche, le modèle à droite.
  * Chaque type poste sa composition en JSON (`template_{type}`) ; un « Nouveau
  * bloc » est créé dans la bibliothèque, ContentTemplate valide le reste et

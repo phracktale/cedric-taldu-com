@@ -13,7 +13,6 @@ use APress\Core\Response;
 use App\Domain\Editorial\ContentTemplate;
 use App\Domain\Editorial\HomeSectionForm;
 use App\Repository\Admin\PageAdminRepository;
-use App\Repository\Admin\PostAdminRepository;
 use App\Repository\Admin\RevisionRepository;
 use App\Repository\Admin\SettingsAdminRepository;
 use App\Repository\ContentBlockRepository;
@@ -41,7 +40,6 @@ final class HistoryController
         private readonly SettingsAdminRepository $settings,
         private readonly ContentBlockRepository $blocks,
         private readonly PageAdminRepository $pages,
-        private readonly PostAdminRepository $posts,
         private readonly TemplateEditor $templates,
         private readonly PageSlugs $pageSlugs,
     ) {
@@ -106,8 +104,6 @@ final class HistoryController
         } elseif ($version['type'] === 'page' && is_array($etat)) {
             $page = self::stringKeys($etat);
             $this->pages->restore((int) $version['key'], $page, $this->pageSlugs->restorable($page, (int) $version['key']), $now);
-        } elseif ($version['type'] === 'post' && is_array($etat)) {
-            $this->posts->restore((int) $version['key'], self::stringKeys($etat), $now);
         } elseif ($version['type'] === 'template' && is_array($etat) && is_string($etat['title'] ?? null)) {
             $this->restoreTemplate((int) $version['key'], $etat['title'], $etat['composition'] ?? null, $now);
         } else {
@@ -213,11 +209,10 @@ final class HistoryController
         }
 
         return match ($key) {
-            'home.layout' => 'Accueil — ordre et blocs des sections',
             'nav.menu' => 'Menu principal',
             'nav.footer' => 'Pied de page',
             'site.identity' => 'Identité du site',
-            'contact.page' => 'Page contact',
+            'contact.page' => 'Coordonnées de contact',
             'gallery.page' => 'Page « Galerie »',
             'works.sort' => 'Classement de « Toutes les œuvres »',
             'map' => 'Carte interactive',

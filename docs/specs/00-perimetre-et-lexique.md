@@ -18,7 +18,7 @@ autonome pour l'artiste.
 | **Variante** | Combinaison achetable d'une reproduction : taille × encadrement. Porte le prix, le stock et le poids. | `product_variants` |
 | **Rehaut** | Intervention manuelle de l'artiste sur un tirage, qui en fait une pièce semi-originale. Propre aux tirages limités. | `products.has_rehaut` |
 | **Livret** | Livret d'artiste 2026, document PDF téléchargeable. | `pages` + média |
-| **Actu** | Article de blog : exposition, salon, travail en cours. | `posts` |
+| **Actu** | Article de blog : exposition, salon, travail en cours. Une page rangée sous Actus. | `pages` |
 
 ## 3. Périmètre fonctionnel
 

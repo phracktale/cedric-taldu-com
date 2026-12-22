@@ -151,7 +151,7 @@ Règles :
 
 ## 9. Blog et pages
 
-`/admin/actus` — image à la une, titre, slug, extrait, corps en éditeur riche, date et lieu
+Depuis la spec 12 (lot T5), une actu est une page rangée sous Actus, dans `/admin/pages` — image à la une, titre, slug, extrait, corps en éditeur riche, date et lieu
 d'événement, date de publication (publication différée), SEO, par langue.
 
 `/admin/pages` — pages à code fixe (`about`, `booklet`, `legal`, `privacy`, `terms`) :

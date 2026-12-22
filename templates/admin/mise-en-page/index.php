@@ -37,8 +37,7 @@ $presets = is_array($data['presets'] ?? null) ? $data['presets'] : [];
     </p>
     <p class="aide">
         Une page se compose dans sa fiche, à partir d’une
-        <a href="<?= attr($base) ?>/admin/templates">template</a>. Les mises en page « Actualité » et
-        « Contact » restent réglées ici tant que ces contenus ne sont pas des pages.
+        <a href="<?= attr($base) ?>/admin/templates">template</a>.
     </p>
     <noscript><p class="erreur">Le glisser-déposer demande JavaScript.</p></noscript>
 

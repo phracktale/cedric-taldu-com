@@ -60,7 +60,7 @@ use App\Http\Controller\Admin\GenerationController;
 use App\Http\Controller\Admin\HistoryController;
 use App\Http\Controller\Admin\MapController;
 use App\Http\Controller\Admin\PrintSettingsController;
-use App\Http\Controller\Admin\ContactPageController;
+use App\Http\Controller\Admin\LegacyController;
 use App\Http\Controller\Admin\GalleryPageController;
 use App\Http\Controller\Admin\GlobalController;
 use App\Http\Controller\Admin\ContentBlockController;
@@ -179,7 +179,6 @@ use App\Repository\ContactMessageRepository;
 use App\Repository\PostRepository;
 use App\Repository\PageRepository;
 use App\Repository\RedirectRepository;
-use App\Repository\Admin\PostAdminRepository;
 use App\Repository\Admin\PageAdminRepository;
 use App\Service\Mail\ContactMailer;
 use App\Http\Controller\Front\ContactController;
@@ -198,7 +197,6 @@ use APress\Core\StaticSite\PageCatalog;
 use APress\Core\StaticSite\StaticDirectory;
 use App\Service\Seo\StructuredData;
 use App\Service\Seo\SlugHistory;
-use App\Http\Controller\Admin\PostController as AdminPostController;
 use App\Http\Controller\Admin\MessageController as AdminMessageController;
 use App\Http\Controller\Admin\PageController as AdminPageController;
 use App\Service\Content\BlockShelf;
@@ -213,6 +211,7 @@ use App\Service\Shipping\BanGeocoder;
 use App\Service\Shipping\CarrierRegistry;
 use App\Service\Shipping\ColissimoCarrier;
 use App\Service\Shipping\Geocoder;
+use App\Service\Content\DuePublications;
 use App\Service\StaticSite\SettingsGenerationStore;
 use App\Service\StaticSite\SitePageCatalog;
 use App\Service\View\Chrome;
@@ -226,6 +225,8 @@ use APress\Core\Composition\TemplateRepository;
 use App\Service\Content\PageComposer;
 use App\Service\Content\PageSlugs;
 use App\Service\View\ContactFormView;
+use App\Service\View\HomeBlocks;
+use App\Service\View\PageView;
 use APress\Core\Repository\PdoTemplateRepository;
 
 return static function (Config $config, Request $request, string $rootPath, ?Env $env = null): Container {
@@ -384,6 +385,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         // Boutique active (extension A-Press, lot 3) : sans elle, aucun lien
         // vers le panier ou l'espace client, aucun formulaire d'achat.
         $view->share('blockTypes', static fn (): BlockRegistry => $c->get(BlockRegistry::class));
+        $view->share('homeBlocks', static fn (): HomeBlocks => $c->get(HomeBlocks::class));
         $view->share('boutique', static fn (): bool => $c->get(Hooks::class)->isBooted('boutique'));
         $view->share('vignetteZoom', static fn (): int => Theme::zoom($c->get(SettingRepository::class)->json(Theme::IMAGES_SETTING)['zoom'] ?? null));
 
@@ -676,18 +678,13 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         static fn (Container $c): PostRepository => new PostRepository($c->get(PDO::class)),
     );
 
-    $container->set(
-        PostAdminRepository::class,
-        static fn (Container $c): PostAdminRepository => new PostAdminRepository(
-            $c->get(PDO::class),
-            $c->get(RevisionRepository::class),
-            static fn (): ?int => $c->get(AdminSession::class)->currentUser()?->id,
-        ),
-    );
 
     $container->set(
         PageRepository::class,
-        static fn (Container $c): PageRepository => new PageRepository($c->get(PDO::class)),
+        static fn (Container $c): PageRepository => new PageRepository(
+            $c->get(PDO::class),
+            $c->get(ClockInterface::class),
+        ),
     );
 
     $container->set(
@@ -731,6 +728,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SettingRepository::class),
         new MenuRenderer($c->get(UrlGenerator::class), $c->get(Translator::class)),
         $c->get(PlacedBlocks::class),
+        $c->get(PageRepository::class),
         $matomo,
     ));
 
@@ -870,15 +868,22 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     // --- Controleurs ------------------------------------------------------
 
     $container->set(HomeController::class, static fn (Container $c): HomeController => new HomeController(
-        $c->get(View::class),
+        $c->get(PageRepository::class),
+        $c->get(PageView::class),
+        $c->get(HomeBlocks::class),
         $c->get(Chrome::class),
+        $c->get(UrlGenerator::class),
+        $c->get(StructuredData::class),
+    ));
+    // Modules de l'accueil, blocs du site (spec 12, lot T5).
+    $container->set(HomeBlocks::class, static fn (Container $c): HomeBlocks => new HomeBlocks(
         $c->get(SettingRepository::class),
+        $c->get(CategoryRepository::class),
         $c->get(ArtworkRepository::class),
         $c->get(MediaRepository::class),
         $c->get(PostRepository::class),
         $c->get(ClockInterface::class),
         $c->get(UrlGenerator::class),
-        $c->get(StructuredData::class),
         $c->get(CtaLinker::class),
         $c->get(Translator::class),
     ));
@@ -988,17 +993,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         ),
     );
 
-    $container->set(
-        AdminPostController::class,
-        static fn (Container $c): AdminPostController => new AdminPostController(
-            $c->get(AdminChrome::class),
-            $c->get(PostAdminRepository::class),
-            $c->get(TranslationInput::class),
-            $c->get(SlugHistory::class),
-            $c->get(CoverUpload::class),
-            $c->get(BlockSanitizer::class),
-        ),
-    );
 
     $container->set(
         AdminMessageController::class,
@@ -1022,6 +1016,8 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             $c->get(SlugHistory::class),
             $c->get(SectionRegistry::class),
             $c->get(BlockShelf::class),
+            $c->get(SettingRepository::class),
+            $c->get(SettingsAdminRepository::class),
         ),
     );
 
@@ -1040,7 +1036,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SettingsAdminRepository::class),
         $c->get(ContentBlockRepository::class),
         $c->get(PageAdminRepository::class),
-        $c->get(PostAdminRepository::class),
         $c->get(TemplateEditor::class),
         $c->get(PageSlugs::class),
     ));
@@ -1051,9 +1046,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(CoverUpload::class),
         $c->get(ArtworkAdminRepository::class),
         $c->get(CategoryRepository::class),
-        $c->get(ContentBlockRepository::class),
-        $c->get(BlockPlacement::class),
-        $c->get(BlockRegistry::class),
+        $c->get(PageAdminRepository::class),
     ));
 
     $container->set(DeliveryController::class, static fn (Container $c): DeliveryController => new DeliveryController(
@@ -1070,6 +1063,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SettingRepository::class),
         $c->get(SettingsAdminRepository::class),
         $c->get(CategoryRepository::class),
+        $c->get(PageRepository::class),
     ));
 
     $container->set(LayoutController::class, static fn (Container $c): LayoutController => new LayoutController(
@@ -1170,6 +1164,10 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     ], $c->get(SettingRepository::class)->json('shipping')['carrier'] ?? null));
 
     $container->set(PageController::class, static fn (Container $c): PageController => new PageController(
+        $c->get(PageRepository::class),
+        $c->get(PageView::class),
+    ));
+    $container->set(PageView::class, static fn (Container $c): PageView => new PageView(
         $c->get(View::class),
         $c->get(Chrome::class),
         $c->get(PageRepository::class),
@@ -1179,6 +1177,10 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SectionRegistry::class),
         $c->get(TemplateApplication::class),
         $c->get(ContactFormView::class),
+        $c->get(HomeBlocks::class),
+        $c->get(SettingRepository::class),
+        $c->get(CtaLinker::class),
+        $c->get(Translator::class),
     ));
     $container->set(ContactFormView::class, static fn (Container $c): ContactFormView => new ContactFormView(
         $c->get(UrlGenerator::class),
@@ -1205,26 +1207,21 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     ));
 
     $container->set(BlogController::class, static fn (Container $c): BlogController => new BlogController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
+        $c->get(PageView::class),
+        $c->get(PageRepository::class),
         $c->get(PostRepository::class),
         $c->get(MediaRepository::class),
         $c->get(UrlGenerator::class),
         $c->get(ClockInterface::class),
         $c->get(StructuredData::class),
-        $c->get(SettingRepository::class),
-        $c->get(CtaLinker::class),
-        $c->get(Translator::class),
-        $c->get(BlockRegistry::class),
     ));
 
     $container->set(ContactController::class, static fn (Container $c): ContactController => new ContactController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
+        $c->get(PageView::class),
+        $c->get(PageRepository::class),
         $c->get(ContactMessageRepository::class),
         $c->get(ArtworkRepository::class),
         $c->get(SpamGuard::class),
-        $c->get(ContactFormView::class),
         $c->get(ContactMailer::class),
         $c->get(Validator::class),
         $c->get(UrlGenerator::class),
@@ -1447,10 +1444,8 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(SettingRepository::class),
         $c->get(SettingsAdminRepository::class),
     ));
-    $container->set(ContactPageController::class, static fn (Container $c): ContactPageController => new ContactPageController(
-        $c->get(AdminChrome::class),
-        $c->get(SettingRepository::class),
-        $c->get(SettingsAdminRepository::class),
+    $container->set(LegacyController::class, static fn (Container $c): LegacyController => new LegacyController(
+        $c->get(PageAdminRepository::class),
     ));
     $container->set(GalleryPageController::class, static fn (Container $c): GalleryPageController => new GalleryPageController(
         $c->get(AdminChrome::class),
@@ -1478,6 +1473,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     $container->set(StateController::class, static fn (Container $c): StateController => new StateController(
         $c->get(Csrf::class),
         $c->get(CartRepository::class),
+        new DuePublications($c->get(GenerationStore::class), $c->get(PageRepository::class), $c->get(Invalidator::class)),
     ));
 
     $container->set(Kernel::class, static fn (Container $c): Kernel => new Kernel(

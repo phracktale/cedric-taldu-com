@@ -7,6 +7,7 @@ namespace App\Service\StaticSite;
 use APress\Core\ClockInterface;
 use APress\Core\Composition\Composition;
 use APress\Core\StaticSite\PageCatalog;
+use App\Domain\Editorial\PageRole;
 use App\Domain\Locale;
 use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
@@ -68,8 +69,9 @@ final class SitePageCatalog implements PageCatalog
         }
 
         foreach ($this->pages->findAllPublished() as $page) {
-            // Un formulaire porte un jeton horodaté émis à l'affichage.
-            if (in_array('form', Composition::fields($page->composition(Locale::reference())), true)) {
+            // Un formulaire porte un jeton horodaté émis à l'affichage ; les actus ont
+            // leur boucle, avec sa limite.
+            if ($page->role() === PageRole::Article || in_array('form', Composition::fields($page->composition(Locale::reference())), true)) {
                 continue;
             }
             $ajouter($page->routeName(), $page->routeParameters(...), $page->translations->availableLocales());
