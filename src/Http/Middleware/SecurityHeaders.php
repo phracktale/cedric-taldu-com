@@ -10,6 +10,7 @@ use APress\Core\RandomInterface;
 use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\RouteMatch;
+use APress\Core\StaticSite\StaticHeaders;
 use App\Service\Analytics\MatomoConfig;
 
 /**
@@ -23,7 +24,7 @@ use App\Service\Analytics\MatomoConfig;
  *  - Le nonce est regenere a chaque reponse et transmis au gabarit par un
  *    attribut de requete : un nonce reutilise ne vaut pas mieux qu'unsafe-inline.
  */
-final class SecurityHeaders implements MiddlewareInterface
+final class SecurityHeaders implements MiddlewareInterface, StaticHeaders
 {
     public const NONCE_ATTRIBUTE = 'csp_nonce';
 

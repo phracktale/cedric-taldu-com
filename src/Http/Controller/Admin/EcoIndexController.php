@@ -6,7 +6,7 @@ namespace App\Http\Controller\Admin;
 
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Service\StaticSite\GenerationStore;
+use APress\Core\StaticSite\GenerationStore;
 use App\Service\View\AdminChrome;
 
 /**

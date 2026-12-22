@@ -8,7 +8,7 @@ use APress\Core\MiddlewareInterface;
 use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\RouteMatch;
-use App\Service\StaticSite\Invalidator;
+use APress\Core\StaticSite\Invalidator;
 
 /**
  * Périme le site statique après toute écriture aboutie qui peut changer une

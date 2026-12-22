@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\EcoIndex;
+namespace APress\Core\StaticSite;
 
 /**
- * EcoIndex d'une page (retours du 2026-09-25, point 8).
+ * EcoIndex d'une page.
  *
  * Formule publiée par GreenIT (ecoindex.fr, bibliothèque de référence
  * `ecoindex`) : chaque mesure est placée dans sa table de quantiles — rang

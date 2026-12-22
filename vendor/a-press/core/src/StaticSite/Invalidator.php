@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\StaticSite;
+namespace APress\Core\StaticSite;
 
 /**
  * Périme le site statique : ses fichiers disparaissent et PHP sert toutes les

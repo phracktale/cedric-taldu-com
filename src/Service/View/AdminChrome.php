@@ -13,7 +13,7 @@ use App\Core\View;
 use App\Http\Middleware\SecurityHeaders;
 use APress\Core\Auth\AdminSession;
 use APress\Core\Auth\AuditTrail;
-use App\Service\StaticSite\GenerationStore;
+use APress\Core\StaticSite\GenerationStore;
 use Closure;
 use DateTimeImmutable;
 

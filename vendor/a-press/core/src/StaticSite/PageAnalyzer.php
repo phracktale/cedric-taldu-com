@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Service\StaticSite;
+namespace APress\Core\StaticSite;
 
 use DOMDocument;
 use DOMElement;
 use DOMNode;
 
 /**
- * Mesures EcoIndex d'une page générée, sans navigateur (retours du
- * 2026-09-25, point 8).
+ * Mesures EcoIndex d'une page générée, sans navigateur.
  *
  *  - DOM : éléments du document, sans les descendants d'un <svg> (comme la
  *    mesure de référence, qui les retranche).

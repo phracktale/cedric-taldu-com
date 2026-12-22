@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Service\StaticSite;
+namespace APress\Core\StaticSite;
 
 use APress\Core\ClockInterface;
 use APress\Core\Kernel;
 use APress\Core\Request;
-use App\Http\Middleware\SecurityHeaders;
 use Closure;
 
 /**
- * Génération statique du site public (retours du 2026-09-25, point 7).
+ * Génération statique du site public.
  *
  * Chaque page du catalogue est rejouée par le noyau, comme une visite, avec
  * l'attribut `static_render` : le gabarit n'y met ni jeton CSRF ni pastille de
@@ -35,7 +34,7 @@ final class Generator
         private readonly PageCatalog $catalog,
         private readonly StaticDirectory $directory,
         private readonly GenerationStore $store,
-        private readonly SecurityHeaders $headers,
+        private readonly StaticHeaders $headers,
         private readonly ClockInterface $clock,
         private readonly PageAnalyzer $analyzer,
     ) {
@@ -81,7 +80,7 @@ final class Generator
                 $this->directory->write($travail, StaticPath::fileFor($chemin), $html);
                 $pages++;
 
-                // EcoIndex de la page telle qu'elle sera servie (point 8).
+                // EcoIndex de la page telle qu'elle sera servie.
                 $mesure = $this->analyzer->measure($html, $origin->basePath);
                 $indice = $mesure->ecoIndex();
                 $eco = [
@@ -147,7 +146,7 @@ final class Generator
     {
         $lignes = [
             '# Généré avec le site statique — ne pas modifier : réécrit à chaque génération.',
-            '# En-têtes des pages servies par Apache seul (voir SecurityHeaders::staticHeaders).',
+            '# En-têtes des pages servies par Apache seul (voir StaticHeaders).',
             'Options -Indexes',
             '<IfModule mod_headers.c>',
         ];

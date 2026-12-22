@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\StaticSite;
-
-use App\Domain\EcoIndex\EcoIndex;
+namespace APress\Core\StaticSite;
 
 /**
  * Mesures EcoIndex d'une page : éléments du DOM, requêtes, octets transférés.

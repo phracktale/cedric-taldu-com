@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Service\StaticSite;
+namespace APress\Core\StaticSite;
 
 use InvalidArgumentException;
 
 /**
- * Chemin public → fichier du site statique (retours du 2026-09-25, point 7).
+ * Chemin public → fichier du site statique.
  *
  * `/fr/galerie/encres` devient `fr/galerie/encres/index.html`, là où la
  * réécriture du .htaccess le cherche. Seuls les chemins au format des routes

@@ -2,18 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Service\StaticSite;
-
-use App\Domain\EcoIndex\EcoIndex;
+namespace APress\Core\StaticSite;
 
 /**
- * État de la génération statique, affiché par la barre du back-office
- * (retours du 2026-09-25, point 7) : numéro d'incrément, date, nombre de
- * pages, durée totale, fraîcheur et journal page à page.
+ * État de la génération statique, affiché par la barre du back-office :
+ * numéro d'incrément, date, nombre de pages, durée totale, fraîcheur et
+ * journal page à page.
  *
  * Réglage `static.generation`. Les instants sont en UTC, au format ISO avec
  * millisecondes ; l'affichage les passe en heure de Paris. Chaque page écrite
- * porte sa mesure EcoIndex (point 8).
+ * porte sa mesure EcoIndex.
  *
  * @phpstan-type Eco array{score: int, grade: string, dom: int, requests: int, kb: float, ges: float, water: float}
  */
