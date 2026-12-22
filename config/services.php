@@ -90,6 +90,7 @@ use App\Service\Invoice\InvoiceDownload;
 use App\Service\Invoice\InvoiceRenderer;
 use App\Http\Controller\Admin\BillingController;
 use App\Http\Controller\Admin\HomeController as AdminHomeController;
+use App\Http\Controller\Admin\LayoutController;
 use App\Http\Controller\Admin\MediaController;
 use App\Http\Controller\Admin\OrderController as AdminOrderController;
 use App\Http\Controller\Admin\ProductController as AdminProductController;
@@ -201,6 +202,8 @@ use App\Http\Controller\Admin\PostController as AdminPostController;
 use App\Http\Controller\Admin\MessageController as AdminMessageController;
 use App\Http\Controller\Admin\PageController as AdminPageController;
 use App\Service\Content\SiteBlocks;
+use App\Service\Content\SiteSections;
+use App\Service\Content\TemplateEditor;
 use Stripe\StripeClient;
 use App\Service\View\AdminChrome;
 use App\Service\Newsletter\Newsletter;
@@ -215,6 +218,9 @@ use App\Service\View\Chrome;
 use App\Service\View\CtaLinker;
 use App\Service\View\MenuRenderer;
 use APress\Core\Composition\BlockRegistry;
+use APress\Core\Composition\SectionRegistry;
+use APress\Core\Composition\TemplateRepository;
+use APress\Core\Repository\PdoTemplateRepository;
 
 return static function (Config $config, Request $request, string $rootPath, ?Env $env = null): Container {
     // La connexion se construit depuis l'environnement, comme le reste. Le
@@ -1017,6 +1023,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(ContentBlockRepository::class),
         $c->get(PageAdminRepository::class),
         $c->get(PostAdminRepository::class),
+        $c->get(TemplateEditor::class),
     ));
     $container->set(AdminHomeController::class, static fn (Container $c): AdminHomeController => new AdminHomeController(
         $c->get(AdminChrome::class),
@@ -1046,12 +1053,31 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(CategoryRepository::class),
     ));
 
-    $container->set(TemplateController::class, static fn (Container $c): TemplateController => new TemplateController(
+    $container->set(LayoutController::class, static fn (Container $c): LayoutController => new LayoutController(
         $c->get(AdminChrome::class),
         $c->get(SettingRepository::class),
         $c->get(SettingsAdminRepository::class),
         $c->get(ContentBlockRepository::class),
         $c->get(BlockPlacement::class),
+        $c->get(BlockRegistry::class),
+    ));
+    // Templates de page (spec 12, lot T2) : entités du cœur, historique du site.
+    $container->set(TemplateRepository::class, static fn (Container $c): TemplateRepository => new PdoTemplateRepository(
+        $c->get(PDO::class),
+    ));
+    $container->set(SectionRegistry::class, static fn (): SectionRegistry => SiteSections::registry());
+    $container->set(TemplateEditor::class, static fn (Container $c): TemplateEditor => new TemplateEditor(
+        $c->get(TemplateRepository::class),
+        $c->get(SectionRegistry::class),
+        $c->get(RevisionRepository::class),
+    ));
+    $container->set(TemplateController::class, static fn (Container $c): TemplateController => new TemplateController(
+        $c->get(AdminChrome::class),
+        $c->get(TemplateRepository::class),
+        $c->get(TemplateEditor::class),
+        $c->get(SectionRegistry::class),
+        $c->get(BlockPlacement::class),
+        $c->get(ContentBlockRepository::class),
         $c->get(BlockRegistry::class),
     ));
 

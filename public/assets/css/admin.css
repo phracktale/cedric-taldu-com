@@ -201,7 +201,9 @@ legend {
   text-transform: uppercase; color: var(--encre-70);
 }
 .tableau tbody tr:hover { background: var(--mur); }
-.tableau .colonne-actions { text-align: right; white-space: nowrap; }
+.tableau .colonne-actions, body.wp-admin .tableau th.colonne-actions { text-align: right; white-space: nowrap; }
+.tableau .actions-ligne { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; align-items: center; }
+.tableau .actions-ligne form { margin: 0; }
 
 .pastille {
   display: inline-block; font-size: .72rem; letter-spacing: .08em;
@@ -237,7 +239,7 @@ legend {
   display: flex; flex-wrap: wrap; gap: .8rem 1.2rem;
   align-items: baseline; justify-content: space-between; margin-bottom: 1rem;
 }
-.admin-bloc-tete .actions { margin: 0; }
+.admin-bloc-tete .actions { margin: 0; padding: 0; border: 0; }
 .admin-variante-edition { margin-top: 1rem; }
 .admin-bloc-meta {
   display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center;
@@ -372,6 +374,7 @@ legend {
 .composer-palette h3 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; margin: 1.2rem 0 .5rem; color: var(--encre-70); }
 .composer-palette ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .composer-source { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .6rem; border: 1px dashed var(--filet); cursor: grab; background: var(--papier); }
+.composer-source .eb-btn { width: auto; padding: 0 .6rem; white-space: nowrap; flex: none; }
 .composer-source--prise { opacity: .45; cursor: default; }
 .composer-lien { display: flex; flex-direction: column; gap: .5rem; }
 .composer-lien label { display: flex; flex-direction: column; font-size: .85rem; }

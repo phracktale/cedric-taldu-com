@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controller\Admin;
 
+use APress\Core\Composition\TemplateLocked;
+use APress\Core\Composition\TemplateNotFound;
 use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
@@ -15,8 +17,10 @@ use App\Repository\Admin\PostAdminRepository;
 use App\Repository\Admin\RevisionRepository;
 use App\Repository\Admin\SettingsAdminRepository;
 use App\Repository\ContentBlockRepository;
+use App\Service\Content\TemplateEditor;
 use App\Service\View\AdminChrome;
 use DateInterval;
+use DateTimeImmutable;
 
 /**
  * Paramètres › Historique (demande du 2026-09-30).
@@ -37,6 +41,7 @@ final class HistoryController
         private readonly ContentBlockRepository $blocks,
         private readonly PageAdminRepository $pages,
         private readonly PostAdminRepository $posts,
+        private readonly TemplateEditor $templates,
     ) {
     }
 
@@ -99,6 +104,8 @@ final class HistoryController
             $this->pages->restore((int) $version['key'], self::stringKeys($etat), $now);
         } elseif ($version['type'] === 'post' && is_array($etat)) {
             $this->posts->restore((int) $version['key'], self::stringKeys($etat), $now);
+        } elseif ($version['type'] === 'template' && is_array($etat) && is_string($etat['title'] ?? null)) {
+            $this->restoreTemplate((int) $version['key'], $etat['title'], $etat['composition'] ?? null, $now);
         } else {
             throw new NotFoundException('Cette version ne peut pas être restaurée.');
         }
@@ -146,6 +153,15 @@ final class HistoryController
         return RedirectResponse::to($request->basePath . '/admin/historique?purge=' . $effacees);
     }
 
+    private function restoreTemplate(int $id, string $title, mixed $composition, DateTimeImmutable $now): void
+    {
+        try {
+            $this->templates->save($id, $title, is_array($composition) ? $composition : [], $this->chrome->currentUserId(), $now, 'restore');
+        } catch (TemplateNotFound | TemplateLocked) {
+            throw new NotFoundException('Cette template est supprimée ou archivée : sa version ne peut pas être restaurée.');
+        }
+    }
+
     /**
      * @param  array<mixed>         $state
      * @return array<string, mixed>
@@ -173,6 +189,10 @@ final class HistoryController
             return 'Page « ' . $label . ' »';
         }
 
+        if ($type === 'template') {
+            return 'Template « ' . $label . ' »';
+        }
+
         if ($type === 'post') {
             return 'Actu « ' . $label . ' »';
         }
@@ -180,7 +200,7 @@ final class HistoryController
         if (str_starts_with($key, 'template.')) {
             $libelle = ContentTemplate::TYPES[substr($key, 9)][0] ?? substr($key, 9);
 
-            return 'Template « ' . $libelle . ' »';
+            return 'Mise en page « ' . $libelle . ' »';
         }
 
         $section = array_search($key, HomeSectionForm::SECTIONS, true);

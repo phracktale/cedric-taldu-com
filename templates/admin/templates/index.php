@@ -1,77 +1,86 @@
 <?php
 
 /**
- * Modèles de contenu composés par glisser-déposer (retours du 2026-09-25).
- *
- * Un compositeur par type : les sections du type et les blocs génériques à
- * gauche, le modèle à droite. Une section obligatoire (titre, contenu,
- * formulaire…) ne peut pas être retirée ; les autres se retirent et se
- * replacent librement. Un bloc placé ici apparaît sur toutes les pages du type.
+ * Paramètres › Templates : la liste des titres, et par ligne ce que l'état de
+ * la template autorise (spec 12, §5).
  *
  * @var array<string, mixed> $data
- * @var callable             $partial
  */
 
 declare(strict_types=1);
 
-use App\Domain\Editorial\ContentTemplate;
+use APress\Core\Composition\Template;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
-/** @var array<string, list<array{item: array<string, string>, label: string}>> $modeles */
-$modeles = is_array($data['modeles'] ?? null) ? $data['modeles'] : [];
-/** @var array<int, string> $bibliotheque */
-$bibliotheque = is_array($data['bibliotheque'] ?? null) ? $data['bibliotheque'] : [];
-/** @var array<string, array{label: string}> $presets */
-$presets = is_array($data['presets'] ?? null) ? $data['presets'] : [];
+/** @var list<Template> $templates */
+$templates = is_array($data['templates'] ?? null) ? $data['templates'] : [];
+$archivees = ($data['archivees'] ?? false) === true;
+$nombreArchivees = is_int($data['nombreArchivees'] ?? null) ? $data['nombreArchivees'] : 0;
+$erreur = is_string($data['erreur'] ?? null) ? $data['erreur'] : null;
+$adresse = $base . '/admin/templates';
 ?>
 <div class="admin-page">
-    <h1>Templates</h1>
+    <div class="admin-bloc-tete">
+        <h1>Templates</h1>
+        <p class="actions"><a class="bouton" href="<?= attr($adresse) ?>/nouvelle">Nouvelle template</a></p>
+    </div>
 
+    <?php if ($erreur !== null) : ?>
+    <p class="erreur" role="alert"><?= e($erreur) ?></p>
+    <?php endif; ?>
+
+    <?php if ($archivees || $nombreArchivees > 0) : ?>
     <p class="aide">
-        Chaque type de contenu suit un modèle : faites glisser les sections et les blocs dans le
-        modèle, puis réordonnez-les. Les sections marquées « obligatoire » restent toujours
-        présentes. Un bloc placé dans un modèle s’affiche sur toutes les pages de ce type ; un
-        « Nouveau bloc » est créé à l’enregistrement et s’édite par son lien.
-        Au clavier ou sur tablette, utilisez « Ajouter » et les flèches.
+        <?php if ($archivees) : ?>
+        <a href="<?= attr($adresse) ?>">Templates actives</a> · <strong>Archivées</strong>
+        <?php else : ?>
+        <strong>Actives</strong> · <a href="<?= attr($adresse) ?>?etat=archivees">Archivées (<?= e($nombreArchivees) ?>)</a>
+        <?php endif; ?>
     </p>
-    <noscript><p class="erreur">Le glisser-déposer demande JavaScript.</p></noscript>
+    <?php endif; ?>
 
-    <form method="post" action="<?= attr($base) ?>/admin/templates" data-autosave class="formulaire">
-        <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
-
-        <?php foreach (ContentTemplate::TYPES as $type => [$libelleType, $definition]) : ?>
-            <?php $entrees = $modeles[$type] ?? []; ?>
-        <fieldset class="composer-type">
-            <legend><?= e($libelleType) ?></legend>
-            <div class="composer" data-composer>
-                <aside class="composer-palette" aria-label="<?= attr('Éléments disponibles — ' . $libelleType) ?>">
-                    <h2>Sections</h2>
-                    <ul>
-                        <?php foreach ($definition as $cle => [$libelle]) : ?>
-                        <?= $partial('admin/partials/composer-source', ['item' => ['type' => $cle], 'label' => $libelle]) ?>
-                        <?php endforeach; ?>
-                    </ul>
-                    <?= $partial('admin/partials/composer-blocs', ['bibliotheque' => $bibliotheque, 'modeles' => $presets, 'basePath' => $base]) ?>
-                </aside>
-
-                <div class="composer-zones">
-                    <section class="composer-bloc">
-                        <h2>Modèle « <?= e($libelleType) ?> »</h2>
-                        <ol class="composer-zone" data-composer-zone data-name="<?= attr('template_' . $type) ?>" data-unique aria-label="<?= attr('Sections du modèle ' . $libelleType) ?>">
-                            <?php foreach ($entrees as $entree) : ?>
-                            <?= $partial('admin/partials/composer-entree', $entree) ?>
-                            <?php endforeach; ?>
-                        </ol>
-                        <input type="hidden" name="<?= attr('template_' . $type) ?>" value="<?= attr(json_encode(array_map(static fn (array $e): array => $e['item'], $entrees), JSON_THROW_ON_ERROR)) ?>">
-                    </section>
-                </div>
-            </div>
-        </fieldset>
+    <?php if ($templates === []) : ?>
+    <p>Aucune template archivée.</p>
+    <?php else : ?>
+    <table class="tableau">
+        <thead>
+            <tr>
+                <th scope="col">Titre</th>
+                <th scope="col" class="colonne-actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($templates as $template) : ?>
+            <?php $fiche = $adresse . '/' . $template->id; ?>
+            <tr>
+                <td><?= e($template->title) ?></td>
+                <td class="colonne-actions">
+                    <div class="actions-ligne">
+                    <?php if (!$template->isArchived()) : ?>
+                        <a class="bouton bouton--secondaire" href="<?= attr($fiche) ?>" aria-label="Éditer « <?= attr($template->title) ?> »">Éditer</a>
+                        <?php if (!$template->isBuiltin()) : ?>
+                        <form method="post" action="<?= attr($fiche) ?>/archivage">
+                            <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
+                            <button type="submit" class="bouton bouton--secondaire" aria-label="Archiver « <?= attr($template->title) ?> »">Archiver</button>
+                        </form>
+                        <?php endif; ?>
+                    <?php else : ?>
+                        <form method="post" action="<?= attr($fiche) ?>/restauration">
+                            <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
+                            <button type="submit" class="bouton bouton--secondaire" aria-label="Restaurer « <?= attr($template->title) ?> »">Restaurer</button>
+                        </form>
+                        <form method="post" action="<?= attr($fiche) ?>/suppression"
+                              data-confirmation="Supprimer définitivement cette template ? Les pages déjà créées ne changent pas.">
+                            <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
+                            <button type="submit" class="bouton bouton--danger" aria-label="Supprimer « <?= attr($template->title) ?> »">Supprimer</button>
+                        </form>
+                    <?php endif; ?>
+                    </div>
+                </td>
+            </tr>
         <?php endforeach; ?>
-
-        <p class="actions">
-            <button type="submit" class="bouton">Enregistrer les templates</button>
-        </p>
-    </form>
+        </tbody>
+    </table>
+    <?php endif; ?>
 </div>

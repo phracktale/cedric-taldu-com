@@ -213,6 +213,21 @@ restauration, suppression. Les quatre templates livrées, protégées. L'écran
 template archivée n'apparaît plus au choix et n'est plus modifiable, et aucune des
 quatre templates d'origine ne peut être archivée ni supprimée.
 
+**Livré le 2026-12-22**, avec quatre précisions :
+
+- Les templates ne pilotent encore aucune page : elles le feront au lot T4, avec le
+  type de page. L'absence d'une template archivée « au choix » se vérifiera donc là.
+- D'ici là, l'ancien écran de composition par type de contenu reste, renommé
+  `Boutique › Mise en page` (`/admin/mise-en-page`). Les compositions « galerie » et
+  « œuvre » y restent définitivement, celles des pages, actus et contact jusqu'à T5.
+- Les sections document PDF, carte et mention RGPD sont déclarées par le site, dans
+  `App\Service\Content\SiteSections`.
+- Dans une template, un bloc se pose déjà autant de fois qu'on veut ; une section, une
+  seule fois. Les autres écrans perdront le grisage au lot T3.
+
+Corrigé au passage : l'enregistrement automatique recréait un « nouveau bloc » à
+chaque changement suivant de la composition.
+
 ### Lot T3 — Structures, réutilisation, illustrations
 `feature/structures-et-illustrations` · cœur **0.21.0**
 

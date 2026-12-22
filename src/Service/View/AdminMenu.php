@@ -76,6 +76,7 @@ final class AdminMenu
             ['label' => 'Boutique', 'items' => [
                 ['chemin' => '/admin/galeries', 'libelle' => 'Galeries'],
                 ['chemin' => '/admin/oeuvres', 'libelle' => 'Œuvres'],
+                ['chemin' => '/admin/mise-en-page', 'libelle' => 'Mise en page'],
             ]],
             ['label' => 'Modules', 'items' => [
                 ['chemin' => '/admin/messages', 'libelle' => 'Messages'],

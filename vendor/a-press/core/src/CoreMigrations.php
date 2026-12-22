@@ -16,7 +16,7 @@ use PDO;
 final class CoreMigrations
 {
     public const SCOPE = 'core';
-    public const VERSION = '0.19.0';
+    public const VERSION = '0.20.0';
 
     public static function directory(): string
     {
