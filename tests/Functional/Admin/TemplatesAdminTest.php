@@ -148,6 +148,12 @@ final class TemplatesAdminTest extends AdminTestCase
         $this->assertSame($origine, $this->templates->find($id)?->composition);
     }
 
+    public function test_les_templates_livrees_portent_les_sections_propres_au_site(): void
+    {
+        $this->assertSame(['header', 'cover', 'body', 'pdf'], $this->templates->defaultFor(TemplateKind::Page)->composition);
+        $this->assertSame(['header', 'body', 'form', 'map', 'rgpd'], $this->templates->defaultFor(TemplateKind::Contact)->composition);
+    }
+
     public function test_un_titre_hostile_est_affiche_inerte(): void
     {
         $this->templates->create('"><script>alert(1)</script>', TemplateKind::Page, ['header'], $this->horloge->now());
