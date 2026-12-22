@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\StaticSite;
 
+use APress\Core\StaticSite\GenerationState;
+use APress\Core\StaticSite\GenerationStore;
 use App\Repository\Admin\SettingsAdminRepository;
 use App\Repository\SettingRepository;
 use DateTimeImmutable;
@@ -15,7 +17,7 @@ use DateTimeImmutable;
  * avoir rendu toutes les pages, pour savoir si une invalidation est survenue
  * entre-temps — une lecture en cache ne le verrait jamais.
  */
-final class GenerationStore
+final class SettingsGenerationStore implements GenerationStore
 {
     public function __construct(
         private readonly SettingRepository $settings,

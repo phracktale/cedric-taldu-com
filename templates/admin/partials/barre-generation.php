@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-use App\Service\StaticSite\GenerationState;
+use APress\Core\StaticSite\GenerationState;
 
 /** @var GenerationState $etat */
 $etat = $data['generation'];

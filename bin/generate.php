@@ -22,7 +22,7 @@ use APress\Core\Config;
 use APress\Core\Container;
 use APress\Core\Env;
 use APress\Core\Request;
-use App\Service\StaticSite\Generator;
+use APress\Core\StaticSite\Generator;
 
 $root = dirname(__DIR__);
 

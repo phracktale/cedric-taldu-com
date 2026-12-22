@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 use APress\Core\Admin\AdminUser;
 use App\Domain\Editorial\SiteIdentity;
-use App\Service\StaticSite\GenerationState;
+use APress\Core\StaticSite\GenerationState;
 use App\Service\View\AdminMenu;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';

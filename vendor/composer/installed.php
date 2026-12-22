@@ -3,7 +3,7 @@
         'name' => 'phracktale/cedric-taldu-com',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => '9666fc97e6201e4813c2bb3416ab69d5c7a94af7',
+        'reference' => 'cdbc853dc3a2bec1f416da52483fee54a36c1dd2',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'a-press/core' => array(
-            'pretty_version' => '0.17.0',
-            'version' => '0.17.0.0',
-            'reference' => '2766f2ef1549462f2f6cf84b500b53d2acbfb527',
+            'pretty_version' => '0.18.0',
+            'version' => '0.18.0.0',
+            'reference' => '74b2c52bbf4ad3b988b7bde5b9ff8ff9635c88ce',
             'type' => 'library',
             'install_path' => __DIR__ . '/../a-press/core',
             'aliases' => array(),
@@ -130,7 +130,7 @@
         'phracktale/cedric-taldu-com' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => '9666fc97e6201e4813c2bb3416ab69d5c7a94af7',
+            'reference' => 'cdbc853dc3a2bec1f416da52483fee54a36c1dd2',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

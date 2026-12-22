@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\StaticSite;
 
 use APress\Core\ClockInterface;
+use APress\Core\StaticSite\PageCatalog;
 use App\Domain\Locale;
 use App\Repository\ArtworkRepository;
 use App\Repository\CategoryRepository;
@@ -20,7 +21,7 @@ use App\Service\I18n\UrlGenerator;
  * panier, le tunnel, le compte client, ni une page à chaîne de requête
  * (filtre de série, pagination) — toutes restent servies par PHP.
  */
-final class PageCatalog
+final class SitePageCatalog implements PageCatalog
 {
     /** Garde-fou : au-delà, les actus les plus anciennes restent dynamiques. */
     private const MAX_POSTS = 1000;

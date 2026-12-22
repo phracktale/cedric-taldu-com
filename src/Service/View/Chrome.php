@@ -24,7 +24,7 @@ use App\Repository\CartRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\PostRepository;
 use App\Repository\SettingRepository;
-use App\Service\StaticSite\Generator;
+use APress\Core\StaticSite\Generator;
 
 /**
  * Contexte commun a toutes les pages publiques.

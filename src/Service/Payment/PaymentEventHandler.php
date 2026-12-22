@@ -15,7 +15,7 @@ use App\Repository\StockRepository;
 use App\Repository\StripeEventRepository;
 use App\Domain\Catalog\StockMode;
 use App\Service\Fulfillment\FulfillmentService;
-use App\Service\StaticSite\Invalidator;
+use APress\Core\StaticSite\Invalidator;
 use App\Service\Mail\OrderMailer;
 use DateTimeImmutable;
 use PDO;

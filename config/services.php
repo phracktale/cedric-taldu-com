@@ -188,13 +188,13 @@ use App\Http\Controller\Front\SitemapController;
 use App\Http\Controller\Front\DocumentController;
 use App\Service\Media\DocumentStore;
 use App\Http\Controller\Front\StateController;
-use App\Service\StaticSite\FileInvalidator;
-use App\Service\StaticSite\GenerationStore;
-use App\Service\StaticSite\Generator;
-use App\Service\StaticSite\Invalidator;
-use App\Service\StaticSite\PageAnalyzer;
-use App\Service\StaticSite\PageCatalog;
-use App\Service\StaticSite\StaticDirectory;
+use APress\Core\StaticSite\FileInvalidator;
+use APress\Core\StaticSite\GenerationStore;
+use APress\Core\StaticSite\Generator;
+use APress\Core\StaticSite\Invalidator;
+use APress\Core\StaticSite\PageAnalyzer;
+use APress\Core\StaticSite\PageCatalog;
+use APress\Core\StaticSite\StaticDirectory;
 use App\Service\Seo\StructuredData;
 use App\Service\Seo\SlugHistory;
 use App\Http\Controller\Admin\PostController as AdminPostController;
@@ -208,6 +208,8 @@ use App\Service\Shipping\BanGeocoder;
 use App\Service\Shipping\CarrierRegistry;
 use App\Service\Shipping\ColissimoCarrier;
 use App\Service\Shipping\Geocoder;
+use App\Service\StaticSite\SettingsGenerationStore;
+use App\Service\StaticSite\SitePageCatalog;
 use App\Service\View\Chrome;
 use App\Service\View\CtaLinker;
 use App\Service\View\MenuRenderer;
@@ -1306,7 +1308,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     $container->set(StaticDirectory::class, static fn (): StaticDirectory => new StaticDirectory(
         $staticDir !== '' ? $staticDir : $rootPath . '/public/static/site',
     ));
-    $container->set(GenerationStore::class, static fn (Container $c): GenerationStore => new GenerationStore(
+    $container->set(GenerationStore::class, static fn (Container $c): GenerationStore => new SettingsGenerationStore(
         $c->get(SettingRepository::class),
         $c->get(SettingsAdminRepository::class),
     ));
@@ -1315,7 +1317,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(GenerationStore::class),
         $c->get(ClockInterface::class),
     ));
-    $container->set(PageCatalog::class, static fn (Container $c): PageCatalog => new PageCatalog(
+    $container->set(PageCatalog::class, static fn (Container $c): PageCatalog => new SitePageCatalog(
         $c->get(UrlGenerator::class),
         $c->get(CategoryRepository::class),
         $c->get(ArtworkRepository::class),

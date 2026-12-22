@@ -7,7 +7,7 @@ namespace App\Http\Controller\Admin;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Service\StaticSite\Generator;
+use APress\Core\StaticSite\Generator;
 use App\Service\View\AdminChrome;
 
 /**
