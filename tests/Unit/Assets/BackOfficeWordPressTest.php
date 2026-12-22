@@ -95,7 +95,7 @@ final class BackOfficeWordPressTest extends TestCase
 
         // Barre et menu ne s'écrivent plus ici : le cœur A-Press (0.17) les
         // porte, pour ses écrans comme pour ceux du site.
-        $this->assertStringContainsString("$partial('admin/cadre'", $layout);
+        $this->assertStringContainsString('$partial(\'admin/cadre\'', $layout);
         $this->assertStringNotContainsString('id="wpadminbar"', $layout);
         $this->assertStringNotContainsString('id="adminmenu"', $layout);
     }
