@@ -28,9 +28,9 @@ declare(strict_types=1);
 
 use APress\Core\Database;
 use APress\Core\Env;
-use App\Domain\Admin\Role;
-use App\Repository\UserRepository;
-use App\Service\Auth\PasswordHasher;
+use APress\Core\Admin\Role;
+use APress\Core\Repository\UserRepository;
+use APress\Core\Auth\PasswordHasher;
 
 $root = dirname(__DIR__);
 
