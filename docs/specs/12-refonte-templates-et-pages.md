@@ -182,7 +182,7 @@ extensions, est rendu façon WordPress, et plus aucune règle CSS du back-office
 vient de la palette du site.
 
 ### Lot T1 — Le moteur de composition remonte dans le cœur, et devient extensible
-`feature/composition-dans-le-coeur` · cœur **0.18.0**
+`feature/composition-dans-le-coeur` · cœur **0.19.0**
 
 `Block`, `BlockSanitizer`, `BlockPlacement`, `PlacedBlocks` et leurs tests passent
 dans `APress\Core\Composition`. `BlockCatalog` devient `BlockRegistry`, alimenté
@@ -194,7 +194,7 @@ un type de bloc enregistré hors du cœur apparaît dans la palette et survit à
 l'assainissement.
 
 ### Lot T2 — Les templates deviennent des entités
-`feature/templates-entites` · cœur **0.19.0**
+`feature/templates-entites` · cœur **0.20.0**
 
 Table `templates`, entité, énumération, dépôt PDO. Création, édition, archivage,
 restauration, suppression. Les quatre templates livrées, protégées. L'écran
@@ -205,7 +205,7 @@ template archivée n'apparaît plus au choix et n'est plus modifiable, et aucune
 quatre templates d'origine ne peut être archivée ni supprimée.
 
 ### Lot T3 — Structures, réutilisation, illustrations
-`feature/structures-et-illustrations` · cœur **0.20.0**
+`feature/structures-et-illustrations` · cœur **0.21.0**
 
 Catégorie `structure`, imbrication bornée, cellules accueillant sections,
 structures et blocs. Suppression de la section « Blocs ». Illustrations SVG
@@ -217,7 +217,7 @@ une cellule, chaque élément de la palette et de la composition porte son nom e
 son illustration, et seules les sections de champ restent uniques.
 
 ### Lot T4 — Le type de page et la copie de template
-`feature/pages-typees` · cœur **0.21.0** + site
+`feature/pages-typees` · cœur **0.22.0** + site
 
 Colonnes `page_type`, `template_id`, `parent_id`, `position` sur `pages`. Choix du
 type et de la template sur une page. Copie complète à l'application. Réécriture
@@ -257,28 +257,21 @@ Il vient en dernier, après que le schéma est en place et éprouvé.
    `Paramètres › Templates` ne liste que des templates de page. La boutique n'est
    pas touchée au-delà de ce déplacement d'écran.
 
-## 8. Le générateur statique doit remonter dans le cœur
+## 8. Le générateur statique est dans le cœur (fait, 0.18.0)
 
-`App\Service\StaticSite` est le produit même décrit au §1, et vit pourtant dans le
-site. Ce n'est pas un choix d'architecture : le générateur est né le **2026-09-25**
-(`bf0db09`), le paquet `a-press/core` est arrivé dans le site le **2026-11-13**
-(`e6522c7`). Il a sept semaines d'avance sur sa destination, et le refactor du 13
-novembre (`342feba`) n'a sorti que le noyau HTTP.
+Né dans le site avant l'existence du paquet `a-press/core`, le générateur vit
+depuis le cœur **0.18.0** dans `APress\Core\StaticSite`. Le site n'en garde que ce
+que lui seul connaît, derrière trois interfaces :
 
-En l'état il ne peut pas compiler dans le cœur : la règle testée du dépôt A-Press
-veut que « le cœur ne référence jamais le namespace `App\` d'un site », et le
-générateur en a onze références. Mais la répartition est favorable :
-
-| Classe | Références `App\` | Verdict |
+| Interface du cœur | Implémentation du site | Rôle |
 | --- | --- | --- |
-| `Invalidator`, `FileInvalidator`, `PageAnalyzer`, `StaticDirectory`, `StaticPath` | 0 | Déplaçables telles quelles |
-| `Generator` | 1 — `SecurityHeaders` | Le cœur a déjà la sienne (39 lignes contre 126) : surcharge à réconcilier |
-| `GenerationState`, `PageMetrics` | 1 — `EcoIndex` | EcoIndex est déjà une extension : la dépendance doit devenir un point d'accroche |
-| `GenerationStore` | 2 — dépôts de réglages | Concept générique : une interface dans le cœur |
-| `PageCatalog` | 6 — dépôts et `UrlGenerator` | **Reste dans le site**, et c'est normal : seul le site connaît ses galeries, ses œuvres et ses actus. Devient une interface du cœur, comme `Renderer` |
+| `PageCatalog` | `App\Service\StaticSite\SitePageCatalog` | galeries, œuvres, actus et pages à rendre |
+| `GenerationStore` | `App\Service\StaticSite\SettingsGenerationStore` | état gardé dans le réglage `static.generation`, lu sans cache |
+| `StaticHeaders` | `App\Http\Middleware\SecurityHeaders` | mêmes règles de sécurité que PHP, style autorisé par empreinte |
 
-Cinq classes sur dix sont prêtes, trois ne tiennent qu'à un `use`, et la seule
-vraiment site-spécifique est celle qui doit l'être.
+`StaticInvalidation` reste dans le site : elle nomme ses routes d'écriture.
 
-Ce déplacement est **indépendant** de la refonte des templates : il peut se faire
-avant, après, ou en parallèle. Il n'est pas chiffré ici.
+**Écart avec le plan initial.** EcoIndex devait devenir un point d'accroche, au motif
+que c'est déjà une extension. Or l'extension `ecoindex` enregistre des mesures faites
+ailleurs, par un navigateur ; elle ne contient pas la formule. La formule est un calcul
+pur, sans dépendance : elle accompagne donc le générateur, qui note chaque page écrite.
