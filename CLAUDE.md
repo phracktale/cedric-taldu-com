@@ -32,6 +32,7 @@ Site de l'artiste plasticien Cédric Taldu (Amiens) : présentation des œuvres,
 | [docs/specs/07-tests-tdd.md](docs/specs/07-tests-tdd.md) | Protocole TDD, pyramide, tests de sécurité automatisés |
 | [docs/specs/08-lots.md](docs/specs/08-lots.md) | Découpage en lots livrables et ordre d'implémentation |
 | [docs/specs/09-environnements-deploiement.md](docs/specs/09-environnements-deploiement.md) | Homelab, Thor, préfixe de chemin, Docker, déploiement |
+| [docs/specs/13-a-press-cms-complet.md](docs/specs/13-a-press-cms-complet.md) | Plan : passage du métier dans A-Press (cœur et extensions), validé le 2026-12-22 |
 
 Les maquettes HTML de référence sont dans [maquette/](maquette/) : `index.html`,
 `boutique-encres.html`, `boutique-fiche-oeuvre.html`. Elles définissent le design system
