@@ -147,6 +147,15 @@ final class CheckoutController
         // mesurée côté serveur ; une adresse qu'on ne sait pas situer est refusée.
         if ($method === ShippingMethod::Pickup && $checkoutRequest->shippingAddress !== null) {
             $zone = HandDeliveryZone::fromSetting($this->settings->json(HandDeliveryZone::SETTING));
+
+            if (!$zone->isConfigured()) {
+                return $this->rejectForm(
+                    $request,
+                    $locale,
+                    'La remise en main propre n’est pas proposée. Choisissez l’expédition.',
+                );
+            }
+
             $point = $this->geocoder->locate($checkoutRequest->shippingAddress);
 
             if ($point === null) {
@@ -303,6 +312,7 @@ final class CheckoutController
         $totalShipping = $quote->price === null ? null : $valuation->subtotal->plus($quote->price);
 
         [$deliveryFrom, $deliveryTo] = DeliveryEstimate::range(new DateTimeImmutable());
+        $zone = HandDeliveryZone::fromSetting($this->settings->json(HandDeliveryZone::SETTING));
 
         return [
             ...$this->chrome->base($request, $locale),
@@ -320,11 +330,11 @@ final class CheckoutController
             // panier : Prodigi l'expédie, elle ne peut pas être retirée.
             // Retours du 2026-09-25 : remise en main propre seulement avec une
             // édition rehaussée, et jamais avec un tirage expédié par le prestataire.
-            'pickupAllowed' => !self::hasPrintOnDemand($valuation) && array_filter(
+            'pickupAllowed' => $zone->isConfigured() && !self::hasPrintOnDemand($valuation) && array_filter(
                 $valuation->lines,
                 static fn ($line): bool => $line->item->isHandFinished(),
             ) !== [],
-            'handDelivery' => $this->handDelivery(),
+            'handDelivery' => ['place' => $zone->placeName, 'radius' => $zone->radiusKm],
             'carrierName' => $this->carriers->default()->name(),
             // Œuvre hors gabarit au panier : livraison sur rendez-vous uniquement.
             'oversized' => array_filter(
@@ -356,16 +366,6 @@ final class CheckoutController
             'quoteItems' => array_map(static fn ($line): string => $line->item->label, $lines),
             'quoteContactUrl' => $first === null ? $contact : $contact . '?oeuvre=' . rawurlencode($first->slug($locale)->value),
         ];
-    }
-
-    /**
-     * @return array{place: string, radius: int}
-     */
-    private function handDelivery(): array
-    {
-        $zone = HandDeliveryZone::fromSetting($this->settings->json(HandDeliveryZone::SETTING));
-
-        return ['place' => $zone->placeName, 'radius' => $zone->radiusKm];
     }
 
     private static function hasPrintOnDemand(CartValuation $valuation): bool

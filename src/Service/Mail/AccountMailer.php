@@ -31,7 +31,7 @@ final class AccountMailer
             subject: $subject,
             html: $this->view->render('emails/customer-login', $data, layout: 'layouts/email'),
             text: trim(html_entity_decode(strip_tags($this->view->render('emails/customer-login', $data)), ENT_QUOTES)),
-            replyTo: $this->artistEmail,
+            replyTo: $this->artistEmail === '' ? null : $this->artistEmail,
         ));
     }
 

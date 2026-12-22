@@ -136,6 +136,24 @@ réglages du site par une migration.
 **Fait quand** : un test refuse « Taldu » et « Amiens » dans `src/`, `config/` et
 `templates/`, et une base vide affiche un site sans nom d'artiste.
 
+**Livré le 2026-12-22**, avec six précisions :
+
+- La migration `0038` écrit les anciennes valeurs dans les réglages d'un site en service
+  (il a au moins un compte). Une installation neuve ne reçoit rien, et perd le vendeur et les
+  CGV posés par les migrations `0019` et `0009`.
+- Sans zone réglée, la remise en main propre n'est plus proposée ni acceptée. La carte montre
+  la France entière.
+- `SiteContact` donne nom et adresses des e-mails : l'environnement d'abord, puis Facturation
+  et Global. Sans adresse, le message à l'artiste échoue et se journalise ; ceux des clients
+  partent quand même.
+- Le thème de repli est `APP_THEME`, sinon le premier thème complet de `themes/front`. Chaque
+  thème charge sa propre feuille de style.
+- Les PDF des CGV sont le réglage `shop.terms_pdf`, sans écran d'administration. Un autre
+  artiste dépose son PDF sur la page des CGV.
+- Restent au nom de Cédric, hors du code applicatif : `bin/seed.php` (démonstration),
+  `robots.txt`, la configuration Docker et les anciennes migrations. Ils partent aux lots
+  A6 et A7.
+
 ### Lot A1 — Socle partagé et adoption des tables
 `feature/coeur-socle`
 

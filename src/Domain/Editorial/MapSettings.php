@@ -16,10 +16,10 @@ final class MapSettings
 {
     public const SETTING = 'map';
 
-    /** Amiens, à défaut de réglage. */
-    private const DEFAULT_LAT = 49.8941;
-    private const DEFAULT_LNG = 2.2958;
-    private const DEFAULT_ZOOM = 12;
+    /** La France entière, à défaut de réglage. */
+    private const DEFAULT_LAT = 46.6;
+    private const DEFAULT_LNG = 2.5;
+    private const DEFAULT_ZOOM = 5;
 
     public const MAX_MARKERS = 50;
 

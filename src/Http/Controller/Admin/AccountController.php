@@ -127,7 +127,7 @@ final class AccountController
     {
         $host = parse_url($this->config->url, PHP_URL_HOST);
 
-        return is_string($host) ? $host : 'cedrictaldu.com';
+        return is_string($host) ? $host : 'A-Press';
     }
 
     private function currentUser(): \APress\Core\Admin\AdminUser

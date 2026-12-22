@@ -45,7 +45,7 @@ final class Post
     ) {
     }
 
-    /** Adresse du lieu sur une ligne : « 10 allée des Tennis, 80000 Amiens ». */
+    /** Adresse du lieu sur une ligne : « 10 allée des Tennis, 59000 Lille ». */
     public function eventAddressLine(): ?string
     {
         $ville = trim(($this->eventPostalCode ?? '') . ' ' . ($this->eventCity ?? ''));

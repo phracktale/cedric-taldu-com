@@ -30,6 +30,7 @@ services:
       APP_BASE_PATH: ${APP_BASE_PATH:-/cedric-taldu}
       APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE:-fr}
       APP_LOCALES: ${APP_LOCALES:-fr,en}
+      APP_THEME: ${APP_THEME:-}
       # Vide en local, ou aucun proxy n'est devant Apache.
       # Sur Thor : 192.168.1.195, l'adresse de Heimdall.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
@@ -63,6 +64,8 @@ services:
       MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-}
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-commandes@cedrictaldu.com}
       MAIL_FROM_NAME: "${MAIL_FROM_NAME:-Cédric Taldu}"
+      ARTIST_EMAIL: ${ARTIST_EMAIL:-}
+      ARTIST_NAME: "${ARTIST_NAME:-}"
       # Impression à la demande (Prodigi) : mêmes contraintes que Stripe — les
       # secrets passent par l'environnement, pas par le .env (www-data ne le lit pas).
       PRODIGI_ENV: ${PRODIGI_ENV:-sandbox}

@@ -21,7 +21,7 @@ use App\Service\Fulfillment\ReproductionShipping;
  * Le port total est la SOMME des deux. Une pièce sur devis (zone/poids hors
  * barème) met tout le panier en « sur devis » : on ne compose pas un total qu'on
  * ne connaît pas. La remise en main propre est refusée dès qu'une reproduction
- * est présente — Prodigi l'expédie, elle ne peut pas être retirée à Amiens.
+ * est présente — Prodigi l'expédie, elle ne peut pas être retirée à l'atelier.
  *
  * Le calcul est fait côté serveur, exclusivement (03-boutique §8.1).
  */
