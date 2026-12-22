@@ -28,20 +28,21 @@ $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $chemin = is_string($data['chemin'] ?? null) ? $data['chemin'] : '';
 $utilisateur = ($data['utilisateur'] ?? null) instanceof AdminUser ? $data['utilisateur'] : null;
 $site = ($data['site'] ?? null) instanceof SiteIdentity ? $data['site'] : SiteIdentity::fromStored([]);
+$siteNom = $site->name !== '' ? $site->name : 'Mon site';
 
 /** @var list<array{chemin: string, libelle: string, groupe?: string}> $menuExtensions */
 $menuExtensions = is_array($data['menuExtensions'] ?? null) ? $data['menuExtensions'] : [];
 ?>
 <?= $partial('admin/cadre', [
     'titre' => is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration',
-    'siteNom' => $site->name,
+    'siteNom' => $siteNom,
     // Le cadre en dernier : ses règles ont le dernier mot sur l'habillage.
     'feuilles' => [$url->asset('css/admin.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
     'script' => $url->asset('js/admin.js'),
     'nonce' => $data['nonce'] ?? '',
     'base' => $base,
     'classe' => 'admin',
-    'accueil' => ['url' => $base . '/admin', 'libelle' => $site->name, 'courant' => $chemin === '/admin'],
+    'accueil' => ['url' => $base . '/admin', 'libelle' => $siteNom, 'courant' => $chemin === '/admin'],
     'siteUrl' => $url->route('home', ['locale' => 'fr']),
     'env' => ($data['isProduction'] ?? true) === false ? ($data['env'] ?? '') : '',
     'compte' => $utilisateur === null ? null : [

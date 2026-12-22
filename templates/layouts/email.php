@@ -40,7 +40,7 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <div style="max-width:600px;margin:0 auto;background:#fffdfa;padding:32px;border:1px solid #e4e0d8;">
 <?= $content ?>
 <p style="margin-top:32px;padding-top:16px;border-top:1px solid #e4e0d8;font-size:13px;color:#6b655c;">
-<?= e($site->name) ?><?php if ($site->city !== '') : ?> — <?= e($site->city) ?><?php endif; ?>
+<?= e($site->name) ?><?php if ($site->name !== '' && $site->city !== '') : ?> — <?php endif; ?><?php if ($site->city !== '') : ?><?= e($site->city) ?><?php endif; ?>
 </p>
 </div>
 </body>

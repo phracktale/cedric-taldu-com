@@ -19,9 +19,9 @@ use App\Service\View\SiteIdentityProvider;
 final class StructuredData
 {
     /**
-     * @param SiteIdentityProvider|null $site identité de Paramètres › Global ; sans elle, l'identité par défaut
+     * @param SiteIdentityProvider|SiteIdentity $site identité de Paramètres › Global
      */
-    public function __construct(private readonly ?SiteIdentityProvider $site = null)
+    public function __construct(private readonly SiteIdentityProvider|SiteIdentity $site)
     {
     }
 
@@ -33,13 +33,36 @@ final class StructuredData
 
     private function identity(): SiteIdentity
     {
-        return $this->site?->get() ?? SiteIdentity::fromStored([]);
+        return $this->site instanceof SiteIdentity ? $this->site : $this->site->get();
+    }
+
+    /**
+     * L'artiste, ou rien tant que le site n'a pas de nom : une personne sans
+     * nom est une donnée structurée invalide.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function artist(?string $url = null): ?array
+    {
+        $name = $this->identity()->name;
+
+        return $name === '' ? null : self::withoutNulls(['@type' => 'Person', 'name' => $name, 'url' => $url]);
+    }
+
+    /**
+     * Accueil : l'artiste et son site. Vide sans nom d'artiste.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function home(string $url): array
+    {
+        return $this->identity()->name === '' ? [] : [$this->person($url), $this->website($url)];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function person(string $url): array
+    private function person(string $url): array
     {
         return [
             '@context' => 'https://schema.org',
@@ -60,7 +83,7 @@ final class StructuredData
     /**
      * @return array<string, mixed>
      */
-    public function website(string $url): array
+    private function website(string $url): array
     {
         return [
             '@context' => 'https://schema.org',
@@ -107,11 +130,7 @@ final class StructuredData
         $visual = self::withoutNulls([
             '@type' => 'VisualArtwork',
             'name' => $p['name'],
-            'creator' => self::withoutNulls([
-                '@type' => 'Person',
-                'name' => $this->identity()->name,
-                'url' => $p['creatorUrl'] ?? null,
-            ]),
+            'creator' => $this->artist($p['creatorUrl'] ?? null),
             'dateCreated' => ($p['year'] ?? null) === null ? null : (string) $p['year'],
             'artform' => $p['artform'] ?? null,
             'artMedium' => $p['artMedium'] ?? null,
@@ -127,7 +146,7 @@ final class StructuredData
             'description' => $p['description'] ?? null,
             'url' => $p['url'],
             'image' => $p['image'] ?? null,
-            'brand' => ['@type' => 'Person', 'name' => $this->identity()->name],
+            'brand' => $this->artist(),
             'material' => $p['material'] ?? null,
             'subjectOf' => $visual,
             'offers' => ($p['priceDecimal'] ?? null) === null ? null : [
@@ -191,7 +210,7 @@ final class StructuredData
                 'headline' => $p['name'],
                 'name' => $p['name'],
                 'url' => $p['url'],
-                'author' => ['@type' => 'Person', 'name' => $this->identity()->name],
+                'author' => $this->artist(),
                 'datePublished' => $p['datePublished'] ?? null,
                 'description' => $p['description'] ?? null,
                 'image' => $p['image'] ?? null,
@@ -210,11 +229,7 @@ final class StructuredData
             'location' => self::place($p),
             'description' => $p['eventDescription'] ?? $p['description'] ?? null,
             'image' => $p['image'] ?? null,
-            'performer' => self::withoutNulls([
-                '@type' => 'Person',
-                'name' => $this->identity()->name,
-                'url' => $p['performerUrl'] ?? null,
-            ]),
+            'performer' => $this->artist($p['performerUrl'] ?? null),
             'organizer' => ($p['organizerName'] ?? null) === null ? null : self::withoutNulls([
                 '@type' => 'Organization',
                 'name' => $p['organizerName'],

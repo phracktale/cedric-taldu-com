@@ -23,6 +23,7 @@ $locale = $data['locale'];
 $page = $data['page'];
 /** @var Media|null $cover image de couverture téléversée en back-office */
 $cover = $data['cover'] ?? null;
+$cgvPdf = ($data['termsPdf'] ?? null) instanceof App\Domain\Editorial\TermsPdf ? $data['termsPdf']->path($locale) : null;
 ?>
 <?php // Document déposé en back-office (livret…), sinon la version PDF des CGV. ?>
 <?php if ($page->hasAttachment()) : ?>
@@ -32,10 +33,10 @@ $cover = $data['cover'] ?? null;
     <?php if ($page->code === 'booklet') : ?><?= $t('page.download_booklet') ?><?php elseif ($page->code === 'terms') : ?><?= $t('page.download_pdf') ?><?php else : ?><?= $t('page.download_document') ?><?php endif; ?>
   </a>
 </p>
-<?php elseif ($page->code === 'terms') : ?>
+<?php elseif ($page->code === 'terms' && $cgvPdf !== null) : ?>
 <p class="page-pdf">
   <a class="btn btn-vide" target="_blank" rel="noopener"
-     href="<?= attr($url->asset('documents/cgv-cedric-taldu-' . $locale->value . '.pdf')) ?>">
+     href="<?= attr($url->asset($cgvPdf)) ?>">
     <?= $t('page.download_pdf') ?>
   </a>
 </p>

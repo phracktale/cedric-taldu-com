@@ -11,22 +11,27 @@ use PHPUnit\Framework\TestCase;
 /**
  * Paramètres › Global (retours du 2026-09-25) : l'identité du site — nom de
  * l'artiste, accroche, métier, ville, réseaux — n'est plus écrite en dur. Sans
- * réglage, ce sont les valeurs historiques du site de Cédric Taldu.
+ * réglage, elle est vide (lot A0).
  */
 final class SiteIdentityTest extends TestCase
 {
-    public function test_sans_reglage_l_identite_historique(): void
+    public function test_sans_reglage_le_site_n_a_pas_de_nom(): void
     {
         $site = SiteIdentity::fromStored([]);
 
-        $this->assertSame('Cédric Taldu', $site->name);
-        $this->assertSame('artiste plasticien — Amiens', $site->tagline(Locale::Fr));
-        $this->assertSame('visual artist — Amiens, France', $site->tagline(Locale::En));
-        $this->assertSame('Artiste plasticien, Amiens, Hauts-de-France', $site->role(Locale::Fr));
-        $this->assertSame('Amiens', $site->city);
-        $this->assertSame(2025, $site->since);
-        $this->assertSame('Cédric Taldu | Artiste peintre et dessinateur à Amiens', $site->homeTitle(Locale::Fr));
+        $this->assertSame('', $site->name);
+        $this->assertSame('', $site->tagline(Locale::Fr));
+        $this->assertSame('', $site->role(Locale::En));
+        $this->assertSame('', $site->jobTitle());
+        $this->assertSame('', $site->city);
+        $this->assertSame((int) date('Y'), $site->since);
+        $this->assertSame('', $site->homeTitle(Locale::Fr));
         $this->assertSame([], $site->socialLinks());
+    }
+
+    public function test_un_metier_sans_nom_fait_un_titre_sans_separateur(): void
+    {
+        $this->assertSame('Peintre', SiteIdentity::fromStored(['role' => ['fr' => 'Peintre']])->homeTitle(Locale::Fr));
     }
 
     public function test_la_saisie_complete_l_identite(): void

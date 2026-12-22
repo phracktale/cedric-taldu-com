@@ -7,6 +7,7 @@ namespace Tests\Functional;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Factory\MediaFactory;
 use Tests\Support\FunctionalTestCase;
+use Tests\Support\SiteDeTest;
 
 /**
  * Pages éditoriales à code fixe (02-front §6).
@@ -150,6 +151,7 @@ final class PagesTest extends FunctionalTestCase
     {
         // Migration 0009 : le corps n'est plus un texte d'attente mais les CGV
         // complètes. On vérifie quelques ancres réparties dans le document.
+        SiteDeTest::installerLesCgv($this->pdo);
         $corps = $this->get('/cedric-taldu/fr/conditions-generales-de-vente')->body;
 
         $this->assertStringContainsString('Article 1', $corps);
@@ -160,6 +162,7 @@ final class PagesTest extends FunctionalTestCase
 
     public function test_la_page_cgv_est_traduite_en_anglais(): void
     {
+        SiteDeTest::installerLesCgv($this->pdo);
         $corps = $this->get('/cedric-taldu/en/terms')->body;
 
         $this->assertStringContainsString('Right of withdrawal', $corps);

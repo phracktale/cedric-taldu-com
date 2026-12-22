@@ -148,16 +148,17 @@ final class Artwork
 
     /**
      * Description de produit pour Google (retours Search Console du
-     * 2026-10-26) : « Autoportrait, huile sur toile de Cédric Taldu, 1998.
+     * 2026-10-26) : « Autoportrait, huile sur toile de Marie Dupont, 1998.
      * Œuvre originale, pièce unique, signée, avec certificat d’authenticité. »
      */
     public function productDescription(Locale $locale, string $artist): string
     {
         $fr = $locale === Locale::Fr;
         $matiere = Technique::resolve($this->technique)?->inline($locale) ?? $this->technique;
-        $auteur = $matiere === null || $matiere === ''
-            ? ($fr ? 'œuvre de ' : 'artwork by ') . $artist
-            : $matiere . ($fr ? ' de ' : ' by ') . $artist;
+        $auteur = $matiere === null || $matiere === '' ? ($fr ? 'œuvre' : 'artwork') : $matiere;
+        if ($artist !== '') {
+            $auteur .= ($fr ? ' de ' : ' by ') . $artist;
+        }
 
         $phrase = $this->title($locale) . ', ' . $auteur
             . ($this->year === null ? '' : ', ' . $this->year) . '.';
@@ -211,7 +212,7 @@ final class Artwork
     {
         $translation = $this->translations->for($locale);
 
-        return $translation->metaTitle ?? $translation->title . ' — ' . $siteName;
+        return $translation->metaTitle ?? $translation->title . ($siteName === '' ? '' : ' — ' . $siteName);
     }
 
     public function metaDescription(Locale $locale): ?string

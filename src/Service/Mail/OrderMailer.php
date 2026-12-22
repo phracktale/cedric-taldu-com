@@ -77,7 +77,7 @@ final class OrderMailer
             html: $this->view->render($template, $data, layout: 'layouts/email'),
             text: self::toText($this->view->render($template, $data)),
             // L'acheteur repond a l'artiste, pas a une boite sans retour.
-            replyTo: $this->artistEmail,
+            replyTo: $this->artistEmail === '' ? null : $this->artistEmail,
         );
     }
 

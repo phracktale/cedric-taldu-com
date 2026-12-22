@@ -55,7 +55,7 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <header class="site-tete">
   <?php // Retours du 2026-09-25 : logo, compte, panier et langues sur une ligne ; menu sur la suivante. ?>
   <div class="nav nav-haut">
-    <a class="brand" href="<?= attr($url->route('home', ['locale' => $locale->value])) ?>"><?= e($site->name) ?><small><?= e($site->tagline($locale)) ?></small></a>
+    <a class="brand" href="<?= attr($url->route('home', ['locale' => $locale->value])) ?>"><?php if ($site->name === '') : ?><?= $t('nav.home') ?><?php else : ?><?= e($site->name) ?><?php endif; ?><small><?= e($site->tagline($locale)) ?></small></a>
 
     <div class="outils-entete">
     <?php // Accès au panier, présent sur tout le site. La pastille montre le

@@ -44,7 +44,7 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= e($titre) ?></title>
+<title><?php if ($titre === '') : ?><?= $t('nav.home') ?><?php else : ?><?= e($titre) ?><?php endif; ?></title>
 <?php if ($description !== null) : ?>
 <meta name="description" content="<?= attr($description) ?>">
 <?php endif; ?>
@@ -56,7 +56,9 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <?php endforeach; ?>
 <?php // Open Graph + Twitter : carte propre au partage d'une œuvre. ?>
 <meta property="og:type" content="<?= attr($ogType) ?>">
+<?php if ($site->name !== '') : ?>
 <meta property="og:site_name" content="<?= attr($site->name) ?>">
+<?php endif; ?>
 <meta property="og:locale" content="<?= attr($ogLocale) ?>">
 <meta property="og:title" content="<?= attr($titre) ?>">
 <?php if ($description !== null) : ?>

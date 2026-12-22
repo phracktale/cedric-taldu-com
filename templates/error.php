@@ -31,7 +31,7 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= e($titre) ?> — <?= e($site->name) ?></title>
+<title><?= e($titre) ?><?php if ($site->name !== '') : ?> — <?= e($site->name) ?><?php endif; ?></title>
 </head>
 <body>
 <main>

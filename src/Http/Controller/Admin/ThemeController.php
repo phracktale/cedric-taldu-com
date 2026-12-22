@@ -12,9 +12,9 @@ use APress\Core\SessionInterface;
 use APress\Core\Theme\ThemeRegistry;
 use APress\Core\Theme\ThemeType;
 use App\Repository\Admin\SettingsAdminRepository;
-use App\Repository\SettingRepository;
 use APress\Core\Auth\AdminSession;
 use App\Service\View\AdminChrome;
+use App\Service\View\FrontTheme;
 
 /**
  * Paramètres › Thèmes (A-Press, lot 4) : habillage du site public.
@@ -24,16 +24,13 @@ use App\Service\View\AdminChrome;
  */
 final class ThemeController
 {
-    public const SETTING = 'theme.front';
-    /** Thème livré avec le site, dont les gabarits servent aussi de repli. */
-    public const DEFAULT = 'cedrictaldu';
     private const MESSAGE = 'admin.themes.message';
 
     public function __construct(
         private readonly AdminChrome $chrome,
         private readonly AdminSession $session,
         private readonly ThemeRegistry $themes,
-        private readonly SettingRepository $settings,
+        private readonly FrontTheme $theme,
         private readonly SettingsAdminRepository $settingsAdmin,
         private readonly SessionInterface $flash,
     ) {
@@ -50,7 +47,7 @@ final class ThemeController
             'titre' => 'Thèmes',
             'themes' => $this->themes->all(ThemeType::Front),
             'erreurs' => $this->themes->errors(ThemeType::Front),
-            'actif' => self::active($this->settings, $this->themes),
+            'actif' => $this->theme->active(),
             'message' => $message,
         ]);
     }
@@ -69,22 +66,11 @@ final class ThemeController
             return RedirectResponse::to($request->basePath . '/admin/themes');
         }
 
-        $this->settingsAdmin->save(self::SETTING, ['name' => $name], $this->chrome->now());
+        $this->settingsAdmin->save(FrontTheme::SETTING, ['name' => $name], $this->chrome->now());
         $this->chrome->audit()->record($this->chrome->currentUserId(), 'theme.activate', $request, 'setting', null, ['theme' => $name]);
         $this->flash->set(self::MESSAGE, sprintf('Thème « %s » appliqué au site.', $theme->label));
 
         return RedirectResponse::to($request->basePath . '/admin/themes');
-    }
-
-    /**
-     * Nom du thème de façade actif : celui du réglage s'il est utilisable,
-     * sinon celui livré avec le site.
-     */
-    public static function active(SettingRepository $settings, ThemeRegistry $themes): string
-    {
-        $name = $settings->json(self::SETTING)['name'] ?? null;
-
-        return is_string($name) && $themes->find(ThemeType::Front, $name) !== null ? $name : self::DEFAULT;
     }
 
     private function authorize(): void

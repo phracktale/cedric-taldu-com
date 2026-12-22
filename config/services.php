@@ -29,7 +29,6 @@ use APress\Core\Migrator;
 use APress\Core\Repository\PdoExtensionStateStore;
 use APress\Core\Theme\TemplatePaths;
 use APress\Core\Theme\ThemeRegistry;
-use APress\Core\Theme\ThemeType;
 use APress\Core\Csrf;
 use APress\Core\Database;
 use APress\Core\Env;
@@ -66,6 +65,9 @@ use App\Http\Controller\Admin\GlobalController;
 use App\Http\Controller\Admin\ContentBlockController;
 use App\Repository\ContentBlockRepository;
 use App\Domain\Editorial\SiteIdentity;
+use App\Domain\Editorial\TermsPdf;
+use App\Service\Mail\SiteContact;
+use App\Service\View\FrontTheme;
 use App\Domain\Editorial\Theme;
 use App\Service\View\SiteIdentityProvider;
 use App\Repository\Admin\ShippingAdminRepository;
@@ -358,7 +360,15 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(LoggerInterface::class),
     ));
 
-    $container->set(View::class, static function (Container $c) use ($rootPath): View {
+    // Thème de repli du site public : APP_THEME, sinon le premier thème complet.
+    $themeDeRepli = FrontTheme::base($rootPath . '/themes/front', $env->getOptional('APP_THEME'));
+    $container->set(FrontTheme::class, static fn (Container $c): FrontTheme => new FrontTheme(
+        $c->get(SettingRepository::class),
+        $c->get(ThemeRegistry::class),
+        $themeDeRepli,
+    ));
+
+    $container->set(View::class, static function (Container $c) use ($rootPath, $themeDeRepli): View {
         // Gabarits en couches (A-Press, lot 4) : extensions actives, site, puis
         // thème livré avec le site. Ce dernier reste TOUJOURS en repli : un
         // thème disparu, incompatible ou partiel ne casse aucune page.
@@ -367,20 +377,17 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             new TemplatePaths([
                 ...$c->get(Hooks::class)->templateDirectories(),
                 $rootPath . '/templates',
-                $rootPath . '/themes/front/' . ThemeController::DEFAULT . '/templates',
+                $rootPath . '/themes/front/' . $themeDeRepli . '/templates',
                 // Cadre WordPress du back-office (admin/cadre), porté par le cœur.
                 $rootPath . '/vendor/a-press/core/templates',
             ]),
             $c->get(UrlGenerator::class),
             $c->get(Translator::class),
-            static function () use ($c): ?string {
-                $name = ThemeController::active($c->get(SettingRepository::class), $c->get(ThemeRegistry::class));
-
-                return $c->get(ThemeRegistry::class)->find(ThemeType::Front, $name)?->templatesDirectory();
-            },
+            static fn (): ?string => $c->get(FrontTheme::class)->templatesDirectory(),
         );
         // Identité du site (Paramètres › Global), commune à tous les gabarits.
         $view->share('site', static fn (): SiteIdentity => $c->get(SiteIdentityProvider::class)->get());
+        $view->share('termsPdf', static fn (): TermsPdf => TermsPdf::fromStored($c->get(SettingRepository::class)->json(TermsPdf::SETTING)));
         // Vignettes nettes (2026-09-30) : le facteur de zoom entre dans le choix des fichiers.
         // Boutique active (extension A-Press, lot 3) : sans elle, aucun lien
         // vers le panier ou l'espace client, aucun formulaire d'achat.
@@ -811,28 +818,34 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     // Courrier sortant. En preprod, MailHog capture tout : ni chiffrement ni
     // authentification (MAIL_USERNAME et MAIL_ENCRYPTION vides).
-    $container->set(MailerInterface::class, static fn (): MailerInterface => new SmtpMailer(
+    $container->set(MailerInterface::class, static fn (Container $c): MailerInterface => new SmtpMailer(
         $env->getOptional('MAIL_HOST', '127.0.0.1') ?? '127.0.0.1',
         (int) ($env->getOptional('MAIL_PORT', '1025') ?? '1025'),
         $env->getOptional('MAIL_USERNAME', '') ?? '',
         $env->getOptional('MAIL_PASSWORD', '') ?? '',
-        $env->getOptional('MAIL_FROM_ADDRESS', 'commandes@cedrictaldu.com') ?? 'commandes@cedrictaldu.com',
-        $env->getOptional('MAIL_FROM_NAME', 'Cédric Taldu') ?? 'Cédric Taldu',
+        $c->get(SiteContact::class)->senderAddress(),
+        $c->get(SiteContact::class)->senderName(),
         $env->getOptional('MAIL_ENCRYPTION', '') ?? '',
+    ));
+
+    $container->set(SiteContact::class, static fn (Container $c): SiteContact => new SiteContact(
+        $env,
+        $c->get(SettingRepository::class),
+        $c->get(SiteIdentityProvider::class),
     ));
 
     $container->set(OrderMailer::class, static fn (Container $c): OrderMailer => new OrderMailer(
         $c->get(View::class),
         $c->get(MailerInterface::class),
-        $env->getOptional('ARTIST_EMAIL', 'contact@cedrictaldu.com') ?? 'contact@cedrictaldu.com',
-        $env->getOptional('ARTIST_NAME', 'Cédric Taldu') ?? 'Cédric Taldu',
+        $c->get(SiteContact::class)->email(),
+        $c->get(SiteContact::class)->name(),
     ));
 
     $container->set(ContactMailer::class, static fn (Container $c): ContactMailer => new ContactMailer(
         $c->get(View::class),
         $c->get(MailerInterface::class),
-        $env->getOptional('ARTIST_EMAIL', 'contact@cedrictaldu.com') ?? 'contact@cedrictaldu.com',
-        $env->getOptional('ARTIST_NAME', 'Cédric Taldu') ?? 'Cédric Taldu',
+        $c->get(SiteContact::class)->email(),
+        $c->get(SiteContact::class)->name(),
     ));
 
     $container->set(PaymentEventHandler::class, static fn (Container $c): PaymentEventHandler
@@ -1262,14 +1275,14 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     $container->set(AccountMailer::class, static fn (Container $c): AccountMailer => new AccountMailer(
         $c->get(View::class),
         $c->get(MailerInterface::class),
-        $env->getOptional('ARTIST_EMAIL', 'contact@cedrictaldu.com') ?? 'contact@cedrictaldu.com',
+        $c->get(SiteContact::class)->email(),
     ));
     // Factures PDF (revue du 2026-09-24).
     $container->set(InvoiceDownload::class, static fn (Container $c): InvoiceDownload => new InvoiceDownload(
         new InvoiceRenderer(),
         $c->get(SettingRepository::class),
-        $env->getOptional('ARTIST_NAME', 'Cédric Taldu') ?? 'Cédric Taldu',
-        $env->getOptional('ARTIST_EMAIL', 'contact@cedrictaldu.com') ?? 'contact@cedrictaldu.com',
+        $c->get(SiteContact::class)->name(),
+        $c->get(SiteContact::class)->email(),
     ));
     $container->set(BillingController::class, static fn (Container $c): BillingController => new BillingController(
         $c->get(AdminChrome::class),
@@ -1307,7 +1320,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             $c->get(AdminChrome::class),
             $c->get(AdminSession::class),
             $c->get(ThemeRegistry::class),
-            $c->get(SettingRepository::class),
+            $c->get(FrontTheme::class),
             $c->get(SettingsAdminRepository::class),
             $c->get(SessionInterface::class),
         ));

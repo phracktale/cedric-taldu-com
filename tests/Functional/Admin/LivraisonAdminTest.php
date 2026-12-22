@@ -56,7 +56,7 @@ final class LivraisonAdminTest extends AdminTestCase
         $reponse = $this->postAvecJeton(self::ADMIN, ['lieu' => 'Nulle part', 'adresse' => 'x', 'code_postal' => '00000', 'rayon' => '20']);
 
         $this->assertSame(422, $reponse->status);
-        $this->assertNull($this->valeur("SELECT value FROM settings WHERE `key` = 'shipping.hand_delivery'"));
+        $this->assertStringContainsString('Amiens', (string) $this->valeur("SELECT value FROM settings WHERE `key` = 'shipping.hand_delivery'"));
     }
 
     public function test_l_enregistrement_sans_jeton_csrf_est_refuse(): void

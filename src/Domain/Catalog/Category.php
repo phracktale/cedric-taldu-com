@@ -79,6 +79,6 @@ final class Category
     {
         $translation = $this->translations->for($locale);
 
-        return $translation->metaTitle ?? $translation->title . ' — ' . $siteName;
+        return $translation->metaTitle ?? $translation->title . ($siteName === '' ? '' : ' — ' . $siteName);
     }
 }

@@ -36,7 +36,7 @@ $transporteurs = is_array($data['transporteurs'] ?? null) ? $data['transporteurs
             <p class="champ-aide">
                 Vous vous déplacez jusqu’à l’acheteur, frais de déplacement offerts, dans ce rayon
                 autour de l’atelier. Au-delà, l’œuvre est expédiée. Actuellement :
-                <?= e((string) $zone->radiusKm) ?> km autour de <?= e($zone->placeName) ?>.
+                <?php if ($zone->isConfigured()) : ?><?= e((string) $zone->radiusKm) ?> km autour de <?= e($zone->placeName) ?>.<?php else : ?>non proposée, faute d’adresse.<?php endif; ?>
             </p>
             <p class="champ">
                 <label for="adresse">Adresse de l’atelier</label>

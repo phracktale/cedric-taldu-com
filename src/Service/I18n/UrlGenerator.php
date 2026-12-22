@@ -14,7 +14,7 @@ use App\Domain\Locale;
  * Production de toutes les URL du site.
  *
  * Aucune URL n'est ecrite en dur nulle part (CLAUDE.md §4) : le site tourne sous
- * /cedric-taldu en preproduction et a la racine en production, et un chemin ecrit
+ * /prefixe en preproduction et a la racine en production, et un chemin ecrit
  * a la main casse la preprod sans casser la prod — donc passe les tests locaux et
  * se decouvre en ligne.
  *

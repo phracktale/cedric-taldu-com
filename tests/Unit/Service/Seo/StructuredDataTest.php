@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Service\Seo;
 
+use App\Domain\Editorial\SiteIdentity;
 use App\Service\Seo\StructuredData;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -22,14 +23,30 @@ final class StructuredDataTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->seo = new StructuredData();
+        $this->seo = new StructuredData(SiteIdentity::fromStored(['name' => 'Cédric Taldu']));
     }
 
     public function test_l_accueil_decrit_l_artiste_et_le_site(): void
     {
-        $this->assertSame('Person', $this->seo->person('https://x.test/fr/')['@type']);
-        $this->assertSame('Cédric Taldu', $this->seo->person('https://x.test/fr/')['name']);
-        $this->assertSame('WebSite', $this->seo->website('https://x.test/fr/')['@type']);
+        [$personne, $site] = $this->seo->home('https://x.test/fr/');
+
+        $this->assertSame('Person', $personne['@type']);
+        $this->assertSame('Cédric Taldu', $personne['name']);
+        $this->assertSame('WebSite', $site['@type']);
+    }
+
+    public function test_sans_nom_d_artiste_aucune_personne_n_est_decrite(): void
+    {
+        $seo = new StructuredData(SiteIdentity::fromStored([]));
+        $oeuvre = $seo->artwork(['name' => 'Articulation', 'url' => 'https://x.test/o']);
+        /** @var array<string, mixed> $visuel */
+        $visuel = $oeuvre['subjectOf'];
+
+        $this->assertSame([], $seo->home('https://x.test/fr/'));
+        $this->assertArrayNotHasKey('brand', $oeuvre);
+        $this->assertArrayNotHasKey('creator', $visuel);
+        $this->assertArrayNotHasKey('author', $seo->article(['name' => 'Salon', 'url' => 'https://x.test/a']));
+        $this->assertArrayNotHasKey('performer', $seo->article(['name' => 'Salon', 'url' => 'https://x.test/a', 'eventDate' => '2026-10-02']));
     }
 
     public function test_une_oeuvre_avec_prix_produit_un_product_avec_offre(): void

@@ -11,22 +11,19 @@ use InvalidArgumentException;
  *
  * L'artiste se déplace jusqu'à l'acheteur, frais de déplacement offerts, dans
  * un rayon autour d'un point d'origine ; au-delà, l'œuvre est expédiée.
- * Réglage `shipping.hand_delivery` : { lat, lng, radius_km, place }. Défaut :
- * 30 km autour d'Amiens. Toute valeur invalide retombe sur le défaut.
+ * Réglage `shipping.hand_delivery` : { lat, lng, radius_km, place }. Sans point
+ * d'origine valide ni ville, la remise en main propre n'est pas proposée.
  */
 final class HandDeliveryZone
 {
     public const SETTING = 'shipping.hand_delivery';
 
-    private const DEFAULT_LAT = 49.8942;
-    private const DEFAULT_LNG = 2.2957;
     private const DEFAULT_RADIUS = 30;
-    private const DEFAULT_PLACE = 'Amiens';
     private const MIN_RADIUS = 1;
     private const MAX_RADIUS = 200;
 
     private function __construct(
-        public readonly GeoPoint $origin,
+        public readonly ?GeoPoint $origin,
         public readonly int $radiusKm,
         public readonly string $placeName,
     ) {
@@ -37,14 +34,12 @@ final class HandDeliveryZone
      */
     public static function fromSetting(array $setting): self
     {
+        $place = is_string($setting['place'] ?? null) ? mb_substr(trim($setting['place']), 0, 80) : '';
+
         try {
             $origin = new GeoPoint(self::number($setting['lat'] ?? null), self::number($setting['lng'] ?? null));
-            $place = is_string($setting['place'] ?? null) && trim($setting['place']) !== ''
-                ? mb_substr(trim($setting['place']), 0, 80)
-                : self::DEFAULT_PLACE;
         } catch (InvalidArgumentException) {
-            $origin = new GeoPoint(self::DEFAULT_LAT, self::DEFAULT_LNG);
-            $place = self::DEFAULT_PLACE;
+            $origin = null;
         }
 
         $radius = $setting['radius_km'] ?? self::DEFAULT_RADIUS;
@@ -53,9 +48,14 @@ final class HandDeliveryZone
         return new self($origin, max(self::MIN_RADIUS, min(self::MAX_RADIUS, $radius)), $place);
     }
 
+    public function isConfigured(): bool
+    {
+        return $this->origin !== null && $this->placeName !== '';
+    }
+
     public function covers(GeoPoint $point): bool
     {
-        return $this->origin->distanceKm($point) <= $this->radiusKm;
+        return $this->origin !== null && $this->isConfigured() && $this->origin->distanceKm($point) <= $this->radiusKm;
     }
 
     /**

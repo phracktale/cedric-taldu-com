@@ -44,7 +44,7 @@ final class HomeController
                 ?? $this->blocks->heroText($locale, 'meta_title')
                 ?? $this->chrome->identity()->homeTitle($locale),
             'metaDescription' => $page->metaDescription($locale) ?? $this->blocks->heroText($locale, 'baseline'),
-            'jsonLd' => [$this->seo->person($adresse), $this->seo->website($adresse)],
+            'jsonLd' => $this->seo->home($adresse),
         ]);
     }
 }

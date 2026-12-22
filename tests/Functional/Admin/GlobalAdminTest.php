@@ -74,6 +74,6 @@ final class GlobalAdminTest extends AdminTestCase
 
         $this->assertSame(422, $reponse->status);
         $this->assertStringContainsString('Nom : obligatoire.', $reponse->body);
-        $this->assertFalse($this->pdo->query("SELECT value FROM settings WHERE `key` = 'site.identity'")->fetchColumn());
+        $this->assertStringContainsString('Taldu', (string) json_encode(json_decode((string) $this->pdo->query("SELECT value FROM settings WHERE `key` = 'site.identity'")->fetchColumn())));
     }
 }

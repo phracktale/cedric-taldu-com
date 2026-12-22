@@ -77,8 +77,8 @@ final class DeliveryController
         ]);
 
         $this->save->save(HandDeliveryZone::SETTING, [
-            'lat' => $zone->origin->latitude,
-            'lng' => $zone->origin->longitude,
+            'lat' => $point->latitude,
+            'lng' => $point->longitude,
             'radius_km' => $zone->radiusKm,
             'place' => $zone->placeName,
         ], $this->chrome->now());

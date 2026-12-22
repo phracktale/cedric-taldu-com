@@ -58,8 +58,9 @@ $deliveryFrom = $data['deliveryFrom'];
 $deliveryTo = $data['deliveryTo'];
 
 $cgvUrl = $url->route('page.terms', ['locale' => $locale->value]);
-// Version PDF des CGV, par langue (servie sous public/assets/documents/).
-$cgvPdfUrl = $url->asset('documents/cgv-cedric-taldu-' . $locale->value . '.pdf');
+// Version PDF des CGV, par langue (réglage shop.terms_pdf), si elle existe.
+$cgvPdf = ($data['termsPdf'] ?? null) instanceof App\Domain\Editorial\TermsPdf ? $data['termsPdf']->path($locale) : null;
+$cgvPdfUrl = $cgvPdf === null ? null : $url->asset($cgvPdf);
 
 // Montants affichés, par mode de remise. L'expédition peut être « sur devis »
 // quand le poids est inconnu : on ne compose alors aucun total.
@@ -239,7 +240,9 @@ $jour = static function (DateTimeImmutable $d) use ($mois, $estFr): string {
           <span>
             <?= $t('checkout.accept_terms') ?>
             <a href="<?= attr($cgvUrl) ?>"><?= $t('checkout.read') ?></a>
+            <?php if ($cgvPdfUrl !== null) : ?>
             <a href="<?= attr($cgvPdfUrl) ?>" target="_blank" rel="noopener"><?= $t('checkout.pdf') ?></a>
+            <?php endif; ?>
             <?php // Revue du 2026-09-24 : la commande renvoie aussi à la politique de confidentialité. ?>
             <?= $t('checkout.privacy') ?>
             <a href="<?= attr($url->route('page.privacy', ['locale' => $locale->value])) ?>"><?= $t('checkout.privacy_link') ?></a>

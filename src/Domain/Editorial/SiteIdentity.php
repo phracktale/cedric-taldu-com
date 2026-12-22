@@ -7,31 +7,17 @@ namespace App\Domain\Editorial;
 use App\Domain\Locale;
 
 /**
- * Identité du site (retours du 2026-09-25, Paramètres › Global) : ce qui était
- * écrit en dur pour Cédric Taldu, pour que le site serve à d'autres artistes.
- * Nom, accroche et métier par langue, ville, première année du ©, titre de
+ * Identité du site (retours du 2026-09-25, Paramètres › Global) : nom, accroche et métier par langue, ville, première année du ©, titre de
  * l'accueil pour les moteurs, liens vers les réseaux. Réglage `site.identity`.
  *
- * Sans réglage, les valeurs historiques du site : rien ne change à
- * l'installation.
+ * Sans réglage, tout est vide (13-a-press-cms-complet, lot A0) : un site neuf
+ * ne porte le nom de personne, et les gabarits omettent ce qui manque.
  */
 final class SiteIdentity
 {
     public const SETTING = 'site.identity';
 
     public const MAX_SOCIALS = 4;
-
-    private const DEFAULTS = [
-        'name' => 'Cédric Taldu',
-        'tagline' => ['fr' => 'artiste plasticien — Amiens', 'en' => 'visual artist — Amiens, France'],
-        'role' => ['fr' => 'Artiste plasticien, Amiens, Hauts-de-France', 'en' => 'Visual artist, Amiens, France'],
-        'city' => 'Amiens',
-        'since' => 2025,
-        'home_title' => [
-            'fr' => 'Cédric Taldu | Artiste peintre et dessinateur à Amiens',
-            'en' => 'Cédric Taldu | Visual artist in Amiens, France',
-        ],
-    ];
 
     /** Libellé d'un réseau connu, d'après son domaine. */
     private const NETWORKS = [
@@ -67,32 +53,19 @@ final class SiteIdentity
      */
     public static function fromStored(array $stored): self
     {
-        if ($stored === []) {
-            return new self(
-                self::DEFAULTS['name'],
-                self::DEFAULTS['tagline'],
-                self::DEFAULTS['role'],
-                self::DEFAULTS['city'],
-                self::DEFAULTS['since'],
-                self::DEFAULTS['home_title'],
-                [],
-            );
-        }
-
         $texte = static fn (mixed $v, int $max): string => is_string($v) ? mb_substr(trim($v), 0, $max) : '';
         $parLangue = static fn (mixed $v, int $max): array => [
             'fr' => $texte(is_array($v) ? ($v['fr'] ?? '') : '', $max),
             'en' => $texte(is_array($v) ? ($v['en'] ?? '') : '', $max),
         ];
-        $nom = $texte($stored['name'] ?? null, 80);
         $depuis = $stored['since'] ?? null;
 
         return new self(
-            $nom === '' ? self::DEFAULTS['name'] : $nom,
+            $texte($stored['name'] ?? null, 80),
             $parLangue($stored['tagline'] ?? null, 120),
             $parLangue($stored['role'] ?? null, 160),
             $texte($stored['city'] ?? null, 80),
-            is_int($depuis) && $depuis >= 1900 && $depuis <= 2100 ? $depuis : self::DEFAULTS['since'],
+            is_int($depuis) && $depuis >= 1900 && $depuis <= 2100 ? $depuis : (int) date('Y'),
             $parLangue($stored['home_title'] ?? null, 180),
             array_values(array_filter(
                 is_array($stored['socials'] ?? null) ? array_slice($stored['socials'], 0, self::MAX_SOCIALS) : [],
@@ -135,7 +108,7 @@ final class SiteIdentity
         }
 
         $site = self::fromStored([
-            'name' => $nom === '' ? self::DEFAULTS['name'] : $nom,
+            'name' => $nom,
             'tagline' => ['fr' => $valeur('accroche_fr'), 'en' => $valeur('accroche_en')],
             'role' => ['fr' => $valeur('metier_fr'), 'en' => $valeur('metier_en')],
             'city' => $valeur('ville'),
@@ -159,7 +132,7 @@ final class SiteIdentity
 
     /**
      * Métier seul, pour les données structurées : le métier français avant sa
-     * première virgule (« Artiste plasticien, Amiens » → « Artiste plasticien »).
+     * première virgule (« Artiste plasticien, Lille » → « Artiste plasticien »).
      */
     public function jobTitle(): string
     {
@@ -176,9 +149,7 @@ final class SiteIdentity
             return $titre;
         }
 
-        $metier = $this->role($locale);
-
-        return $metier === '' ? $this->name : $this->name . ' | ' . $metier;
+        return implode(' | ', array_filter([$this->name, $this->role($locale)], static fn (string $s): bool => $s !== ''));
     }
 
     /**
