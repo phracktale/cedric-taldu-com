@@ -8,6 +8,7 @@ use App\Repository\Admin\SettingsAdminRepository;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;
+use Tests\Support\Factory\PageFactory;
 use Tests\Support\Factory\PostFactory;
 use Tests\Support\Factory\UserFactory;
 
@@ -56,6 +57,17 @@ final class GenerationStatiqueTest extends AdminTestCase
         // Formulaire à jeton horodaté, panier, tunnel : toujours dynamiques.
         $this->assertFileDoesNotExist($this->dossierStatique() . '/fr/contact/index.html');
         $this->assertFileDoesNotExist($this->dossierStatique() . '/fr/panier/index.html');
+    }
+
+    public function test_les_pages_creees_sont_generees_sauf_celles_a_formulaire(): void
+    {
+        (new PageFactory($this->pdo))->translated('fr', 'atelier', 'Atelier')->create();
+        (new PageFactory($this->pdo))->ofKind('contact', ['header', 'form'])->translated('fr', 'devis', 'Devis')->create();
+
+        $this->postAvecJeton(self::GENERER);
+
+        $this->assertFileExists($this->dossierStatique() . '/fr/atelier/index.html');
+        $this->assertFileDoesNotExist($this->dossierStatique() . '/fr/devis/index.html');
     }
 
     public function test_une_page_statique_ne_porte_ni_jeton_de_session_ni_nonce(): void

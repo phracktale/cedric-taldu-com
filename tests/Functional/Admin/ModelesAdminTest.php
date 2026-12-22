@@ -30,10 +30,10 @@ final class ModelesAdminTest extends AdminTestCase
         $corps = $this->requete('GET', self::ADMIN)->body;
 
         $this->assertStringContainsString('href="' . self::ADMIN . '"', $corps);
-        foreach (['page', 'post', 'category', 'contact', 'artwork'] as $type) {
+        foreach (['post', 'category', 'contact', 'artwork'] as $type) {
             $this->assertStringContainsString('name="template_' . $type . '"', $corps);
         }
-        $this->assertSame(5, substr_count($corps, 'data-composer-zone'));
+        $this->assertSame(4, substr_count($corps, 'data-composer-zone'));
     }
 
     public function test_le_modele_d_actu_pilote_les_articles(): void
@@ -78,7 +78,7 @@ final class ModelesAdminTest extends AdminTestCase
 
     public function test_l_enregistrement_sans_jeton_csrf_est_refuse(): void
     {
-        $this->assertContains($this->requete('POST', self::ADMIN, post: ['template_page' => '[]'])->status, [403, 419]);
+        $this->assertContains($this->requete('POST', self::ADMIN, post: ['template_post' => '[]'])->status, [403, 419]);
     }
 
     /**

@@ -212,6 +212,32 @@ final class XssTest extends AdminTestCase
     }
 
     #[DataProvider('chargesXss')]
+    public function test_une_charge_dans_une_page_creee_ressort_inerte(string $charge): void
+    {
+        $this->connecte();
+
+        $this->postAvecJeton('/cedric-taldu/admin/pages', ['titre_fr' => 'Atelier ' . $charge, 'type' => 'rubrique']);
+        $id = (int) $this->pdo->query('SELECT MAX(id) FROM pages')?->fetchColumn();
+        $this->postAvecJeton('/cedric-taldu/admin/pages/' . $id, [
+            'titre_fr' => 'Atelier ' . $charge,
+            'slug_fr' => 'atelier',
+            'corps_fr' => '<p>Introduction</p>' . $charge,
+            'blocs_fr' => json_encode([
+                ['type' => 'field:breadcrumb'], ['type' => 'field:header'], ['type' => 'field:body'], ['type' => 'field:' . $charge],
+                ['type' => 'heading', 'props' => ['text' => $charge]], ['type' => 'text', 'props' => ['content' => $charge]],
+            ], JSON_THROW_ON_ERROR),
+        ]);
+        $this->postAvecJeton('/cedric-taldu/admin/pages/' . $id . '/publication');
+
+        $page = $this->get('/cedric-taldu/fr/atelier');
+        $this->assertSame(200, $page->status);
+        $this->assertPageInerte($page->body);
+        foreach (['', '/' . $id, '/nouvelle', '/' . $id . '/template?type=page'] as $ecran) {
+            $this->assertAucuneChargeActive($this->get('/cedric-taldu/admin/pages' . $ecran)->body, $charge);
+        }
+    }
+
+    #[DataProvider('chargesXss')]
     public function test_une_charge_dans_le_texte_de_methode_ressort_inerte(string $charge): void
     {
         $this->connecte();
