@@ -113,6 +113,15 @@ final class ArtworkTest extends TestCase
         );
     }
 
+    public function test_sans_nom_d_artiste_ni_titre_ni_description_ne_restent_en_suspens(): void
+    {
+        $this->assertSame('Articulation', $this->oeuvre()->metaTitle(Locale::Fr, ''));
+        $this->assertSame(
+            'Articulation, encre de Chine sur papier, 2026.',
+            $this->oeuvre(stock: StockMode::Unlimited)->productDescription(Locale::Fr, ''),
+        );
+    }
+
     // ------------------------------------------------------------- achat
 
     public function test_une_œuvre_disponible_et_tarifee_est_acquerable(): void

@@ -58,6 +58,7 @@ abstract class FunctionalTestCase extends TestCase
         $this->pdo = DatabaseTestCase::connect();
         DatabaseTestCase::ensureSchemaFor($this->pdo);
         $this->pdo->beginTransaction();
+        SiteDeTest::installer($this->pdo);
     }
 
     protected function tearDown(): void

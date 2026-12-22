@@ -13,13 +13,13 @@ use PHPUnit\Framework\TestCase;
  */
 final class MapSettingsTest extends TestCase
 {
-    public function test_sans_reglage_la_carte_est_centree_sur_amiens(): void
+    public function test_sans_reglage_la_carte_montre_la_france(): void
     {
         $carte = MapSettings::fromStored([]);
 
-        $this->assertEqualsWithDelta(49.894, $carte->latitude, 0.01);
-        $this->assertEqualsWithDelta(2.295, $carte->longitude, 0.01);
-        $this->assertSame(12, $carte->zoom);
+        $this->assertEqualsWithDelta(46.6, $carte->latitude, 0.01);
+        $this->assertEqualsWithDelta(2.5, $carte->longitude, 0.01);
+        $this->assertSame(5, $carte->zoom);
         $this->assertSame([], $carte->markers);
     }
 
@@ -62,8 +62,8 @@ final class MapSettingsTest extends TestCase
             'markers' => [['title' => 'Bon', 'lat' => 1, 'lng' => 2], ['title' => '', 'lat' => 1, 'lng' => 2], 'nimporte'],
         ]);
 
-        $this->assertEqualsWithDelta(49.894, $carte->latitude, 0.01);
-        $this->assertSame(12, $carte->zoom);
+        $this->assertEqualsWithDelta(46.6, $carte->latitude, 0.01);
+        $this->assertSame(5, $carte->zoom);
         $this->assertSame([['title' => 'Bon', 'description' => '', 'lat' => 1.0, 'lng' => 2.0]], $carte->markers);
     }
 }

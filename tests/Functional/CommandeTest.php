@@ -308,6 +308,20 @@ final class CommandeTest extends FunctionalTestCase
         $this->assertSame(0, (int) $this->valeur('SELECT COUNT(*) FROM orders'));
     }
 
+    public function test_sans_zone_reglee_la_remise_en_main_propre_n_est_ni_proposee_ni_acceptee(): void
+    {
+        $this->pdo->exec("DELETE FROM settings WHERE `key` = 'shipping.hand_delivery'");
+        $cookie = $this->panierAvecEditionRehaussee();
+
+        $corps = $this->requete('GET', '/cedric-taldu/fr/commande', cookies: [self::COOKIE => $cookie])->body;
+        $reponse = $this->commander($cookie, ['mode' => 'pickup', 'adresse' => '25 allée des Lilas', 'code_postal' => '80470']);
+
+        $this->assertStringNotContainsString('value="pickup"', $corps);
+        $this->assertStringContainsString('n’est pas proposée', $reponse->body);
+        $this->assertSame(0, (int) $this->valeur('SELECT COUNT(*) FROM orders'));
+        $this->assertSame([], $this->geocodeur->demandes);
+    }
+
     public function test_une_remise_en_main_propre_invérifiable_est_refusee(): void
     {
         $this->geocodeur->muet();
