@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace APress\Core\Repository;
 
+use APress\Core\Composition\Composition;
 use APress\Core\Composition\Template;
 use APress\Core\Composition\TemplateKind;
 use APress\Core\Composition\TemplateNotFound;
@@ -121,7 +122,7 @@ final class PdoTemplateRepository implements TemplateRepository
     }
 
     /**
-     * @param list<string> $composition
+     * @param list<array<string, mixed>> $composition
      */
     private function saveComposition(int $id, array $composition): void
     {
@@ -162,7 +163,7 @@ final class PdoTemplateRepository implements TemplateRepository
             (int) $row['id'],
             $row['title'],
             TemplateKind::from($row['kind']),
-            array_values(array_filter(is_array($nodes) ? $nodes : [], 'is_string')),
+            Composition::fromStored(is_array($nodes) ? $nodes : []),
             $row['code'],
             $row['archived_at'] === null ? null : new DateTimeImmutable($row['archived_at'], new DateTimeZone('UTC')),
         );

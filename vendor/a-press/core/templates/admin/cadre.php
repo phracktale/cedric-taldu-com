@@ -127,5 +127,6 @@ $classes = trim($texte('classe') . ' wp-admin' . ($compte === null ? ' wp-connex
     </main>
 </div>
 <?= $texte('pied') ?>
+<?php require __DIR__ . '/composition/illustrations.php'; ?>
 </body>
 </html>

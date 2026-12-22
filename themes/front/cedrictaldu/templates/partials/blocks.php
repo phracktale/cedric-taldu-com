@@ -147,6 +147,11 @@ $choix = static fn (Block $b, string $prop): string => $parmi(
       <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null]) ?>
     </div>
 
+  <?php elseif ($block->type === 'column') : ?>
+    <div class="bloc-colonne">
+      <?= $partial('partials/blocks', ['blocks' => $block->children, 'locale' => $locale, 'medias' => $medias, 'map' => $data['map'] ?? null]) ?>
+    </div>
+
   <?php elseif ($block->type === 'section') : ?>
     <?php $pad = $parmi($block->text('padding', 'md'), ['none', 'sm', 'md', 'lg', 'xl']); ?>
     <?php $largeur = $parmi($block->text('maxWidth', 'prose'), ['prose', 'content', 'wide', 'full']); ?>

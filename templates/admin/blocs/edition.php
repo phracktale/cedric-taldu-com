@@ -6,6 +6,7 @@
  * contenu français est rendu.
  *
  * @var array<string, mixed> $data
+ * @var callable             $partial
  */
 
 declare(strict_types=1);
@@ -23,14 +24,17 @@ $langues = ['fr' => 'Français', 'en' => 'Anglais'];
     <h1><?= e($bloc->name) ?></h1>
 
     <p class="aide">
-        Composez le bloc avec « + Ajouter » : un bloc simple, ou un modèle de section (bannière,
-        colonnes, texte + image…). Chaque bloc règle son contenu et son design — image de fond,
-        couleur, alignement, hauteur. Placez-le ensuite dans l’accueil ou un template
-        (clef <code><?= e($bloc->key()) ?></code>).
+        Faites glisser un élément de la palette, ou cliquez dessus : bloc simple, structure ou modèle
+        prêt à remplir. « Réglages » ouvre le contenu et le design de chacun. Placez ensuite ce bloc
+        dans l’accueil ou dans une template.
     </p>
 
-    <form method="post" action="<?= attr($base . '/admin/blocs/' . $bloc->id) ?>" data-autosave class="formulaire">
+    <form method="post" action="<?= attr($base . '/admin/blocs/' . $bloc->id) ?>" data-autosave class="formulaire" enctype="multipart/form-data">
         <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
+
+        <?php if (is_string($data['erreur'] ?? null)) : ?>
+        <p class="erreur" role="alert"><?= e($data['erreur']) ?></p>
+        <?php endif; ?>
 
         <p class="champ">
             <label for="nom">Nom</label>
@@ -44,16 +48,25 @@ $langues = ['fr' => 'Français', 'en' => 'Anglais'];
                     <legend><?= e($libelle) ?></legend>
                     <p class="champ">
                         <label for="blocs_<?= attr($langue) ?>">Contenu<?php if ($langue === 'en') : ?> (vide : le français est affiché)<?php endif; ?></label>
-                        <textarea id="blocs_<?= attr($langue) ?>" name="blocs_<?= attr($langue) ?>" rows="8"
-                                  data-block-editor
-                                  data-catalog="<?= jsonAttr($data['blockTypes']->toArray()) ?>"
-                                  data-presets="<?= jsonAttr($data['blockTypes']->presets()) ?>"
-                                  data-media-picker="<?= attr($base) ?>/admin/medias/choix"><?= e($bloc->rawJson($langue)) ?></textarea>
+                        <?= $partial('admin/composition/editeur', [
+                            'id' => 'blocs_' . $langue,
+                            'nom' => 'blocs_' . $langue,
+                            'valeur' => $bloc->rawJson($langue),
+                            'blocs' => $data['blockTypes'],
+                            'medias' => $base . '/admin/medias/choix',
+                        ]) ?>
                     </p>
                 </fieldset>
             </section>
         <?php endforeach; ?>
         </div>
+
+        <?= $partial('admin/partials/media-champ', [
+            'nom' => 'illustration',
+            'legende' => 'Illustration dans la palette (facultative)',
+            'valeur' => $bloc->illustrationId === null ? '' : (string) $bloc->illustrationId,
+            'base' => $base,
+        ]) ?>
 
         <p class="actions"><button type="submit" class="bouton">Enregistrer le bloc</button></p>
     </form>

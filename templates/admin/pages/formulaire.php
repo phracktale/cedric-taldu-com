@@ -97,11 +97,13 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
 
                     <p class="champ">
                         <label for="blocs_<?= attr($langue) ?>">Blocs après le contenu (optionnel)</label>
-                        <textarea id="blocs_<?= attr($langue) ?>" name="blocs_<?= attr($langue) ?>" rows="6"
-                                  data-block-editor
-                                  data-catalog="<?= jsonAttr($data['blockTypes']->toArray()) ?>"
-                                  data-presets="<?= jsonAttr($data['blockTypes']->presets()) ?>"
-                                  data-media-picker="<?= attr($base) ?>/admin/medias/choix"><?= e($valeur('blocs', $langue, 'blocks')) ?></textarea>
+                        <?= $partial('admin/composition/editeur', [
+                            'id' => 'blocs_' . $langue,
+                            'nom' => 'blocs_' . $langue,
+                            'valeur' => $valeur('blocs', $langue, 'blocks'),
+                            'blocs' => $data['blockTypes'],
+                            'medias' => $base . '/admin/medias/choix',
+                        ]) ?>
                         <span class="champ-aide">
                             Les blocs s’affichent SOUS le contenu ci-dessus, sans le remplacer. Sans JavaScript,
                             ce champ contient le JSON brut des blocs.

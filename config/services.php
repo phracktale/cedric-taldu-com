@@ -201,6 +201,7 @@ use App\Service\Seo\SlugHistory;
 use App\Http\Controller\Admin\PostController as AdminPostController;
 use App\Http\Controller\Admin\MessageController as AdminMessageController;
 use App\Http\Controller\Admin\PageController as AdminPageController;
+use App\Service\Content\BlockShelf;
 use App\Service\Content\SiteBlocks;
 use App\Service\Content\SiteSections;
 use App\Service\Content\TemplateEditor;
@@ -218,6 +219,7 @@ use App\Service\View\Chrome;
 use App\Service\View\CtaLinker;
 use App\Service\View\MenuRenderer;
 use APress\Core\Composition\BlockRegistry;
+use APress\Core\Composition\CompositionSanitizer;
 use APress\Core\Composition\SectionRegistry;
 use APress\Core\Composition\TemplateRepository;
 use APress\Core\Repository\PdoTemplateRepository;
@@ -1066,9 +1068,19 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(PDO::class),
     ));
     $container->set(SectionRegistry::class, static fn (): SectionRegistry => SiteSections::registry());
+    $container->set(CompositionSanitizer::class, static fn (Container $c): CompositionSanitizer => new CompositionSanitizer(
+        $c->get(BlockSanitizer::class),
+        $c->get(SectionRegistry::class),
+        $c->get(ContentBlockRepository::class),
+    ));
+    $container->set(BlockShelf::class, static fn (Container $c): BlockShelf => new BlockShelf(
+        $c->get(ContentBlockRepository::class),
+        $c->get(MediaRepository::class),
+        $c->get(UrlGenerator::class),
+    ));
     $container->set(TemplateEditor::class, static fn (Container $c): TemplateEditor => new TemplateEditor(
         $c->get(TemplateRepository::class),
-        $c->get(SectionRegistry::class),
+        $c->get(CompositionSanitizer::class),
         $c->get(RevisionRepository::class),
     ));
     $container->set(TemplateController::class, static fn (Container $c): TemplateController => new TemplateController(
@@ -1076,9 +1088,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(TemplateRepository::class),
         $c->get(TemplateEditor::class),
         $c->get(SectionRegistry::class),
-        $c->get(BlockPlacement::class),
-        $c->get(ContentBlockRepository::class),
-        $c->get(BlockRegistry::class),
+        $c->get(BlockShelf::class),
     ));
 
     $container->set(AppearanceController::class, static fn (Container $c): AppearanceController => new AppearanceController(
@@ -1389,6 +1399,9 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(ContentBlockRepository::class),
         $c->get(BlockSanitizer::class),
         $c->get(BlockRegistry::class),
+        $c->get(BlockShelf::class),
+        $c->get(CoverUpload::class),
+        $c->get(MediaRepository::class),
     ));
     $container->set(GlobalController::class, static fn (Container $c): GlobalController => new GlobalController(
         $c->get(AdminChrome::class),

@@ -15,12 +15,12 @@
 
 // ?v= : renouvelle une fois les modules mis en cache « immutable » avant le
 // 2026-10-29 ; ils sont depuis revalidés à chaque chargement (public/.htaccess).
-import { monterEditeursDeBlocs } from './block-editor.js?v=20261029';
+import { monterEditeursDeBlocs } from '../apress/editeur.js?v=20261222';
 import { monterMenuAdmin } from './admin-menu.js?v=20261029';
-import { monterCompositeurs } from './composer.js?v=20261029';
+import { monterCompositeurs } from './composer.js?v=20261222';
 import { monterBarreGeneration } from './admin-generation.js?v=20261029';
 import { monterTris } from './admin-tri.js?v=20261029';
-import { monterEnregistrementAutomatique } from './autosave.js?v=20261029';
+import { monterEnregistrementAutomatique } from './autosave.js?v=20261222';
 
 /* ------------------------------------------------------------- onglets FR/EN */
 

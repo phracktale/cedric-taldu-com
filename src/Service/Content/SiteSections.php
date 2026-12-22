@@ -19,9 +19,9 @@ final class SiteSections
     {
         $registry = CoreSections::registry();
 
-        $registry->register(new SectionType('pdf', 'Document PDF', [TemplateKind::Page, TemplateKind::Rubrique]));
+        $registry->register(new SectionType('pdf', 'Document PDF', [TemplateKind::Page, TemplateKind::Rubrique], illustration: 'document'));
         $registry->register(new SectionType('map', 'Carte', [TemplateKind::Contact]));
-        $registry->register(new SectionType('rgpd', 'Mention sur les données', [TemplateKind::Contact]));
+        $registry->register(new SectionType('rgpd', 'Mention sur les données', [TemplateKind::Contact], illustration: 'body'));
 
         return $registry;
     }

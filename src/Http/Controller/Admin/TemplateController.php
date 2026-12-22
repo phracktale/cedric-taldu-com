@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controller\Admin;
 
-use APress\Core\Composition\BlockPlacement;
-use APress\Core\Composition\BlockRegistry;
-use APress\Core\Composition\ContentBlock;
+use APress\Core\Composition\BlockIllustrations;
 use APress\Core\Composition\SectionRegistry;
 use APress\Core\Composition\Template;
 use APress\Core\Composition\TemplateKind;
@@ -17,7 +15,7 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Repository\ContentBlockRepository;
+use App\Service\Content\BlockShelf;
 use App\Service\Content\TemplateEditor;
 use App\Service\View\AdminChrome;
 
@@ -38,9 +36,7 @@ final class TemplateController
         private readonly TemplateRepository $templates,
         private readonly TemplateEditor $editor,
         private readonly SectionRegistry $sections,
-        private readonly BlockPlacement $placement,
-        private readonly ContentBlockRepository $library,
-        private readonly BlockRegistry $blockTypes,
+        private readonly BlockShelf $shelf,
     ) {
     }
 
@@ -91,14 +87,12 @@ final class TemplateController
         }
 
         return $this->attempt($request, function () use ($request, $template, $titre): Response {
-            // Avant le placement, qui crée des blocs dans la bibliothèque.
-            $template->assertEditable();
-
-            $json = $request->input('composition');
+            $composition = json_decode((string) $request->input('composition'), true);
             $this->editor->save(
                 $template->id,
                 $titre,
-                $json === null ? $template->composition : $this->placement->keysFromJson($json, 'template ' . $titre),
+                // Champ absent ou illisible : la composition en place est gardée.
+                is_array($composition) ? $composition : $template->composition,
                 $this->chrome->currentUserId(),
                 $this->chrome->now(),
             );
@@ -181,37 +175,21 @@ final class TemplateController
 
     private function fiche(Request $request, Template $template, ?string $erreur = null, int $status = 200): Response
     {
-        $sections = $this->sections->forKind($template->kind);
-        $bibliotheque = [];
-        foreach ($this->library->all() as $bloc) {
-            $bibliotheque[$bloc->id] = $bloc->name;
-        }
-
-        $entrees = [];
-        foreach ($template->composition as $cle) {
-            $id = ContentBlock::idFromKey($cle);
-            if ($id === null) {
-                $entrees[] = [
-                    'item' => ['type' => $cle],
-                    'label' => $sections[$cle]->label ?? $cle,
-                    'required' => $this->sections->isRequired($template->kind, $cle),
-                ];
-            } elseif (isset($bibliotheque[$id])) {
-                $entrees[] = [
-                    'item' => ['type' => 'block', 'ref' => (string) $id],
-                    'label' => 'Bloc : ' . $bibliotheque[$id],
-                    'editUrl' => $request->basePath . '/admin/blocs/' . $id,
-                ];
-            }
+        $sections = [];
+        foreach ($this->sections->forKind($template->kind) as $section) {
+            $sections[] = [
+                'nom' => $section->name,
+                'libelle' => $section->label,
+                'obligatoire' => $this->sections->isRequired($template->kind, $section->name),
+                'illustration' => BlockIllustrations::idFor($section->illustration ?? $section->name),
+            ];
         }
 
         return $this->chrome->page($request, 'admin/templates/edition', [
             'titre' => 'Template',
             'template' => $template,
             'sections' => $sections,
-            'entrees' => $entrees,
-            'bibliotheque' => $bibliotheque,
-            'presets' => $this->blockTypes->presets(),
+            'bibliotheque' => $this->shelf->all($request->basePath),
             'erreur' => $erreur,
         ], $status);
     }

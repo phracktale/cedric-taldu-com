@@ -48,13 +48,13 @@ final class CoreBlocks
                 'alt' => ['type' => 'string', 'label' => 'Texte alternatif'],
                 'caption' => ['type' => 'string', 'label' => 'Légende'],
             ]),
-            new BlockType('media-text', 'Texte + image', '▣', 'layout', [
+            new BlockType('media-text', 'Texte + image', '▣', 'base', [
                 'media' => ['type' => 'media', 'label' => 'Image de la médiathèque'],
                 'content' => ['type' => 'richtext', 'label' => 'Texte'],
                 'position' => BlockType::choice('Image', ['left' => 'Image à gauche', 'right' => 'Image à droite']),
                 'ratio' => BlockType::choice('Proportions', ['1-1' => 'Moitié / moitié', '1-2' => 'Image 1/3, texte 2/3', '2-1' => 'Image 2/3, texte 1/3']),
             ]),
-            new BlockType('hero', 'Bannière (hero)', '▭', 'layout', [
+            new BlockType('hero', 'Bannière (hero)', '▭', 'base', [
                 'media' => ['type' => 'media', 'label' => 'Image de fond'],
                 'title' => ['type' => 'string', 'label' => 'Titre', 'default' => 'Titre de la bannière'],
                 'titleLevel' => BlockType::choice('Niveau du titre', ['2' => 'Titre de section (h2)', '1' => 'Titre principal de la page (h1)']),
@@ -80,12 +80,14 @@ final class CoreBlocks
                 'variant' => BlockType::choice('Style', ['primary' => 'Plein', 'secondary' => 'Secondaire', 'outline' => 'Contour']),
                 'align' => BlockType::choice('Alignement', self::ALIGNEMENTS),
             ]),
-            new BlockType('columns', 'Colonnes', 'C', 'layout', [
+            new BlockType('columns', 'Colonnes', 'C', 'structure', [
                 'count' => BlockType::choice('Colonnes', ['2' => '2 colonnes', '3' => '3 colonnes', '4' => '4 colonnes']),
                 'ratio' => BlockType::choice('Proportions (2 colonnes)', ['equal' => 'Égales', '2-1' => '2/3 – 1/3', '1-2' => '1/3 – 2/3']),
                 'gap' => BlockType::choice('Espacement', ['md' => 'Moyen', 'sm' => 'Serré', 'lg' => 'Large']),
             ], allowChildren: true),
-            new BlockType('section', 'Section', 'S', 'layout', [
+            // Cellule de « Colonnes » : elle accueille autant d'éléments qu'on veut.
+            new BlockType('column', 'Colonne', '|', 'structure', [], allowChildren: true, parent: 'columns'),
+            new BlockType('section', 'Section', 'S', 'structure', [
                 'padding' => BlockType::choice('Marges intérieures', ['md' => 'Moyennes', 'none' => 'Aucune', 'sm' => 'Petites', 'lg' => 'Grandes', 'xl' => 'Très grandes']),
                 'maxWidth' => BlockType::choice('Largeur', ['prose' => 'Texte (étroite)', 'content' => 'Contenu', 'wide' => 'Large', 'full' => 'Pleine largeur']),
                 'background' => BlockType::choice('Fond', ['none' => 'Aucun', 'paper' => 'Papier chaud', 'light' => 'Mur clair', 'dark' => 'Encre (sombre)', 'accent' => 'Couleur d’accent']),
@@ -112,7 +114,8 @@ final class CoreBlocks
             'children' => $enfants,
         ];
         $colonnes = static fn (string $nb, array $enfants): array => [
-            'type' => 'columns', 'props' => ['count' => $nb, 'ratio' => 'equal', 'gap' => 'md'], 'children' => $enfants,
+            'type' => 'columns', 'props' => ['count' => $nb, 'ratio' => 'equal', 'gap' => 'md'],
+            'children' => array_map(static fn (array $enfant): array => ['type' => 'column', 'props' => [], 'children' => [$enfant]], $enfants),
         ];
 
         return [

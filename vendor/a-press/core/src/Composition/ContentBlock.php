@@ -15,13 +15,15 @@ final class ContentBlock
     public const KEY_PREFIX = 'block:';
 
     /**
-     * @param array<string, string|null> $blocksJson JSON par code de langue
+     * @param array<string, string|null> $blocksJson     JSON par code de langue
+     * @param int|null                   $illustrationId média qui le fait reconnaître dans la palette
      */
     public function __construct(
         public readonly int $id,
         public readonly string $name,
         private readonly array $blocksJson,
         private readonly string $referenceLocale = 'fr',
+        public readonly ?int $illustrationId = null,
     ) {
     }
 

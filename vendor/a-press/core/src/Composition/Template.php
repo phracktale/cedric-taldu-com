@@ -16,7 +16,7 @@ use DateTimeImmutable;
 final class Template
 {
     /**
-     * @param list<string> $composition clefs de sections et de blocs (`block:{id}`), dans l'ordre
+     * @param list<array<string, mixed>> $composition arbre de blocs, voir Composition
      */
     public function __construct(
         public readonly int $id,

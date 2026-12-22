@@ -36,7 +36,7 @@ $menuExtensions = is_array($data['menuExtensions'] ?? null) ? $data['menuExtensi
     'titre' => is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration',
     'siteNom' => $site->name,
     // Le cadre en dernier : ses règles ont le dernier mot sur l'habillage.
-    'feuilles' => [$url->asset('css/admin.css'), $url->asset('apress/cadre.css')],
+    'feuilles' => [$url->asset('css/admin.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
     'script' => $url->asset('js/admin.js'),
     'nonce' => $data['nonce'] ?? '',
     'base' => $base,

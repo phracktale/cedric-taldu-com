@@ -334,3 +334,6 @@ body.wp-admin .barre-generation { left: var(--largeur-menu); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Planche des vignettes de blocs : présente dans la page, jamais affichée. */
+.ed-planche { position: absolute; }
