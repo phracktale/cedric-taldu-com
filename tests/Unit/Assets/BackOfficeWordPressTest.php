@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Assets;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Lot T0 (12-refonte-templates-et-pages §6) : le back-office est présenté
+ * comme WordPress, et non comme le site qu'il administre.
+ *
+ * Jusqu'ici l'habillage WordPress n'était qu'un THÈME facultatif : le réglage
+ * `theme.admin` valait « classique », et `admin.css` imposait la charte du site
+ * — deux @font-face (Marcellus, Jost) et la palette des maquettes. Pire, même
+ * le thème actif ne corrigeait pas tout : `h1, h2, h3 { font-family:
+ * 'Marcellus' }` l'emportait, et les titres du back-office sortaient dans le
+ * serif de la vitrine.
+ *
+ * Ce test lit les fichiers. Il n'a pas besoin de la base : il vérifie que la
+ * présentation WordPress est la SEULE, dans la feuille comme dans la mise en
+ * page, et qu'aucun repli vers la charte du site ne subsiste.
+ */
+final class BackOfficeWordPressTest extends TestCase
+{
+    private static function racine(): string
+    {
+        return dirname(__DIR__, 3);
+    }
+
+    /** Feuille du back-office, commentaires retirés. */
+    private static function css(): string
+    {
+        $css = (string) file_get_contents(self::racine() . '/public/assets/css/admin.css');
+
+        return (string) preg_replace('~/\*.*?\*/~s', '', $css);
+    }
+
+    private static function layout(): string
+    {
+        return (string) file_get_contents(self::racine() . '/templates/layouts/admin.php');
+    }
+
+    public function test_le_back_office_ne_telecharge_aucune_police_du_site(): void
+    {
+        $css = self::css();
+
+        // Un outil de travail n'a pas à charger les polices de la vitrine : la
+        // police système suffit, et c'est ce que fait WordPress.
+        $this->assertStringNotContainsString('@font-face', $css);
+        $this->assertStringNotContainsString('Marcellus', $css);
+        $this->assertStringNotContainsString('Jost', $css);
+    }
+
+    public function test_les_titres_du_back_office_ne_sont_pas_en_serif(): void
+    {
+        // C'était la règle qui gagnait : elle habillait TOUS les titres du
+        // back-office avec le serif du site, thème WordPress actif ou non.
+        $this->assertDoesNotMatchRegularExpression(
+            '~(?:^|[;{}])\s*h1,\s*h2,\s*h3\s*\{[^}]*font-family~',
+            self::css(),
+        );
+    }
+
+    public function test_la_police_de_base_est_la_pile_systeme(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '~body\.admin\s*\{[^}]*font-family:\s*-apple-system,~',
+            self::css(),
+        );
+    }
+
+    public function test_les_jetons_de_couleur_sont_ceux_de_wordpress(): void
+    {
+        $css = self::css();
+
+        // Palette WordPress, posée à la racine et non en surcharge de thème.
+        $this->assertMatchesRegularExpression('~--encre:\s*#1d2327~i', $css);
+        $this->assertMatchesRegularExpression('~--papier:\s*#f0f0f1~i', $css);
+        $this->assertMatchesRegularExpression('~--accent:\s*#2271b1~i', $css);
+
+        // Palette des maquettes du site : elle n'a plus rien à faire ici.
+        $this->assertStringNotContainsString('#FAF9F6', $css);
+        $this->assertStringNotContainsString('#161513', $css);
+    }
+
+    public function test_la_mise_en_page_du_back_office_est_celle_de_wordpress(): void
+    {
+        $layout = self::layout();
+
+        $this->assertStringContainsString('wp-admin', $layout);
+        $this->assertStringContainsString('id="wpadminbar"', $layout);
+        $this->assertStringContainsString('id="adminmenu"', $layout);
+        $this->assertStringContainsString('id="wpcontent"', $layout);
+
+        // L'en-tête de la mise en page « classique » a disparu.
+        $this->assertStringNotContainsString('admin-entete', $layout);
+    }
+
+    public function test_il_n_y_a_plus_de_theme_d_administration_alternatif(): void
+    {
+        // Le choix « classique / façon WordPress » n'existe plus : il n'y a
+        // qu'une présentation, celle du cœur.
+        $this->assertDirectoryDoesNotExist(self::racine() . '/themes/admin');
+    }
+}
