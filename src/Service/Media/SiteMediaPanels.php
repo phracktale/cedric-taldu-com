@@ -9,8 +9,8 @@ use APress\Core\Media\MediaPanels;
 use APress\Core\Repository\SettingRepository;
 use APress\Core\Request;
 use App\Domain\Catalog\PrintSettings;
-use App\Domain\Editorial\Page;
-use App\Repository\Admin\PageAdminRepository;
+use APress\Core\Editorial\Page;
+use APress\Core\Repository\PageAdminRepository;
 
 /**
  * Panneaux du site dans la médiathèque du cœur : documents PDF des pages,

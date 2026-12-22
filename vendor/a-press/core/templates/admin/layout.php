@@ -14,6 +14,7 @@
 declare(strict_types=1);
 
 use APress\Core\Admin\AdminUser;
+use APress\Core\StaticSite\GenerationState;
 
 $chemin = is_string($data['chemin'] ?? null) ? $data['chemin'] : '';
 $utilisateur = ($data['utilisateur'] ?? null) instanceof AdminUser ? $data['utilisateur'] : null;
@@ -38,8 +39,10 @@ foreach ($groupes as $groupe) {
 ?>
 <?= $partial('admin/cadre', [
     'titre' => $data['titre'] ?? 'Administration',
-    'feuilles' => [$url->asset('admin.css'), $url->asset('cadre.css')],
+    'feuilles' => array_map($url->asset(...), ['admin.css', 'bureau.css', 'editeur.css', 'cadre.css']),
     'script' => $url->asset('admin.js'),
+    'nonce' => $data['nonce'] ?? '',
+    'base' => $data['basePath'] ?? '',
     'accueil' => ['url' => $url->admin(), 'libelle' => 'Administration', 'courant' => $chemin === '/admin'],
     'siteUrl' => $url->path('/'),
     'env' => ($data['isProduction'] ?? true) === false ? ($data['env'] ?? '') : '',
@@ -53,4 +56,5 @@ foreach ($groupes as $groupe) {
     'menu' => $menu,
     'flash' => $data['flash'] ?? null,
     'contenu' => $content,
+    'pied' => ($data['generation'] ?? null) instanceof GenerationState ? $partial('admin/partials/barre-generation', $data) : '',
 ]) ?>

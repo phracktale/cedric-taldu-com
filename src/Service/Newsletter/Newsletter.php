@@ -7,7 +7,7 @@ namespace App\Service\Newsletter;
 use APress\Core\ClockInterface;
 use APress\Core\I18n\Locale;
 use App\Repository\NewsletterRepository;
-use App\Service\I18n\Translator;
+use APress\Core\I18n\Translator;
 
 /**
  * Abonnement à la newsletter (revue du 2026-09-24).

@@ -14,6 +14,7 @@ use APress\Core\Auth\RateLimiter;
 use APress\Core\Auth\Throttle;
 use APress\Core\Auth\Totp;
 use APress\Core\ClockInterface;
+use APress\Core\Composition\BlockRegistry;
 use APress\Core\Config;
 use APress\Core\Container;
 use APress\Core\Content\ContentApi;
@@ -37,9 +38,6 @@ use APress\Core\Content\PublishNotifier;
 use APress\Core\Content\WebhookPublishNotifier;
 use APress\Core\Http\Controller\DashboardController;
 use APress\Core\Http\Controller\MediaController;
-use APress\Core\Http\Middleware\AuthGuard;
-use APress\Core\Http\Middleware\CsrfGuard;
-use APress\Core\Http\Middleware\SecurityHeaders;
 use APress\Core\I18n\UrlGenerator;
 use APress\Core\Kernel;
 use APress\Core\LoggerInterface;
@@ -56,6 +54,7 @@ use APress\Core\Media\UploadValidator;
 use APress\Core\RandomInterface;
 use APress\Core\Repository\AuditLogRepository;
 use APress\Core\Repository\MediaAdminRepository;
+use APress\Core\Repository\EditorialMediaUsages;
 use APress\Core\Repository\PdoEntryRepository;
 use APress\Core\Repository\PdoExtensionStateStore;
 use APress\Core\Repository\RateLimitRepository;
@@ -63,8 +62,10 @@ use APress\Core\Repository\UserRepository;
 use APress\Core\Router;
 use APress\Core\SecureRandom;
 use APress\Core\SessionInterface;
+use APress\Core\StaticSite\GenerationStore;
 use APress\Core\SystemClock;
 use APress\Core\Theme\TemplatePaths;
+use APress\Core\Ui\AdminPages;
 use APress\Core\Ui\AdminShell;
 use APress\Core\Ui\AdminView;
 use APress\Core\Ui\EditorPanels;
@@ -77,11 +78,16 @@ use PDO;
  *
  * Un site n'apporte que son dossier :
  *
- *   content-model.json   le modèle de contenu (obligatoire)
+ *   content-model.json   types de contenu servis par l'API (facultatif)
+ *   resources/lang/      libellés du site public (facultatif)
+ *   themes/front/        ses thèmes ; sans aucun, le thème neutre du cœur sert
  *   templates/           surcharges des gabarits du cœur (facultatif)
  *   extensions/          ses extensions (facultatif)
  *   public/              webroot ; public/assets/apress/ reçoit les fichiers du cœur
  *   storage/             journaux et sessions
+ *
+ * Le site éditorial — pages, actus, menus, blocs, contact, génération statique —
+ * est toujours là (EditorialServices, EditorialRoutes).
  *
  * et ses variables d'environnement : celles de Config, DB_*, et
  * APRESS_PREVIEW_SECRET / APRESS_PREVIEW_URL pour l'aperçu des brouillons.
@@ -110,6 +116,10 @@ final class Application
         $c->set(SessionInterface::class, static fn (): SessionInterface
             => new PhpSession($config->basePath, $config->url !== '' && str_starts_with($config->url, 'https://'), $sitePath . '/storage/sessions'));
 
+        // Avant le reste : ce qui suit peut remplacer un service éditorial.
+        EditorialServices::register($c, $config, $env, $sitePath);
+        $c->set(AdminPages::class, static fn (Container $c): AdminPages => self::get($c, AdminShell::class));
+
         // --- Sécurité et comptes ----------------------------------------------
         $c->set(Csrf::class, static fn (Container $c): Csrf => new Csrf(self::get($c, SessionInterface::class), self::get($c, RandomInterface::class)));
         $c->set(UserRepository::class, static fn (Container $c): UserRepository => new UserRepository(self::get($c, PDO::class)));
@@ -132,7 +142,9 @@ final class Application
             => new RateLimiter(new RateLimitRepository(self::get($c, PDO::class)), self::get($c, ClockInterface::class), $pepper));
 
         // --- Contenu ------------------------------------------------------------
-        $c->set(ContentModel::class, static fn (): ContentModel => ContentModel::fromFile($sitePath . '/content-model.json'));
+        $c->set(ContentModel::class, static fn (): ContentModel => is_file($sitePath . '/content-model.json')
+            ? ContentModel::fromFile($sitePath . '/content-model.json')
+            : ContentModel::fromArray([]));
         $c->set(PdoEntryRepository::class, static fn (Container $c): PdoEntryRepository => new PdoEntryRepository(self::get($c, PDO::class)));
         $c->set(ContentApi::class, static fn (Container $c): ContentApi
             => new ContentApi(self::get($c, ContentModel::class), self::get($c, PdoEntryRepository::class)));
@@ -160,7 +172,8 @@ final class Application
             $sitePath . '/storage/uploads',
             $sitePath . '/public/media',
         ));
-        $c->set(MediaUsages::class, static fn (): MediaUsages => new MediaUsages());
+        $c->set(MediaUsages::class, static fn (Container $c): MediaUsages
+            => new MediaUsages(self::get($c, EditorialMediaUsages::class)));
         $c->set(MediaPanels::class, static fn (): MediaPanels => new NoMediaPanels());
         $c->set(UrlGenerator::class, static fn (Container $c): UrlGenerator
             => new UrlGenerator(self::get($c, Router::class), $config, $config->basePath, $sitePath . '/public'));
@@ -202,19 +215,25 @@ final class Application
             ]),
             self::get($c, UrlBuilder::class),
         ));
-        $c->set(AdminShell::class, static fn (Container $c): AdminShell => new AdminShell(
-            self::get($c, AdminView::class),
-            $config,
-            self::get($c, Csrf::class),
-            self::get($c, AdminSession::class),
-            self::get($c, SessionInterface::class),
-            self::get($c, AuditTrail::class),
-            self::get($c, ClockInterface::class),
-            self::get($c, ContentModel::class),
-            self::get($c, Hooks::class),
-        ));
+        $c->set(AdminShell::class, static function (Container $c) use ($config): AdminShell {
+            // L'éditeur de composition liste les types de blocs, extensions
+            // comprises. Vue à part : la page d'erreur ne doit pas en dépendre.
+            $view = clone self::get($c, AdminView::class);
+            $view->share('blockTypes', static fn (): BlockRegistry => self::get($c, BlockRegistry::class));
 
-        // --- Contrôleurs --------------------------------------------------------------
+            return new AdminShell(
+                $view,
+                $config,
+                self::get($c, Csrf::class),
+                self::get($c, AdminSession::class),
+                self::get($c, SessionInterface::class),
+                self::get($c, AuditTrail::class),
+                self::get($c, ClockInterface::class),
+                self::get($c, ContentModel::class),
+                self::get($c, Hooks::class),
+                self::get($c, GenerationStore::class),
+            );
+        });
         $c->set(AuthController::class, static fn (Container $c): AuthController => new AuthController(
             self::get($c, AdminShell::class),
             self::get($c, AdminSession::class),
@@ -250,16 +269,18 @@ final class Application
 
         // --- Noyau ----------------------------------------------------------------------
         $c->set(Router::class, static fn (Container $c): Router
-            => new Router([...CoreRoutes::all(), ...self::get($c, Hooks::class)->routes()]));
+            => new Router([
+                ...CoreRoutes::all(),
+                ...self::get($c, Hooks::class)->routes(),
+                ...EditorialRoutes::publicRoutes(),
+                ...EditorialRoutes::admin(),
+                ...EditorialRoutes::freePages(),
+            ]));
         $c->set(Kernel::class, static fn (Container $c): Kernel => new Kernel(
             self::get($c, Router::class),
             $c,
             new ErrorResponder(self::get($c, AdminView::class), $config, self::get($c, LoggerInterface::class)),
-            [
-                new SecurityHeaders($config),
-                new CsrfGuard(self::get($c, Csrf::class), self::get($c, LoggerInterface::class)),
-                new AuthGuard(self::get($c, AdminSession::class), self::get($c, LoggerInterface::class)),
-            ],
+            EditorialServices::middlewares($c),
         ));
 
         foreach ($instances as $id => $service) {

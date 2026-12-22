@@ -20,7 +20,7 @@
 declare(strict_types=1);
 
 use APress\Core\Admin\AdminUser;
-use App\Domain\Editorial\SiteIdentity;
+use APress\Core\Editorial\SiteIdentity;
 use APress\Core\StaticSite\GenerationState;
 use App\Service\View\AdminMenu;
 
@@ -37,7 +37,7 @@ $menuExtensions = is_array($data['menuExtensions'] ?? null) ? $data['menuExtensi
     'titre' => is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration',
     'siteNom' => $siteNom,
     // Le cadre en dernier : ses règles ont le dernier mot sur l'habillage.
-    'feuilles' => [$url->asset('css/admin.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
+    'feuilles' => [$url->asset('apress/bureau.css'), $url->asset('css/admin.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
     'script' => $url->asset('js/admin.js'),
     'nonce' => $data['nonce'] ?? '',
     'base' => $base,

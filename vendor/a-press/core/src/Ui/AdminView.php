@@ -6,6 +6,7 @@ namespace APress\Core\Ui;
 
 use APress\Core\Renderer;
 use APress\Core\Theme\TemplatePaths;
+use APress\Core\View\SharedValues;
 use Throwable;
 
 /**
@@ -18,6 +19,8 @@ use Throwable;
  */
 final class AdminView implements Renderer
 {
+    use SharedValues;
+
     public function __construct(
         private readonly TemplatePaths $paths,
         private readonly UrlBuilder $url,
@@ -36,6 +39,7 @@ final class AdminView implements Renderer
      */
     private function evaluate(string $file, array $data, string $content): string
     {
+        $data = $this->withShared($data);
         $url = $this->url;
         $h = Html::class;
         $partial = fn (string $template, array $partialData = []): string

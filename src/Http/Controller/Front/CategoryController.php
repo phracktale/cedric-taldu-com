@@ -7,7 +7,8 @@ namespace App\Http\Controller\Front;
 use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
+use APress\Core\View\View;
+use App\Service\Site\GalleryLayouts;
 use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Category;
 use APress\Core\Media\Media;
@@ -20,8 +21,8 @@ use App\Repository\CategoryRepository;
 use APress\Core\Repository\MediaRepository;
 use App\Repository\SeriesRepository;
 use APress\Core\I18n\UrlGenerator;
-use App\Service\Seo\StructuredData;
-use App\Service\View\Chrome;
+use APress\Core\Seo\StructuredData;
+use APress\Core\Front\Chrome;
 
 /**
  * Page rubrique.
@@ -47,6 +48,7 @@ final class CategoryController
         private readonly MediaRepository $medias,
         private readonly UrlGenerator $url,
         private readonly StructuredData $seo,
+        private readonly GalleryLayouts $layouts,
     ) {
     }
 
@@ -82,7 +84,7 @@ final class CategoryController
         $data = [
             ...$this->chrome->base($request, $locale),
             'metaTitle' => $category->metaTitle($locale, $this->chrome->identity()->name),
-            ...$this->chrome->templateData('category', $locale),
+            ...$this->layouts->data('category', $locale),
             'metaDescription' => self::plainText($category->description($locale)),
             // 05-i18n-seo §6 : le canonique d'une page filtree pointe vers la
             // page nue — un filtre n'est pas une page a indexer.

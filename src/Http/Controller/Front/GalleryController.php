@@ -6,7 +6,7 @@ namespace App\Http\Controller\Front;
 
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Core\View;
+use APress\Core\View\View;
 use App\Domain\Catalog\Artwork;
 use App\Domain\Catalog\Category;
 use App\Domain\Catalog\WorksSort;
@@ -16,8 +16,8 @@ use App\Repository\ArtworkRepository;
 use APress\Core\Repository\MediaRepository;
 use APress\Core\Repository\SettingRepository;
 use APress\Core\I18n\UrlGenerator;
-use App\Service\Seo\StructuredData;
-use App\Service\View\Chrome;
+use APress\Core\Seo\StructuredData;
+use APress\Core\Front\Chrome;
 
 /**
  * Page mère « Galerie » et page « Toutes les œuvres » (revue du 2026-09-24).

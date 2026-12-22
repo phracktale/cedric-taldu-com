@@ -35,9 +35,9 @@ $ogLocale = $locale->value === 'en' ? 'en_GB' : 'fr_FR';
 $ogCard = $ogImage !== null ? 'summary_large_image' : 'summary';
 
 // Identité du site (Paramètres › Global), partagée par View::share.
-$site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
+$site = ($data['site'] ?? null) instanceof APress\Core\Editorial\SiteIdentity
     ? $data['site']
-    : App\Domain\Editorial\SiteIdentity::fromStored([]);
+    : APress\Core\Editorial\SiteIdentity::fromStored([]);
 ?>
 <!DOCTYPE html>
 <html lang="<?= attr($locale->htmlLang()) ?>">
@@ -80,8 +80,8 @@ $site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
 <?php endif; ?>
 <script type="module" src="<?= attr($url->asset('js/app.js')) ?>" nonce="<?= attr($nonce) ?>" defer></script>
 <?php // Mesure d'audience Matomo, sans cookie (revue du 2026-09-24) : seulement si configurée. ?>
-<?php if (($data['matomo'] ?? null) instanceof App\Service\Analytics\MatomoConfig) : ?>
-<script type="module" src="<?= attr($url->asset('js/analytics.js')) ?>" nonce="<?= attr($nonce) ?>" data-matomo-url="<?= attr($data['matomo']->url) ?>" data-matomo-site="<?= attr($data['matomo']->siteId) ?>"></script>
+<?php if (($data['matomo'] ?? null) instanceof APress\Core\Analytics\MatomoConfig) : ?>
+<script type="module" src="<?= attr($url->asset('apress/analytics.js')) ?>" nonce="<?= attr($nonce) ?>" data-matomo-url="<?= attr($data['matomo']->url) ?>" data-matomo-site="<?= attr($data['matomo']->siteId) ?>"></script>
 <?php endif; ?>
 </head>
 <body data-base="<?= attr($data['basePath'] ?? '') ?>"<?php if (($data['isStatic'] ?? false) === true) : ?> data-static<?php endif; ?>>

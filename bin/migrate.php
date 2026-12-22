@@ -47,6 +47,7 @@ if ($statusOnly) {
     $sharedStatus = [
         ...CoreMigrations::adminMigrator($pdo, new SystemClock())->status(),
         ...CoreMigrations::socleMigrator($pdo, new SystemClock())->status(),
+        ...CoreMigrations::editorialMigrator($pdo, new SystemClock())->status(),
     ];
     foreach ([...$coreMigrator->status(), ...$migrator->status(), ...$sharedStatus] as $filename => $appliedAt) {
         fwrite(STDOUT, sprintf(

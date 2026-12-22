@@ -10,7 +10,8 @@
  * compatible avec la CSP stricte (script-src 'self').
  */
 
-import { monterRecadrage } from './recadrage.js';
+// Onglets, compositeurs, médiathèque… : communs à tous les écrans.
+import './bureau.js';
 
 const SEP = '--';
 
@@ -87,4 +88,3 @@ function equip(list) {
 }
 
 document.querySelectorAll('[data-liste]').forEach(equip);
-monterRecadrage(document);

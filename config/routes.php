@@ -24,36 +24,17 @@ use App\Http\Controller\Admin\AuthController;
 use App\Http\Controller\Admin\PasswordController;
 use App\Http\Controller\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controller\Admin\DashboardController;
+use APress\Core\Site\EditorialRoutes;
 use APress\Core\Site\MediaRoutes;
-use App\Http\Controller\Admin\MessageController as AdminMessageController;
-use App\Http\Controller\Admin\HomeController as AdminHomeController;
 use App\Http\Controller\Admin\AppearanceController;
-use App\Http\Controller\Admin\MenuController;
-use App\Http\Controller\Admin\GenerationController;
-use App\Http\Controller\Admin\HistoryController;
-use App\Http\Controller\Admin\MapController;
 use App\Http\Controller\Admin\LegacyController;
 use App\Http\Controller\Admin\GalleryPageController;
-use App\Http\Controller\Admin\GlobalController;
-use App\Http\Controller\Admin\ContentBlockController;
-use App\Http\Controller\Admin\EcoIndexController;
 use App\Http\Controller\Admin\LayoutController;
-use App\Http\Controller\Admin\TemplateController;
-use App\Http\Controller\Admin\ExtensionController;
-use App\Http\Controller\Admin\ThemeController;
 use App\Http\Controller\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controller\Front\NewsletterController;
-use App\Http\Controller\Admin\PageController as AdminPageController;
 use App\Http\Controller\Front\ArtworkController;
-use App\Http\Controller\Front\BlogController;
 use App\Http\Controller\Front\CategoryController;
 use App\Http\Controller\Front\GalleryController;
-use App\Http\Controller\Front\ContactController;
-use App\Http\Controller\Front\HomeController;
-use App\Http\Controller\Front\PageController;
-use App\Http\Controller\Front\SitemapController;
-use App\Http\Controller\Front\DocumentController;
-use App\Http\Controller\Front\StateController;
 
 $slug = ['slug' => Route::SLUG];
 $id = ['id' => Route::ID];
@@ -65,9 +46,8 @@ $jeton = ['token' => '[0-9a-f]{64}'];
 $idEtSerie = ['id' => Route::ID, 'serie' => Route::ID];
 
 return [
-    // Accueil
-    new Route('home', 'GET', '/fr/', [HomeController::class, 'show'], locale: 'fr'),
-    new Route('home', 'GET', '/en/', [HomeController::class, 'show'], locale: 'en'),
+    // Accueil, actus, pages à code fixe, contact, sitemap : portés par le cœur.
+    ...EditorialRoutes::publicRoutes(),
 
     // Rubrique
     // Page mère « Galerie » et toutes les œuvres (revue du 2026-09-24).
@@ -83,22 +63,8 @@ return [
     new Route('artwork.show', 'GET', '/en/artwork/{slug}', [ArtworkController::class, 'show'], locale: 'en', requirements: $slug),
 
     // Actus (blog) — liste paginée et article. Segments traduits (05-i18n §2).
-    new Route('blog.index', 'GET', '/fr/actus', [BlogController::class, 'index'], locale: 'fr'),
-    new Route('blog.index', 'GET', '/en/news', [BlogController::class, 'index'], locale: 'en'),
-    new Route('blog.show', 'GET', '/fr/actus/{slug}', [BlogController::class, 'show'], locale: 'fr', requirements: $slug),
-    new Route('blog.show', 'GET', '/en/news/{slug}', [BlogController::class, 'show'], locale: 'en', requirements: $slug),
 
     // Pages éditoriales à code fixe (segments traduits, 05-i18n §2).
-    new Route('page.about', 'GET', '/fr/a-propos', [PageController::class, 'about'], locale: 'fr'),
-    new Route('page.about', 'GET', '/en/about', [PageController::class, 'about'], locale: 'en'),
-    new Route('page.booklet', 'GET', '/fr/livret', [PageController::class, 'booklet'], locale: 'fr'),
-    new Route('page.booklet', 'GET', '/en/booklet', [PageController::class, 'booklet'], locale: 'en'),
-    new Route('page.legal', 'GET', '/fr/mentions-legales', [PageController::class, 'legal'], locale: 'fr'),
-    new Route('page.legal', 'GET', '/en/legal-notice', [PageController::class, 'legal'], locale: 'en'),
-    new Route('page.privacy', 'GET', '/fr/confidentialite', [PageController::class, 'privacy'], locale: 'fr'),
-    new Route('page.privacy', 'GET', '/en/privacy', [PageController::class, 'privacy'], locale: 'en'),
-    new Route('page.terms', 'GET', '/fr/conditions-generales-de-vente', [PageController::class, 'terms'], locale: 'fr'),
-    new Route('page.terms', 'GET', '/en/terms', [PageController::class, 'terms'], locale: 'en'),
 
     // Désinscription de la newsletter par lien signé (revue du 2026-09-24).
     new Route('newsletter.unsubscribe.confirm', 'GET', '/fr/newsletter/desinscription', [NewsletterController::class, 'confirm'], locale: 'fr'),
@@ -108,21 +74,14 @@ return [
 
     // Contact — général ou rattaché à une œuvre (?oeuvre={slug}). Le POST est
     // protégé par CSRF (défaut) ET par le SpamGuard.
-    new Route('contact.form', 'GET', '/fr/contact', [ContactController::class, 'form'], locale: 'fr'),
-    new Route('contact.form', 'GET', '/en/contact', [ContactController::class, 'form'], locale: 'en'),
-    new Route('contact.submit', 'POST', '/fr/contact', [ContactController::class, 'submit'], locale: 'fr'),
-    new Route('contact.submit', 'POST', '/en/contact', [ContactController::class, 'submit'], locale: 'en'),
 
     // Sitemap : non localise (un seul fichier couvre les deux langues via
     // xhtml:link). En prod il repond a la racine, en preprod sous le prefixe.
-    new Route('sitemap', 'GET', '/sitemap.xml', [SitemapController::class, 'show']),
 
     // Document PDF d'une page (le livret), à une adresse stable par code de page.
-    new Route('page.document', 'GET', '/documents/{code}.pdf', [DocumentController::class, 'show'], requirements: ['code' => '[a-z]+(?:-[0-9]+)?']),
 
     // État du visiteur pour les pages statiques (jeton CSRF, pastille du
     // panier), lu par etat.js. Non localisé, jamais mis en cache.
-    new Route('state', 'GET', '/api/etat', [StateController::class, 'show']),
 
     // ----------------------------------------------------------- back-office
     //
@@ -182,11 +141,6 @@ return [
     new Route('admin.artwork.delete', 'POST', '/admin/oeuvres/{id}/suppression', [AdminArtworkController::class, 'delete'], requirements: $id),
 
     // Bibliothèque de blocs réutilisables (retours du 2026-09-25).
-    new Route('admin.block.index', 'GET', '/admin/blocs', [ContentBlockController::class, 'index']),
-    new Route('admin.block.create', 'POST', '/admin/blocs', [ContentBlockController::class, 'create']),
-    new Route('admin.block.edit', 'GET', '/admin/blocs/{id}', [ContentBlockController::class, 'edit'], requirements: $id),
-    new Route('admin.block.update', 'POST', '/admin/blocs/{id}', [ContentBlockController::class, 'update'], requirements: $id),
-    new Route('admin.block.delete', 'POST', '/admin/blocs/{id}/suppression', [ContentBlockController::class, 'delete'], requirements: $id),
 
     // Écrans devenus des pages (spec 12, lot T5) : leurs adresses y mènent.
     new Route('admin.legacy.home', 'GET', '/admin/accueil', [LegacyController::class, 'home']),
@@ -196,8 +150,6 @@ return [
     new Route('admin.legacy.post.edit', 'GET', '/admin/actus/{id}', [LegacyController::class, 'post'], requirements: $id),
 
     // Contenu des blocs de l'accueil, ouvert depuis la page Accueil.
-    new Route('admin.home.section.edit', 'GET', '/admin/accueil/{section}', [AdminHomeController::class, 'editSection'], requirements: $section),
-    new Route('admin.home.section.update', 'POST', '/admin/accueil/{section}', [AdminHomeController::class, 'updateSection'], requirements: $section),
 
     // Apparence du site (revue du 2026-09-24) : entrée active, CTA de fin d'actualité.
     new Route('admin.appearance.edit', 'GET', '/admin/apparence', [AppearanceController::class, 'edit']),
@@ -207,68 +159,25 @@ return [
     new Route('admin.newsletter.unsubscribe', 'POST', '/admin/newsletter/desinscription', [AdminNewsletterController::class, 'unsubscribe']),
     // Extensions A-Press (lot 2) : activer / désactiver, réservé aux réglages.
     // Thèmes A-Press (lot 4) : habillage du back-office.
-    new Route('admin.themes.index', 'GET', '/admin/themes', [ThemeController::class, 'index']),
-    new Route('admin.themes.activate', 'POST', '/admin/themes/{name}/activer', [ThemeController::class, 'activate'], requirements: $nom),
-    new Route('admin.extensions.index', 'GET', '/admin/extensions', [ExtensionController::class, 'index']),
-    new Route('admin.extensions.activate', 'POST', '/admin/extensions/{name}/activer', [ExtensionController::class, 'activate'], requirements: $nom),
-    new Route('admin.extensions.deactivate', 'POST', '/admin/extensions/{name}/desactiver', [ExtensionController::class, 'deactivate'], requirements: $nom),
-    new Route('admin.menu.edit', 'GET', '/admin/menu', [MenuController::class, 'edit']),
-    new Route('admin.menu.update', 'POST', '/admin/menu', [MenuController::class, 'update']),
     // Paramètres › Global : identité du site (retours du 2026-09-25).
-    new Route('admin.global.edit', 'GET', '/admin/global', [GlobalController::class, 'edit']),
-    new Route('admin.global.update', 'POST', '/admin/global', [GlobalController::class, 'update']),
     // Paramètres › Historique des versions (demande du 2026-09-30).
-    new Route('admin.history.index', 'GET', '/admin/historique', [HistoryController::class, 'index']),
-    new Route('admin.history.purge', 'POST', '/admin/historique/purge', [HistoryController::class, 'purge']),
-    new Route('admin.history.restore', 'POST', '/admin/historique/{id}/restaurer', [HistoryController::class, 'restore'], requirements: $id),
-    new Route(
-        'admin.history.show',
-        'GET',
-        '/admin/historique/{type}/{key}',
-        [HistoryController::class, 'show'],
-        requirements: ['type' => '[a-z0-9_]{1,30}', 'key' => '[a-z0-9_.]{1,190}'],
-    ),
     // Carte interactive (retours du 2026-09-25).
-    new Route('admin.map.edit', 'GET', '/admin/carte', [MapController::class, 'edit']),
-    new Route('admin.map.update', 'POST', '/admin/carte', [MapController::class, 'update']),
-    new Route('admin.generation', 'POST', '/admin/generation', [GenerationController::class, 'generate']),
-    new Route('admin.ecoindex', 'GET', '/admin/ecoindex', [EcoIndexController::class, 'show']),
     // Boutique › Mise en page : compositions galerie, œuvre… (spec 12, lot T2).
     new Route('admin.layouts.edit', 'GET', '/admin/mise-en-page', [LayoutController::class, 'edit']),
     new Route('admin.layouts.update', 'POST', '/admin/mise-en-page', [LayoutController::class, 'update']),
     // Paramètres › Templates : templates de page (spec 12, lot T2).
-    new Route('admin.templates.index', 'GET', '/admin/templates', [TemplateController::class, 'index']),
-    new Route('admin.templates.new', 'GET', '/admin/templates/nouvelle', [TemplateController::class, 'new']),
-    new Route('admin.templates.create', 'POST', '/admin/templates', [TemplateController::class, 'create']),
-    new Route('admin.templates.edit', 'GET', '/admin/templates/{id}', [TemplateController::class, 'edit'], requirements: $id),
-    new Route('admin.templates.update', 'POST', '/admin/templates/{id}', [TemplateController::class, 'update'], requirements: $id),
-    new Route('admin.templates.archive', 'POST', '/admin/templates/{id}/archivage', [TemplateController::class, 'archive'], requirements: $id),
-    new Route('admin.templates.restore', 'POST', '/admin/templates/{id}/restauration', [TemplateController::class, 'restore'], requirements: $id),
-    new Route('admin.templates.delete', 'POST', '/admin/templates/{id}/suppression', [TemplateController::class, 'delete'], requirements: $id),
 
-    new Route('admin.page.index', 'GET', '/admin/pages', [AdminPageController::class, 'index']),
-    new Route('admin.page.new', 'GET', '/admin/pages/nouvelle', [AdminPageController::class, 'new']),
-    new Route('admin.page.create', 'POST', '/admin/pages', [AdminPageController::class, 'create']),
-    new Route('admin.page.edit', 'GET', '/admin/pages/{id}', [AdminPageController::class, 'edit'], requirements: $id),
-    new Route('admin.page.update', 'POST', '/admin/pages/{id}', [AdminPageController::class, 'update'], requirements: $id),
-    new Route('admin.page.publish', 'POST', '/admin/pages/{id}/publication', [AdminPageController::class, 'togglePublication'], requirements: $id),
 
     // Changer de type ou de template réécrit la composition : l'avertissement, puis l'acte.
-    new Route('admin.page.template', 'GET', '/admin/pages/{id}/template', [AdminPageController::class, 'confirmTemplate'], requirements: $id),
-    new Route('admin.page.template.apply', 'POST', '/admin/pages/{id}/template', [AdminPageController::class, 'applyTemplate'], requirements: $id),
-    new Route('admin.page.delete', 'POST', '/admin/pages/{id}/suppression', [AdminPageController::class, 'delete'], requirements: $id),
 
     // Messages de contact (boîte de réception)
-    new Route('admin.message.index', 'GET', '/admin/messages', [AdminMessageController::class, 'index']),
-    new Route('admin.message.show', 'GET', '/admin/messages/{id}', [AdminMessageController::class, 'show'], requirements: $id),
-    new Route('admin.message.status', 'POST', '/admin/messages/{id}/statut', [AdminMessageController::class, 'updateStatus'], requirements: $id),
-    new Route('admin.message.delete', 'POST', '/admin/messages/{id}/suppression', [AdminMessageController::class, 'delete'], requirements: $id),
 
     // Mediatheque
     ...MediaRoutes::all(),
 
+    // Pages, menus, blocs, contact, réglages : portés par le cœur (spec 13, lot A2).
+    ...EditorialRoutes::admin(),
+
     // Pages créées en back-office. Ces deux motifs acceptent tout segment : ils
     // passent APRÈS toutes les autres routes, extensions comprises (services.php).
-    new Route('page.show', 'GET', '/fr/{slug}', [PageController::class, 'free'], locale: 'fr', requirements: $slug),
-    new Route('page.show', 'GET', '/en/{slug}', [PageController::class, 'free'], locale: 'en', requirements: $slug),
 ];

@@ -10,7 +10,7 @@ use APress\Core\Exception\RouteNotDeclared;
 use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\RedirectResponse;
-use App\Core\View;
+use APress\Core\View\View;
 use APress\Core\I18n\Locale;
 use App\Domain\Shop\Cart;
 use App\Domain\Shop\CartValuation;
@@ -18,7 +18,7 @@ use App\Domain\Shop\LineKind;
 use App\Domain\Shop\PricingPolicy;
 use App\Repository\CartRepository;
 use APress\Core\I18n\UrlGenerator;
-use App\Service\View\Chrome;
+use APress\Core\Front\Chrome;
 use DateTimeImmutable;
 
 /**

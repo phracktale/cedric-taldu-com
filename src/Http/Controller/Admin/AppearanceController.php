@@ -8,16 +8,15 @@ use App\Domain\Catalog\ThumbnailLayout;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Editorial\Cta;
-use App\Domain\Editorial\HomeSectionForm;
+use APress\Core\Navigation\Cta;
+use APress\Core\Editorial\HomeSectionForm;
 use App\Domain\Editorial\Theme;
-use APress\Core\I18n\Locale;
 use APress\Core\Repository\SettingsAdminRepository;
-use App\Repository\CategoryRepository;
+use APress\Core\Navigation\LinkDirectory;
 use APress\Core\Repository\SettingRepository;
 use APress\Core\Media\MediaStore;
 use App\Service\View\AdminChrome;
-use App\Service\View\Chrome;
+use APress\Core\Front\Chrome;
 
 /**
  * Apparence du site (revue du 2026-09-24).
@@ -44,7 +43,8 @@ final class AppearanceController
         private readonly AdminChrome $chrome,
         private readonly SettingRepository $settings,
         private readonly SettingsAdminRepository $save,
-        private readonly CategoryRepository $categories,
+        private readonly HomeSectionForm $form,
+        private readonly LinkDirectory $links,
         // Vignettes nettes (2026-09-30) : le zoom changé, leurs fichiers sont refaits.
         private readonly ?MediaStore $medias = null,
     ) {
@@ -56,12 +56,7 @@ final class AppearanceController
         $blog = $this->settings->json(Cta::END_OF_POST_SETTING);
         $style = is_string($nav['style'] ?? null) ? $nav['style'] : Chrome::ACTIVE_STYLES[0];
 
-        $rubriques = [];
-        foreach ($this->categories->findPublished() as $rubrique) {
-            $rubriques[$rubrique->id] = $rubrique->title(Locale::Fr);
-        }
-
-        $valeurs = HomeSectionForm::ctaToForm('blog', $blog);
+        $valeurs = $this->form->ctaToForm('blog', $blog);
         // Sans réglage, pas de bouton en fin d'actualité.
         $valeurs['cta_affiche'] = isset(HomeSectionForm::common($blog)['cta']) ? $valeurs['cta_affiche'] : '';
 
@@ -72,7 +67,8 @@ final class AppearanceController
             'couleur' => HomeSectionForm::color($nav['color'] ?? null) ?? '',
             'zoom' => Theme::zoom($this->settings->json(Theme::IMAGES_SETTING)['zoom'] ?? null),
             'valeurs' => $valeurs,
-            'rubriques' => $rubriques,
+            'cibles' => $this->links->buttons(),
+            'elements' => $this->links->buttonItems(),
         ]);
     }
 
@@ -96,13 +92,13 @@ final class AppearanceController
         }
 
         $input = [];
-        foreach (array_keys(HomeSectionForm::ctaToForm('blog', [])) as $champ) {
+        foreach (array_keys($this->form->ctaToForm('blog', [])) as $champ) {
             $input[$champ] = $request->input($champ);
         }
 
         $this->save->save(
             Cta::END_OF_POST_SETTING,
-            HomeSectionForm::applyCta($this->settings->json(Cta::END_OF_POST_SETTING), $input),
+            $this->form->applyCta($this->settings->json(Cta::END_OF_POST_SETTING), $input),
             $this->chrome->now(),
         );
 

@@ -21,9 +21,9 @@ $correlationId = is_string($data['correlationId'] ?? null) ? $data['correlationI
 $detail = is_string($data['detail'] ?? null) ? $data['detail'] : null;
 
 // Identité du site (Paramètres › Global), partagée par View::share.
-$site = ($data['site'] ?? null) instanceof App\Domain\Editorial\SiteIdentity
+$site = ($data['site'] ?? null) instanceof APress\Core\Editorial\SiteIdentity
     ? $data['site']
-    : App\Domain\Editorial\SiteIdentity::fromStored([]);
+    : APress\Core\Editorial\SiteIdentity::fromStored([]);
 ?>
 <!DOCTYPE html>
 <html lang="<?= attr($locale) ?>">

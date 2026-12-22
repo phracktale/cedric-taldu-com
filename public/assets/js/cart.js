@@ -14,6 +14,8 @@
 
 export function initCart() {
   document.querySelectorAll('form[data-cart-add]').forEach(initAddForm);
+  // Page statique : la pastille attend l'état du visiteur (apress/etat.js).
+  document.addEventListener('apress:etat', (evenement) => majPastille(evenement.detail.cartCount));
 }
 
 function initAddForm(form) {

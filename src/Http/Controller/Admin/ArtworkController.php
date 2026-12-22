@@ -23,7 +23,7 @@ use App\Repository\Admin\ProductAdminRepository;
 use APress\Core\Repository\SettingsAdminRepository;
 use APress\Core\Repository\SettingRepository;
 use App\Service\Content\PreviewToken;
-use App\Service\Content\TranslationInput;
+use APress\Core\Editorial\TranslationInput;
 use APress\Core\I18n\UrlGenerator;
 use APress\Core\Media\CoverUpload;
 use APress\Core\Exception\UploadRejected;

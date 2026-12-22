@@ -2,12 +2,12 @@
     "packages": [
         {
             "name": "a-press/core",
-            "version": "0.23.0",
-            "version_normalized": "0.23.0.0",
+            "version": "0.24.0",
+            "version_normalized": "0.24.0.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "37abc1a66842c05cdaac91e999f23ffcc344a026"
+                "reference": "44022e32b74998b5d5eb1789afbabe6d47d79c7e"
             },
             "require": {
                 "ext-dom": "*",
@@ -25,7 +25,10 @@
             "autoload": {
                 "psr-4": {
                     "APress\\Core\\": "src/"
-                }
+                },
+                "files": [
+                    "src/helpers.php"
+                ]
             },
             "license": [
                 "proprietary"

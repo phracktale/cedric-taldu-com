@@ -6,6 +6,6 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    '8dd8e09e28e7de599e77a6186cc91905' => $vendorDir . '/a-press/core/src/helpers.php',
     'd92f49fe138fde4e7a3ec6f988960524' => $vendorDir . '/stripe/stripe-php/lib/version_check.php',
-    '21d52503f46dbfa27714915f0a39d03f' => $baseDir . '/src/Support/helpers.php',
 );
