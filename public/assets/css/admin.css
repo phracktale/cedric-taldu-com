@@ -201,7 +201,7 @@ legend {
   text-transform: uppercase; color: var(--encre-70);
 }
 .tableau tbody tr:hover { background: var(--mur); }
-.tableau .colonne-actions, body.wp-admin .tableau th.colonne-actions { text-align: right; white-space: nowrap; }
+.tableau .colonne-actions, .admin-page .tableau tr th.colonne-actions { text-align: right; white-space: nowrap; }
 .tableau .actions-ligne { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; align-items: center; }
 .tableau .actions-ligne form { margin: 0; }
 
