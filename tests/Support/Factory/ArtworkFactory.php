@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Factory;
 
-use App\Domain\Catalog\ArtworkStatus;
+use APress\Galerie\Domain\ArtworkStatus;
 
 /**
  * Œuvre de test.

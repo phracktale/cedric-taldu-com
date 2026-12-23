@@ -11,7 +11,7 @@ use APress\Core\Http\Middleware\SecurityHeaders;
 use APress\Core\StaticSite\SettingsGenerationStore;
 use APress\Core\StaticSite\SitePageCatalog;
 use APress\Core\Front\PublicPages;
-use App\Service\Site\GalleryPages;
+use APress\Galerie\Site\GalleryPages;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 

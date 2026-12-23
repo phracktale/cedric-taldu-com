@@ -56,15 +56,15 @@ final class UploadTest extends AdminTestCase
         $this->withService(
             MediaStore::class,
             fn (Container $c): MediaStore => new MediaStore(
-                $c->get(UploadValidator::class),
-                $c->get(ImageProcessor::class),
+                new UploadValidator(),
+                new ImageProcessor(),
                 $c->get(MediaAdminRepository::class),
                 $c->get(RandomInterface::class),
                 $c->get(ClockInterface::class),
                 $this->racineMedias . '/storage/uploads',
                 $this->racineMedias . '/public/media',
                 static fn (int $largeur, int $hauteur): array
-                    => \App\Domain\Catalog\ThumbnailLayout::pixelWidths($largeur, $hauteur, 100),
+                    => \APress\Galerie\Domain\ThumbnailLayout::pixelWidths($largeur, $hauteur, 100),
             ),
         );
 
@@ -82,12 +82,16 @@ final class UploadTest extends AdminTestCase
     public function test_le_cablage_de_production_range_les_originaux_hors_du_webroot(): void
     {
         // Le pendant de l'isolement ci-dessus : ce test-ci ne televerse rien, il
-        // verifie que config/services.php donne bien au MediaStore le couple de
+        // verifie que le cablage du coeur (MediaServices) donne bien au MediaStore le couple de
         // repertoires de 06-securite §5.6 — l'un hors webroot, l'autre public.
-        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/config/services.php');
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/vendor/a-press/core/src/Site/MediaServices.php');
 
-        $this->assertStringContainsString("\$rootPath . '/storage/uploads'", $source);
-        $this->assertStringContainsString("\$rootPath . '/public/media'", $source);
+        $this->assertStringContainsString("\$sitePath . '/storage/uploads'", $source);
+        $this->assertStringContainsString("\$sitePath . '/public/media'", $source);
+        $this->assertStringContainsString(
+            'MediaServices::register($container, $rootPath);',
+            (string) file_get_contents(dirname(__DIR__, 2) . '/config/services.php'),
+        );
     }
 
     // -------------------------------------------------------------- refus
@@ -284,7 +288,7 @@ final class UploadTest extends AdminTestCase
             }
         }
         // Vignettes nettes (2026-09-30), au facteur de zoom par défaut.
-        foreach (\App\Domain\Catalog\ThumbnailLayout::pixelWidths(2400, 1800, 100) as $largeur) {
+        foreach (\APress\Galerie\Domain\ThumbnailLayout::pixelWidths(2400, 1800, 100) as $largeur) {
             foreach (\APress\Core\Media\Media::FORMATS as $format) {
                 $attendus[] = $base . '-' . $largeur . '.' . $format;
             }

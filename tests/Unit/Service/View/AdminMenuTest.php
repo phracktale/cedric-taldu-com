@@ -12,25 +12,39 @@ use PHPUnit\Framework\TestCase;
  */
 final class AdminMenuTest extends TestCase
 {
-    /** Ce que déclare l'extension « boutique » (extensions/boutique). */
+    /** Ce que déclare l'extension « galerie » (a-press/galerie). */
+    private const GALERIE = [
+        ['chemin' => '/admin/galeries', 'libelle' => 'Galeries', 'groupe' => 'Galerie'],
+        ['chemin' => '/admin/oeuvres', 'libelle' => 'Œuvres', 'groupe' => 'Galerie'],
+        ['chemin' => '/admin/mise-en-page', 'libelle' => 'Mise en page', 'groupe' => 'Galerie'],
+    ];
+
+    /** Avec l'extension « boutique » (extensions/boutique), dont les entrées suivent. */
     private const BOUTIQUE = [
+        ...self::GALERIE,
         ['chemin' => '/admin/facturation', 'libelle' => 'Facturation', 'groupe' => 'Boutique'],
         ['chemin' => '/admin/commandes', 'libelle' => 'Commandes', 'groupe' => 'Boutique'],
         ['chemin' => '/admin/livraison', 'libelle' => 'Livraisons', 'groupe' => 'Boutique'],
         ['chemin' => '/admin/impression', 'libelle' => 'Impression', 'groupe' => 'Paramètres'],
     ];
 
-    public function test_sans_la_boutique_seul_le_catalogue_reste_dans_sa_rubrique(): void
+    public function test_sans_la_boutique_le_catalogue_forme_la_rubrique_galerie(): void
     {
-        $groupes = AdminMenu::groups();
+        $groupes = AdminMenu::groups(self::GALERIE);
 
+        $this->assertSame('Galerie', $groupes[1]['label']);
         $this->assertSame(['Galeries', 'Œuvres', 'Mise en page'], $this->libelles($groupes[1]));
         $this->assertNotContains('Impression', $this->libelles($groupes[3]));
     }
 
+    public function test_sans_galerie_ni_boutique_aucune_rubrique_vide(): void
+    {
+        $this->assertSame(['Contenus', 'Modules', 'Paramètres'], array_column(AdminMenu::groups(), 'label'));
+    }
+
     public function test_une_entree_d_extension_pour_une_rubrique_inconnue_va_dans_extensions(): void
     {
-        $groupes = AdminMenu::groups([['chemin' => '/admin/demo', 'libelle' => 'Démo', 'groupe' => 'Inexistante']]);
+        $groupes = AdminMenu::groups([...self::GALERIE, ['chemin' => '/admin/demo', 'libelle' => 'Démo', 'groupe' => 'Inexistante']]);
 
         $this->assertSame('Extensions', $groupes[3]['label']);
     }
@@ -54,7 +68,7 @@ final class AdminMenuTest extends TestCase
 
     public function test_la_gestion_des_extensions_figure_dans_parametres_avant_historique(): void
     {
-        $parametres = $this->libelles(AdminMenu::groups()[3]);
+        $parametres = $this->libelles(AdminMenu::groups(self::GALERIE)[3]);
 
         $this->assertSame(['Extensions', 'Historique'], array_slice($parametres, -2));
     }
@@ -63,7 +77,7 @@ final class AdminMenuTest extends TestCase
     {
         $extension = ['chemin' => '/admin/demo', 'libelle' => 'Démo'];
 
-        $groupes = AdminMenu::groups([$extension]);
+        $groupes = AdminMenu::groups([...self::BOUTIQUE, $extension]);
 
         $this->assertSame(['Contenus', 'Boutique', 'Modules', 'Extensions', 'Paramètres'], array_column($groupes, 'label'));
         $this->assertSame('Extensions', AdminMenu::groupOf('/admin/demo/3', [$extension]));

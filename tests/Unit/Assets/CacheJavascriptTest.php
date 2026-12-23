@@ -85,6 +85,13 @@ final class CacheJavascriptTest extends TestCase
             }
         }
 
+        // Scripts d'administration des extensions (Hooks::addAdminAsset).
+        foreach (glob(dirname(__DIR__, 3) . '/vendor/a-press/*/extension.json') ?: [] as $manifeste) {
+            foreach (glob(dirname($manifeste) . '/assets/*.js') ?: [] as $script) {
+                $noms[basename($script, '.js')] = true;
+            }
+        }
+
         $noms = array_keys($noms);
         sort($noms);
 

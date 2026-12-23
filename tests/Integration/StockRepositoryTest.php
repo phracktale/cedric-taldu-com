@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use APress\Core\Database;
-use App\Domain\Catalog\ArtworkStatus;
+use APress\Galerie\Domain\ArtworkStatus;
 use App\Repository\StockRepository;
 use DateTimeImmutable;
 use PDO;
