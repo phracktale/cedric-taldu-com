@@ -99,8 +99,8 @@ final class ProductAdminRepository
             $variants[] = [
                 'id' => (int) $row['id'],
                 'sku' => (string) $row['sku'],
-                'prodigi_sku' => $row['prodigi_sku'] === null ? null : (string) $row['prodigi_sku'],
-                'prodigi_sizing' => (string) $row['prodigi_sizing'],
+                'print_reference' => $row['prodigi_sku'] === null ? null : (string) $row['prodigi_sku'],
+                'print_sizing' => (string) $row['prodigi_sizing'],
                 'size_label' => (string) $row['size_label'],
                 'is_framed' => (int) $row['is_framed'] === 1,
                 'price_cents' => (int) $row['price_cents'],
@@ -145,7 +145,7 @@ final class ProductAdminRepository
         $statement->execute([
             'art' => $artworkId,
             'kind' => $kind->value,
-            // Circuit déduit de la nature : Fine Art → Prodigi auto, édition
+            // Circuit déduit de la nature : Fine Art → à la demande, édition
             // limitée → traitement manuel à l'atelier (jamais transmise en auto).
             'mode' => ProcessingMode::forKind($kind)->value,
             'size' => $editionSize,
@@ -278,8 +278,8 @@ final class ProductAdminRepository
         int $priceCents,
         int $stockQty,
         int $weightGrams,
-        ?string $prodigiSku,
-        string $prodigiSizing,
+        ?string $printReference,
+        string $printSizing,
         DateTimeImmutable $now,
     ): bool {
         try {
@@ -292,8 +292,8 @@ final class ProductAdminRepository
             $statement->execute([
                 'prod' => $productId,
                 'sku' => $sku,
-                'psku' => $prodigiSku,
-                'sizing' => $prodigiSizing,
+                'psku' => $printReference,
+                'sizing' => $printSizing,
                 'size' => $sizeLabel,
                 'framed' => $isFramed ? 1 : 0,
                 'price' => $priceCents,
@@ -331,14 +331,17 @@ final class ProductAdminRepository
         int $priceCents,
         int $stockQty,
         int $weightGrams,
-        ?string $prodigiSku,
-        string $prodigiSizing,
+        ?string $printReference,
+        /** Null sans imprimeur : le formulaire ne montre pas l'impression, on n'y touche pas. */
+        ?string $printSizing,
         DateTimeImmutable $now,
     ): bool {
         try {
             $statement = $this->pdo->prepare(
                 'UPDATE product_variants
-                    SET sku = :sku, prodigi_sku = :psku, prodigi_sizing = :sizing, size_label = :size,
+                    SET sku = :sku, size_label = :size,
+                        prodigi_sku = CASE WHEN :garder = 1 THEN prodigi_sku ELSE :psku END,
+                        prodigi_sizing = COALESCE(:sizing, prodigi_sizing),
                         is_framed = :framed, price_cents = :price, stock_qty = :stock,
                         weight_grams = :weight, updated_at = :now
                   WHERE id = :id'
@@ -346,8 +349,9 @@ final class ProductAdminRepository
             $statement->execute([
                 'id' => $variantId,
                 'sku' => $sku,
-                'psku' => $prodigiSku,
-                'sizing' => $prodigiSizing,
+                'garder' => $printSizing === null ? 1 : 0,
+                'psku' => $printReference,
+                'sizing' => $printSizing,
                 'size' => $sizeLabel,
                 'framed' => $isFramed ? 1 : 0,
                 'price' => $priceCents,

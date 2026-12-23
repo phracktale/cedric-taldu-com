@@ -15,7 +15,7 @@ use App\Repository\FulfillmentRepository;
 use App\Repository\OrderRepository;
 use App\Repository\PersistedOrder;
 use App\Service\Export\CsvWriter;
-use App\Service\Fulfillment\FulfillmentService;
+use App\Service\Fulfillment\Printers;
 use App\Service\Mail\OrderMailer;
 use App\Service\Payment\OrderRefund;
 use App\Service\Payment\RefundOutcome;
@@ -48,7 +48,7 @@ final class OrderController
         private readonly OrderMailer $mailer,
         private readonly UrlGenerator $url,
         private readonly FulfillmentRepository $fulfillment,
-        private readonly FulfillmentService $fulfillmentService,
+        private readonly Printers $printers,
         private readonly CarrierRegistry $carriers,
         private readonly InvoiceDownload $invoices,
         private readonly TrackingRefresh $tracking,
@@ -62,6 +62,7 @@ final class OrderController
             'titre' => 'Commandes',
             'commandes' => $this->admin->recent(),
             'anomalies' => $this->admin->anomalyCount(),
+            'imprimeur' => $this->printers->current(),
             'suivi' => $request->query('suivi') === null ? null : [
                 'expediees' => (int) $request->query('expediees', '0'),
                 'echecs' => (int) $request->query('echecs', '0'),
@@ -93,14 +94,22 @@ final class OrderController
             throw new NotFoundException('Commande introuvable.');
         }
 
+        // Bloc d'impression : la commande porte une reproduction, et un imprimeur est
+        // en service ou l'a déjà reçue.
+        $printer = $this->printers->current();
+        $impression = $this->fulfillment->hasReproductions($order->id)
+            ? $this->fulfillment->statusOf($order->id)
+            : null;
+
+        if ($printer === null && ($impression['reference'] ?? null) === null) {
+            $impression = null;
+        }
+
         return $this->chrome->page($request, 'admin/commandes/fiche', [
             'titre' => 'Commande ' . $order->reference,
             'order' => $order,
-            // Fulfillment Prodigi : bloc affiché seulement si la commande porte
-            // une reproduction ; statut/identifiant pour le suivi.
-            'prodigi' => $this->fulfillment->hasReproductions($order->id)
-                ? $this->fulfillment->statusOf($order->id)
-                : null,
+            'impression' => $impression,
+            'imprimeur' => $printer?->name(),
             // Transporteurs branchés (revue du 2026-09-24) et lien de suivi public.
             'transporteurs' => $this->carriers->names(),
             'facturable' => InvoiceDownload::isInvoiceable($order),
@@ -112,13 +121,13 @@ final class OrderController
     }
 
     /**
-     * Soumission (ou relance) manuelle de la commande à Prodigi.
+     * Soumission (ou relance) manuelle de la commande à l'imprimeur.
      *
      * Filet quand l'envoi automatique au paiement a échoué, ou pour une commande
-     * mappée après coup. Idempotent : une commande déjà soumise n'est pas
-     * renvoyée (garde dans FulfillmentService).
+     * complétée après coup. Idempotent : une commande déjà soumise n'est pas
+     * renvoyée (voir PrintOnDemand).
      */
-    public function submitProdigi(Request $request): Response
+    public function submitPrint(Request $request): Response
     {
         $id = self::id($request);
         $order = $this->orders->findById($id);
@@ -127,11 +136,11 @@ final class OrderController
             throw new NotFoundException('Commande introuvable.');
         }
 
-        $this->fulfillmentService->submit($order, $this->chrome->now());
+        $this->printers->current()?->submit($order, $this->chrome->now());
 
         $this->chrome->audit()->record(
             $this->chrome->currentUserId(),
-            'order.prodigi_submit',
+            'order.print_submit',
             $request,
             'order',
             $id,

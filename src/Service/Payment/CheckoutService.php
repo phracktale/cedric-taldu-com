@@ -116,7 +116,7 @@ final class CheckoutService
         $address = $request->shippingAddress;
         $country = $address === null ? '' : $address->country;
 
-        // Devis Prodigi RÉEL pour les reproductions ($live = true), combiné au
+        // Devis RÉEL de l'imprimeur pour les reproductions ($live = true), combiné au
         // barème atelier des originaux. C'est ce montant — jamais celui affiché —
         // qui figera le port de la commande.
         $quote = $this->shipping->price(

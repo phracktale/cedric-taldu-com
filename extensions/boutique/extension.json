@@ -1,7 +1,7 @@
 {
     "name": "boutique",
     "label": "Boutique",
-    "description": "Panier, commande et paiement Stripe, espace client, tirages Prodigi, facturation et livraison.",
+    "description": "Panier, commande et paiement Stripe, espace client, tirages, facturation et livraison.",
     "version": "1.0.0",
     "requires": { "core": "^0.25", "extensions": ["galerie"] },
     "entry": "APress\\Boutique\\BoutiqueExtension",

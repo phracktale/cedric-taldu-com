@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 /**
  * Fichier d'impression rangé : chemin relatif (hors webroot) et type réel.

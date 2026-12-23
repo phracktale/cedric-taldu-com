@@ -26,14 +26,16 @@ final class OrderSummary
         public readonly ?string $trackingCarrier = null,
         public readonly ?string $trackingNumber = null,
         public readonly ?string $trackingUrl = null,
-        public readonly ?string $prodigiStatus = null,
+        public readonly ?string $printerStage = null,
     ) {
     }
 
     /**
      * État d'expédition lisible pour la liste.
+     *
+     * @param (callable(string): string)|null $stageLabel étape traduite par l'imprimeur en service
      */
-    public function shippingLabel(): string
+    public function shippingLabel(?callable $stageLabel = null): string
     {
         if ($this->status === OrderStatus::Shipped) {
             return $this->shippedAt === null
@@ -45,14 +47,9 @@ final class OrderSummary
             return '—';
         }
 
-        if ($this->prodigiStatus !== null) {
-            return 'Chez l’imprimeur : ' . match ($this->prodigiStatus) {
-                'InProgress' => 'en production',
-                'Complete' => 'terminée',
-                'Cancelled' => 'annulée',
-                'OnHold' => 'en attente',
-                default => mb_strtolower($this->prodigiStatus),
-            };
+        if ($this->printerStage !== null) {
+            return 'Chez l’imprimeur : '
+                . ($stageLabel === null ? mb_strtolower($this->printerStage) : $stageLabel($this->printerStage));
         }
 
         return 'À préparer';

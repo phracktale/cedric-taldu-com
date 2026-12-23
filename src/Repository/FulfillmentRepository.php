@@ -8,11 +8,13 @@ use DateTimeImmutable;
 use PDO;
 
 /**
- * Lectures et écritures liées au fulfillment Prodigi.
+ * Lectures et écritures liées à l'impression à la demande.
  *
  * Regroupe ici, hors des contrôleurs (SqlLocationTest), les requêtes propres à
  * l'impression à la demande : localisation du fichier d'impression d'une œuvre,
- * correspondance variante → SKU Prodigi, et suivi de la commande Prodigi.
+ * correspondance variante → référence d'impression, et suivi de la commande chez
+ * l'imprimeur. Leurs colonnes gardent leur nom d'origine, mais servent à
+ * tout imprimeur : la boutique ne sait pas lequel la sert.
  */
 final class FulfillmentRepository
 {
@@ -57,9 +59,9 @@ final class FulfillmentRepository
     }
 
     /**
-     * Lignes REPRODUCTION d'une commande, prêtes pour Prodigi.
+     * Lignes REPRODUCTION d'une commande, prêtes pour l'imprimeur.
      *
-     * Jointe jusqu'à l'œuvre pour ramener le SKU Prodigi, le cadrage, la
+     * Jointe jusqu'à l'œuvre pour ramener la référence d'impression, le cadrage, la
      * quantité, l'identifiant d'œuvre (pour l'URL du fichier) et le chemin du
      * fichier d'impression (à défaut, l'original de l'image principale — voir
      * printAssetOf). Une variante supprimée depuis (variant_id NULL) sort
@@ -99,16 +101,15 @@ final class FulfillmentRepository
     }
 
     /**
-     * SKU Prodigi et cadrage des variantes données, pour un devis avant commande.
+     * Référence d'impression et cadrage des variantes données, pour un devis avant commande.
      *
-     * Les variantes sans SKU Prodigi renseigné sont omises du résultat : le
-     * service de devis en déduit qu'il ne peut pas chiffrer par Prodigi et
-     * retombe sur le forfait.
+     * Les variantes sans référence sont omises du résultat : l'imprimeur en
+     * déduit qu'il ne peut pas les chiffrer et retombe sur son forfait.
      *
      * @param  list<int> $variantIds
      * @return array<int, array{sku: string, sizing: string}>
      */
-    public function prodigiVariants(array $variantIds): array
+    public function printReferences(array $variantIds): array
     {
         if ($variantIds === []) {
             return [];
@@ -156,7 +157,7 @@ final class FulfillmentRepository
         return $value !== false && $value !== null;
     }
 
-    public function markSubmitted(int $orderId, string $prodigiOrderId, string $stage, DateTimeImmutable $now): void
+    public function markSubmitted(int $orderId, string $reference, string $stage, DateTimeImmutable $now): void
     {
         $statement = $this->pdo->prepare(
             'UPDATE orders
@@ -164,7 +165,7 @@ final class FulfillmentRepository
               WHERE id = :id'
         );
         $statement->execute([
-            'pid' => $prodigiOrderId,
+            'pid' => $reference,
             'stage' => $stage,
             'now' => $now->format('Y-m-d H:i:s'),
             'id' => $orderId,
@@ -172,12 +173,12 @@ final class FulfillmentRepository
     }
 
     /**
-     * Retrouve la commande locale à partir de l'identifiant Prodigi (callback).
+     * Retrouve la commande locale à partir de l'identifiant donné par l'imprimeur (callback).
      */
-    public function orderIdByProdigiOrderId(string $prodigiOrderId): ?int
+    public function orderIdByPrinterReference(string $reference): ?int
     {
         $statement = $this->pdo->prepare('SELECT id FROM orders WHERE prodigi_order_id = :pid LIMIT 1');
-        $statement->execute(['pid' => $prodigiOrderId]);
+        $statement->execute(['pid' => $reference]);
 
         $value = $statement->fetchColumn();
 
@@ -185,10 +186,10 @@ final class FulfillmentRepository
     }
 
     /**
-     * Commandes soumises à Prodigi et pas encore expédiées (payées) : celles
+     * Commandes transmises à l'imprimeur et pas encore expédiées (payées) : celles
      * dont le suivi peut encore arriver.
      *
-     * @return array<int, string> identifiant de commande → identifiant Prodigi
+     * @return array<int, string> identifiant de commande → identifiant donné par l'imprimeur
      */
     public function ordersAtPrinter(): array
     {
@@ -207,7 +208,7 @@ final class FulfillmentRepository
         return $commandes;
     }
 
-    public function updateProdigiStatus(int $orderId, string $status): void
+    public function updatePrinterStatus(int $orderId, string $status): void
     {
         $statement = $this->pdo->prepare('UPDATE orders SET prodigi_status = :status WHERE id = :id');
         $statement->execute(['status' => $status, 'id' => $orderId]);
@@ -216,7 +217,7 @@ final class FulfillmentRepository
     /**
      * État de fulfillment d'une commande, pour l'affichage back-office.
      *
-     * @return array{prodigiOrderId: string|null, status: string|null, submittedAt: string|null}
+     * @return array{reference: string|null, status: string|null, submittedAt: string|null}
      */
     public function statusOf(int $orderId): array
     {
@@ -229,11 +230,11 @@ final class FulfillmentRepository
         $row = $statement->fetch();
 
         if ($row === false) {
-            return ['prodigiOrderId' => null, 'status' => null, 'submittedAt' => null];
+            return ['reference' => null, 'status' => null, 'submittedAt' => null];
         }
 
         return [
-            'prodigiOrderId' => $row['prodigi_order_id'] === null ? null : (string) $row['prodigi_order_id'],
+            'reference' => $row['prodigi_order_id'] === null ? null : (string) $row['prodigi_order_id'],
             'status' => $row['prodigi_status'] === null ? null : (string) $row['prodigi_status'],
             'submittedAt' => $row['prodigi_submitted_at'] === null ? null : (string) $row['prodigi_submitted_at'],
         ];
@@ -241,7 +242,7 @@ final class FulfillmentRepository
 
     /**
      * Une commande a-t-elle au moins une ligne reproduction ? (afficher ou non le
-     * bloc Prodigi en back-office).
+     * bloc d'impression en back-office).
      */
     public function hasReproductions(int $orderId): bool
     {

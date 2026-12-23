@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 /**
  * Jeton signé donnant accès, en lecture, au fichier d'impression d'une œuvre.

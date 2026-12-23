@@ -7,6 +7,7 @@ namespace App\Repository;
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
 use App\Domain\Order\VatCategory;
+use App\Domain\Shop\ProcessingMode;
 use App\Domain\Shop\Product;
 use App\Domain\Shop\ProductKind;
 use App\Domain\Shop\ProductVariant;
@@ -35,6 +36,7 @@ final class ProductRepository
         LEFT JOIN product_translations t ON t.product_id = p.id AND t.locale = :locale
         LEFT JOIN product_translations r ON r.product_id = p.id AND r.locale = :reference
         WHERE p.artwork_id = :artwork AND p.is_published = 1 AND a.is_published = 1
+          AND (:imprimeur = 1 OR p.processing_mode <> :a_la_demande)
         ORDER BY p.position ASC, p.id ASC
         SQL;
 
@@ -46,8 +48,11 @@ final class ProductRepository
         ORDER BY position ASC, id ASC
         SQL;
 
-    public function __construct(private readonly PDO $pdo)
-    {
+    public function __construct(
+        private readonly PDO $pdo,
+        /** Faux sans imprimeur : un tirage à la demande ne se propose plus. */
+        private readonly bool $printOnDemand = true,
+    ) {
     }
 
     /**
@@ -60,6 +65,8 @@ final class ProductRepository
             'artwork' => $artworkId,
             'locale' => $locale->value,
             'reference' => Locale::reference()->value,
+            'imprimeur' => $this->printOnDemand ? 1 : 0,
+            'a_la_demande' => ProcessingMode::PrintOnDemand->value,
         ]);
 
         $rows = $statement->fetchAll();

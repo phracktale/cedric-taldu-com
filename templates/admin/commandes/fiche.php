@@ -22,8 +22,10 @@ $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 /** @var PersistedOrder $order */
 $order = $data['order'];
-/** @var array{prodigiOrderId: string|null, status: string|null, submittedAt: string|null}|null $prodigi */
-$prodigi = $data['prodigi'] ?? null;
+/** @var array{reference: string|null, status: string|null, submittedAt: string|null}|null $impression */
+$impression = $data['impression'] ?? null;
+/** @var string|null $imprimeur nom de l'imprimeur en service */
+$imprimeur = $data['imprimeur'] ?? null;
 /** @var list<string> $transporteurs transporteurs branchés, le premier par défaut */
 $transporteurs = is_array($data['transporteurs'] ?? null) ? $data['transporteurs'] : [];
 ?>
@@ -112,26 +114,30 @@ $transporteurs = is_array($data['transporteurs'] ?? null) ? $data['transporteurs
     <?php endif; ?>
   </section>
 
-  <?php if ($prodigi !== null) : ?>
+  <?php if ($impression !== null) : ?>
     <section class="admin-bloc">
-      <h2>Impression Prodigi</h2>
-      <?php if ($prodigi['prodigiOrderId'] !== null) : ?>
+      <h2>Impression <?= e($imprimeur ?? 'à la demande') ?></h2>
+      <?php if ($impression['reference'] !== null) : ?>
         <p>
-          Commande Prodigi <strong><?= e($prodigi['prodigiOrderId']) ?></strong>,
-          statut <strong><?= e($prodigi['status'] ?? '—') ?></strong>
-          <?php if ($prodigi['submittedAt'] !== null) : ?>
-            (soumise le <?= e($prodigi['submittedAt']) ?>)
+          Commande <?= e($imprimeur ?? 'chez l’imprimeur') ?> <strong><?= e($impression['reference']) ?></strong>,
+          statut <strong><?= e($impression['status'] ?? '—') ?></strong>
+          <?php if ($impression['submittedAt'] !== null) : ?>
+            (soumise le <?= e($impression['submittedAt']) ?>)
           <?php endif; ?>.
         </p>
         <p class="aide">
+          <?php if ($imprimeur !== null) : ?>
           Le suivi et le passage en « expédiée » sont mis à jour automatiquement par
-          les callbacks Prodigi.
+          les callbacks <?= e($imprimeur) ?>.
+          <?php else : ?>
+          Aucun imprimeur n’est activé : le suivi ne se met plus à jour, expédiez la commande à la main.
+          <?php endif; ?>
         </p>
       <?php else : ?>
-        <p class="aide">Cette commande n’a pas encore été soumise à Prodigi.</p>
-        <form method="post" action="<?= attr($base) ?>/admin/commandes/<?= attr($order->id) ?>/prodigi">
+        <p class="aide">Cette commande n’a pas encore été soumise à <?= e((string) $imprimeur) ?>.</p>
+        <form method="post" action="<?= attr($base) ?>/admin/commandes/<?= attr($order->id) ?>/impression">
           <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
-          <p class="actions"><button type="submit" class="bouton">Soumettre à Prodigi</button></p>
+          <p class="actions"><button type="submit" class="bouton">Soumettre à <?= e((string) $imprimeur) ?></button></p>
         </form>
       <?php endif; ?>
     </section>

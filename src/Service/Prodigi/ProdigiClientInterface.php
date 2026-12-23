@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
-use App\Service\Fulfillment\Exception\ProdigiException;
+use App\Service\Fulfillment\PrinterOrderState;
+use App\Service\Prodigi\Exception\ProdigiException;
 
 /**
  * Contrat du client Prodigi.
@@ -39,5 +40,5 @@ interface ProdigiClientInterface
      *
      * @throws ProdigiException en cas d'échec réseau, de réponse invalide ou de statut d'erreur
      */
-    public function order(string $prodigiOrderId): ProdigiOrderState;
+    public function order(string $prodigiOrderId): PrinterOrderState;
 }

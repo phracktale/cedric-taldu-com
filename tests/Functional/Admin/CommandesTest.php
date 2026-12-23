@@ -204,7 +204,7 @@ final class CommandesTest extends AdminTestCase
 
         $reponse = $this->requete('GET', self::COMMANDES . '/' . $id);
 
-        $this->assertStringNotContainsString('/impression', $reponse->body);
+        $this->assertStringNotContainsString('/admin/commandes/' . $id . '/impression', $reponse->body);
     }
 
     public function test_le_bouton_soumet_la_commande_a_prodigi(): void

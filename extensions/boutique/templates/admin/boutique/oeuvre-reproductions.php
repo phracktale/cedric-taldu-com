@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
+use App\Domain\Shop\ProcessingMode;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 /** @var array<string, mixed>|null $oeuvre */
@@ -41,7 +42,7 @@ $sansRetractation = $saisie !== []
                 <?php endif; ?>
                 <?php foreach ($tirages as $produit) : ?>
                     <?php
-                    $fineArt = ($produit['processing_mode'] ?? '') === 'prodigi_auto';
+                    $fineArt = ($produit['processing_mode'] ?? '') === ProcessingMode::PrintOnDemand->value;
                     $formats = [];
                     foreach ((array) $produit['variants'] as $variante) {
                         if (($variante['is_active'] ?? false) === true) {
@@ -54,6 +55,8 @@ $sansRetractation = $saisie !== []
                 <?= e($formats === [] ? 'aucun format' : implode(', ', $formats)) ?>
                     <?php if (($produit['is_published'] ?? false) !== true) : ?>
                 — <strong><?= e($fineArt ? 'non publiés' : 'non publiée') ?></strong>, invisible sur la page publique de l’œuvre.
+                    <?php elseif ($fineArt && ($data['impression'] ?? true) !== true) : ?>
+                — <strong>hors vente</strong> : aucun imprimeur à la demande n’est activé.
                     <?php endif; ?>
             </p>
                 <?php endforeach; ?>

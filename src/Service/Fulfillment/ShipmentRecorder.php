@@ -14,7 +14,7 @@ use App\Service\Mail\OrderMailer;
 use Throwable;
 
 /**
- * Enregistre l'état Prodigi d'une commande — étape, puis expédition et
+ * Enregistre l'état d'une commande chez l'imprimeur — étape, puis expédition et
  * e-mail au client dès qu'un numéro de suivi apparaît. Commun au webhook et à
  * l'actualisation manuelle du back-office : idempotent, une commande déjà
  * expédiée ne l'est pas deux fois et le client n'est prévenu qu'une fois.
@@ -34,9 +34,9 @@ final class ShipmentRecorder
     /**
      * @return bool vrai si la commande vient de passer « expédiée »
      */
-    public function record(int $orderId, ProdigiOrderState $state): bool
+    public function record(int $orderId, PrinterOrderState $state): bool
     {
-        $this->fulfillment->updateProdigiStatus($orderId, $state->stage);
+        $this->fulfillment->updatePrinterStatus($orderId, $state->stage);
 
         if ($state->trackingNumber === null) {
             return false;
@@ -74,7 +74,7 @@ final class ShipmentRecorder
             $this->mailer->sendShipped($order, $consultation);
         } catch (Throwable $e) {
             // Un courriel n'est jamais une condition de validité (03-boutique §7).
-            $this->logger->log(LogLevel::Error, 'E-mail d’expédition Prodigi échoué', [
+            $this->logger->log(LogLevel::Error, 'E-mail d’expédition de l’imprimeur échoué', [
                 'order' => $orderId,
                 'exception' => $e::class,
             ]);

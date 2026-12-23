@@ -58,7 +58,7 @@ final class OrderAdminRepository
                 trackingCarrier: self::textOrNull($row['tracking_carrier']),
                 trackingNumber: self::textOrNull($row['tracking_number']),
                 trackingUrl: self::textOrNull($row['tracking_url']),
-                prodigiStatus: self::textOrNull($row['prodigi_status']),
+                printerStage: self::textOrNull($row['prodigi_status']),
             );
         }
 

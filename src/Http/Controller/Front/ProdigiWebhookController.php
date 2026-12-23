@@ -9,7 +9,7 @@ use APress\Core\LogLevel;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Repository\FulfillmentRepository;
-use App\Service\Fulfillment\ProdigiOrderState;
+use App\Service\Prodigi\ProdigiOrderReader;
 use App\Service\Fulfillment\ShipmentRecorder;
 use Throwable;
 
@@ -55,7 +55,7 @@ final class ProdigiWebhookController
             return self::opaque(400);
         }
 
-        $orderId = $this->fulfillment->orderIdByProdigiOrderId($prodigiId);
+        $orderId = $this->fulfillment->orderIdByPrinterReference($prodigiId);
 
         // Commande inconnue : on ne révèle rien et on n'invite pas au réessai.
         if ($orderId === null) {
@@ -63,7 +63,7 @@ final class ProdigiWebhookController
         }
 
         try {
-            $this->recorder->record($orderId, ProdigiOrderState::fromOrder($order));
+            $this->recorder->record($orderId, ProdigiOrderReader::state($order));
         } catch (Throwable $e) {
             $this->logger->log(LogLevel::Error, 'Callback Prodigi échoué', [
                 'prodigi_order' => $prodigiId,

@@ -53,8 +53,8 @@ final class ProdigiDesactiveTest extends AdminTestCase
         $this->assertSame('1', $this->valeur("SELECT active FROM core_extensions WHERE name = 'prodigi'"));
 
         $fiche = $this->requete('GET', self::OEUVRE)->body;
-        $this->assertStringContainsString('Tirage courant', $fiche);
-        $this->assertStringContainsString('Édition rehaussée', $fiche);
+        $this->assertStringContainsString('Tirage Fine Art', $fiche);
+        $this->assertStringContainsString('Édition limitée rehaussée', $fiche);
 
         $this->seConnecter('admin@example.test');
         $this->postAvecJeton('/cedric-taldu/admin/extensions/boutique/desactiver');
@@ -69,8 +69,8 @@ final class ProdigiDesactiveTest extends AdminTestCase
 
         $this->assertSame(200, $fiche->status);
         $this->assertStringContainsString('/panier/ajout', $fiche->body);
-        $this->assertStringContainsString('Édition rehaussée', $fiche->body);
-        $this->assertStringNotContainsString('Tirage courant', $fiche->body);
+        $this->assertStringContainsString('Édition limitée rehaussée', $fiche->body);
+        $this->assertStringNotContainsString('Tirage Fine Art', $fiche->body);
     }
 
     public function test_un_original_s_achete_de_bout_en_bout(): void

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
@@ -28,7 +28,7 @@ use Throwable;
  * l'œuvre porte un fichier d'impression sont envoyées. Les autres sont
  * journalisées et laissées à un traitement manuel.
  */
-final class FulfillmentService
+final class ProdigiSubmission
 {
     /** Mode d'expédition Prodigi par défaut. */
     private const SHIPPING_METHOD = 'Standard';
@@ -114,7 +114,7 @@ final class FulfillmentService
             // Circuit manuel (édition limitée rehaussée à l'atelier) : jamais
             // transmis automatiquement, même si un SKU Prodigi a été renseigné.
             // La ligne est préparée à la main par l'artiste (back-office).
-            if ($line['processingMode'] !== ProcessingMode::ProdigiAuto->value) {
+            if ($line['processingMode'] !== ProcessingMode::PrintOnDemand->value) {
                 continue;
             }
 
