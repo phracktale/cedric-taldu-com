@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Service\Fulfillment;
+namespace Tests\Unit\Service\Prodigi;
 
-use App\Service\Fulfillment\ProdigiConfig;
+use App\Service\Prodigi\ProdigiConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

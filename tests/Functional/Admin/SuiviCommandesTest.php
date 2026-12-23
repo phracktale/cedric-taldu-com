@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Service\Fulfillment\FakeProdigiClient;
-use App\Service\Fulfillment\ProdigiClientInterface;
-use App\Service\Fulfillment\ProdigiOrderState;
+use App\Service\Prodigi\FakeProdigiClient;
+use App\Service\Prodigi\ProdigiClientInterface;
+use App\Service\Prodigi\ProdigiOrderReader;
 use APress\Core\Mail\ArrayMailer;
 use APress\Core\Mail\EmailSender;
 use Tests\Support\AdminTestCase;
@@ -61,7 +61,7 @@ final class SuiviCommandesTest extends AdminTestCase
     {
         $id = $this->commande('CT-2026-0004', 'paid', 'ord_4', ['prodigi_status' => 'InProgress']);
         $autre = $this->commande('CT-2026-0005', 'paid', null);
-        $this->prodigi->respondOrderWith('ord_4', ProdigiOrderState::fromOrder([
+        $this->prodigi->respondOrderWith('ord_4', ProdigiOrderReader::state([
             'status' => ['stage' => 'Complete'],
             'shipments' => [['carrier' => ['name' => 'DHL'], 'tracking' => ['number' => 'JD0004', 'url' => 'https://www.dhl.com/track?id=JD0004']]],
         ]));
@@ -84,7 +84,7 @@ final class SuiviCommandesTest extends AdminTestCase
         $this->commande('CT-2026-0006', 'paid', 'ord_panne', ['prodigi_status' => 'InProgress']);
         $id = $this->commande('CT-2026-0007', 'paid', 'ord_7', ['prodigi_status' => 'InProgress']);
         $this->prodigi->failOrderLookupFor('ord_panne');
-        $this->prodigi->respondOrderWith('ord_7', ProdigiOrderState::fromOrder(['status' => ['stage' => 'InProgress']]));
+        $this->prodigi->respondOrderWith('ord_7', ProdigiOrderReader::state(['status' => ['stage' => 'InProgress']]));
 
         $reponse = $this->postAvecJeton(self::LISTE . '/suivi');
         $this->assertSame(303, $reponse->status);

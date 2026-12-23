@@ -7,7 +7,6 @@ namespace Tests\Integration;
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
 use App\Domain\Order\OrderDraft;
-use App\Domain\Order\OrderStatus;
 use App\Domain\Order\VatCategory;
 use App\Domain\Order\VatMode;
 use App\Domain\Order\VatPolicy;
@@ -19,24 +18,18 @@ use App\Domain\Shop\ItemCatalogue;
 use App\Domain\Shop\LineKind;
 use App\Domain\Shop\PricingPolicy;
 use App\Domain\Shop\PurchasableItem;
-use APress\Core\Config;
-use APress\Core\Env;
-use APress\Core\Router;
-use App\Repository\FulfillmentRepository;
 use App\Repository\OrderRepository;
 use App\Repository\StockRepository;
 use App\Repository\StripeEventRepository;
-use App\Service\Fulfillment\Exception\ProdigiException;
-use App\Service\Fulfillment\FakeProdigiClient;
-use App\Service\Fulfillment\FulfillmentService;
-use App\Service\Fulfillment\PrintAssetUrl;
-use App\Service\Fulfillment\ProdigiConfig;
-use APress\Core\I18n\UrlGenerator;
+use App\Service\Prodigi\Exception\ProdigiException;
+use App\Service\Prodigi\FakeProdigiClient;
+use App\Service\Fulfillment\PrintOnDemand;
 use App\Service\Payment\FakeGateway;
 use App\Service\Payment\PaymentEventHandler;
 use App\Service\Payment\WebhookOutcome;
 use DateTimeImmutable;
 use Tests\Support\DatabaseTestCase;
+use Tests\Support\Imprimeur;
 use Tests\Support\Doubles\RecordingLogger;
 use Tests\Support\Factory\MediaFactory;
 
@@ -616,37 +609,9 @@ final class PaymentEventHandlerTest extends DatabaseTestCase
         $this->assertCount(1, $client->orders);
     }
 
-    private function activerFulfillment(FakeProdigiClient $client, string $cle = 'sk-sandbox'): FulfillmentService
+    private function activerFulfillment(FakeProdigiClient $client, string $cle = 'sk-sandbox'): PrintOnDemand
     {
-        $racine = dirname(__DIR__, 2);
-        /** @var list<\APress\Core\Route> $routes */
-        $routes = \Tests\Support\Routes::all();
-
-        $url = new UrlGenerator(
-            new Router($routes),
-            Config::fromEnv(Env::fromArray([
-                'APP_ENV' => 'preprod',
-                'APP_DEBUG' => '0',
-                'APP_URL' => 'https://example.test',
-                'APP_BASE_PATH' => '',
-                'APP_DEFAULT_LOCALE' => 'fr',
-                'APP_LOCALES' => 'fr,en',
-                'TRUSTED_PROXIES' => '',
-                'SECURITY_PEPPER' => str_repeat('a', 64),
-            ])),
-            '',
-            $racine . '/public',
-        );
-
-        $service = new FulfillmentService(
-            $client,
-            ProdigiConfig::resolve('sandbox', 'preprod', ['sandboxKey' => $cle, 'liveKey' => '']),
-            new FulfillmentRepository($this->pdo),
-            new PrintAssetUrl('secret-impression'),
-            $url,
-            $this->logger,
-            str_repeat('a', 32),
-        );
+        $service = Imprimeur::prodigi($client, $this->pdo, $this->logger, cle: $cle);
 
         // Le handler par défaut n'a pas de fulfillment : on le remplace par un
         // handler qui le porte, sans toucher aux autres tests.

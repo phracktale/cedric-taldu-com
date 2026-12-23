@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use APress\Core\UploadedFile;
-use App\Service\Fulfillment\Exception\PrintAssetRejected;
-use App\Service\Fulfillment\PrintAssetStore;
+use App\Service\Prodigi\Exception\PrintAssetRejected;
+use App\Service\Prodigi\PrintAssetStore;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Doubles\SequenceRandom;
 use Tests\Support\ImageFixtures;

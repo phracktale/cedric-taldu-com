@@ -16,7 +16,7 @@ final class ProcessingModeTest extends TestCase
 {
     public function test_seul_le_circuit_prodigi_est_automatise(): void
     {
-        $this->assertTrue(ProcessingMode::ProdigiAuto->isAutomated());
+        $this->assertTrue(ProcessingMode::PrintOnDemand->isAutomated());
         $this->assertFalse(ProcessingMode::ArtistManual->isAutomated());
     }
 
@@ -28,7 +28,7 @@ final class ProcessingModeTest extends TestCase
 
     public function test_un_tirage_courant_part_en_impression_a_la_demande(): void
     {
-        $this->assertSame(ProcessingMode::ProdigiAuto, ProcessingMode::forKind(ProductKind::Standard));
+        $this->assertSame(ProcessingMode::PrintOnDemand, ProcessingMode::forKind(ProductKind::Standard));
     }
 
     public function test_chaque_mode_a_un_libelle_dans_les_deux_langues(): void

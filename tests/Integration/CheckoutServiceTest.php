@@ -9,15 +9,12 @@ use App\Domain\Order\Address;
 use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shop\LineKind;
 use App\Repository\CartRepository;
-use App\Repository\FulfillmentRepository;
 use App\Repository\OrderRepository;
 use App\Repository\ShippingRepository;
 use App\Repository\StockRepository;
 use App\Repository\VatRepository;
-use App\Service\Fulfillment\Exception\ProdigiException;
-use App\Service\Fulfillment\FakeProdigiClient;
-use App\Service\Fulfillment\ProdigiConfig;
-use App\Service\Fulfillment\ReproductionShipping;
+use App\Service\Prodigi\Exception\ProdigiException;
+use App\Service\Prodigi\FakeProdigiClient;
 use App\Service\Payment\CheckoutOutcome;
 use App\Service\Payment\CheckoutRequest;
 use App\Service\Payment\CheckoutService;
@@ -25,6 +22,7 @@ use App\Service\Payment\FakeGateway;
 use App\Service\Payment\ShippingPricer;
 use DateTimeImmutable;
 use Tests\Support\DatabaseTestCase;
+use Tests\Support\Imprimeur;
 use Tests\Support\Doubles\RecordingLogger;
 
 /**
@@ -66,13 +64,7 @@ final class CheckoutServiceTest extends DatabaseTestCase
         $this->prodigi = new FakeProdigiClient();
         $this->prodigi->respondQuoteWith(495, 'EUR');
 
-        $reproductions = new ReproductionShipping(
-            $this->prodigi,
-            ProdigiConfig::resolve('sandbox', 'preprod', ['sandboxKey' => 'sk-sandbox', 'liveKey' => '']),
-            new FulfillmentRepository($this->pdo),
-            new RecordingLogger(),
-            self::FORFAIT_REPRO,
-        );
+        $imprimeur = Imprimeur::prodigi($this->prodigi, $this->pdo, new RecordingLogger(), self::FORFAIT_REPRO);
 
         $this->service = new CheckoutService(
             $this->pdo,
@@ -80,7 +72,7 @@ final class CheckoutServiceTest extends DatabaseTestCase
             new OrderRepository($this->pdo),
             new StockRepository($this->pdo),
             new VatRepository($this->pdo),
-            new ShippingPricer(new ShippingRepository($this->pdo), $reproductions),
+            new ShippingPricer(new ShippingRepository($this->pdo), $imprimeur),
             $this->gateway,
             self::urlGenerator(),
             new RecordingLogger(),

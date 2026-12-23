@@ -24,7 +24,7 @@ final class PurchasableItemTest extends TestCase
 
     public function test_un_tirage_a_la_demande_ou_un_original_ne_le_sont_pas(): void
     {
-        $this->assertFalse($this->article(LineKind::Reproduction, ProcessingMode::ProdigiAuto)->isHandFinished());
+        $this->assertFalse($this->article(LineKind::Reproduction, ProcessingMode::PrintOnDemand)->isHandFinished());
         $this->assertFalse($this->article(LineKind::Original, null)->isHandFinished());
     }
 
