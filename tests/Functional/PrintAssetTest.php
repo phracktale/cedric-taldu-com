@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Functional;
 
 use APress\Core\UploadedFile;
-use App\Service\Fulfillment\PrintAssetStore;
-use App\Service\Fulfillment\PrintAssetUrl;
+use App\Service\Prodigi\PrintAssetStore;
+use App\Service\Prodigi\PrintAssetUrl;
 use Tests\Support\Doubles\SequenceRandom;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;

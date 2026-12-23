@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
-use App\Service\Fulfillment\Exception\ProdigiException;
+use App\Service\Fulfillment\PrinterOrderState;
+use App\Service\Prodigi\Exception\ProdigiException;
 
 /**
  * Client HTTP réel de l'API Prodigi (curl, sans dépendance Composer).
@@ -116,7 +117,7 @@ final class ProdigiClient implements ProdigiClientInterface
         return $this->parseQuote((string) $body);
     }
 
-    public function order(string $prodigiOrderId): ProdigiOrderState
+    public function order(string $prodigiOrderId): PrinterOrderState
     {
         // L'identifiant vient de notre base, mais il entre dans une URL : format strict.
         if (preg_match('/^[A-Za-z0-9_-]{1,80}$/D', $prodigiOrderId) !== 1) {
@@ -154,7 +155,7 @@ final class ProdigiClient implements ProdigiClientInterface
             throw new ProdigiException('Réponse Prodigi inattendue.');
         }
 
-        return ProdigiOrderState::fromOrder($data['order']);
+        return ProdigiOrderReader::state($data['order']);
     }
 
     private function parseQuote(string $body): ProdigiQuoteResult

@@ -3,7 +3,7 @@
         'name' => 'phracktale/cedric-taldu-com',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => 'bdd7fd295ab1b82500295fe74577d8adbb540990',
+        'reference' => 'f58be98afd0543fa4b394a3ae9739310dd165331',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -130,7 +130,7 @@
         'phracktale/cedric-taldu-com' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => 'bdd7fd295ab1b82500295fe74577d8adbb540990',
+            'reference' => 'f58be98afd0543fa4b394a3ae9739310dd165331',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

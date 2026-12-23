@@ -43,7 +43,7 @@ $shippingPrice = $data['shippingPrice'] ?? null;
 $shippingOnRequest = ($data['shippingOnRequest'] ?? false) === true;
 /** @var Money|null $totalShipping */
 $totalShipping = $data['totalShipping'] ?? null;
-// Retrait masqué dès qu'une reproduction est au panier (expédiée par Prodigi).
+// Retrait masqué dès qu'une reproduction est au panier (expédiée par l'imprimeur).
 $pickupAllowed = ($data['pickupAllowed'] ?? true) === true;
 // Zone de remise en main propre réglée en back-office (lieu, rayon).
 /** @var array{place: string, radius: int} $zoneRemise */

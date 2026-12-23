@@ -297,7 +297,7 @@ final class CheckoutController
     private function viewData(Request $request, Locale $locale, CartValuation $valuation): array
     {
         // Estimation d'affichage : port France, mode expédition, en $live = false
-        // — le forfait tient lieu de devis Prodigi, sans appel réseau à chaque
+        // — le forfait tient lieu de devis de l'imprimeur, sans appel réseau à chaque
         // affichage. Le port réel est chiffré au paiement (03-boutique §8.2).
         $quote = $this->shipping->price(
             $valuation->lines,
@@ -327,7 +327,7 @@ final class CheckoutController
             'deliveryFrom' => $deliveryFrom,
             'deliveryTo' => $deliveryTo,
             // La remise en main propre disparaît dès qu'une reproduction est au
-            // panier : Prodigi l'expédie, elle ne peut pas être retirée.
+            // panier : l'imprimeur l'expédie, elle ne peut pas être retirée.
             // Retours du 2026-09-25 : remise en main propre seulement avec une
             // édition rehaussée, et jamais avec un tirage expédié par le prestataire.
             'pickupAllowed' => $zone->isConfigured() && !self::hasPrintOnDemand($valuation) && array_filter(

@@ -72,6 +72,8 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │                             # OrderController, SettingController
 │   │
 │   ├── Service/                  # I/O, chacun derrière une interface
+│   │   ├── Fulfillment/          # contrat PrintOnDemand (imprimeur à la demande), suivi des envois
+│   │   ├── Prodigi/              # l'imprimeur : seul endroit, avec extensions/prodigi, qui le nomme
 │   │   ├── Payment/              # PaymentGateway (interface), StripeCheckoutGateway, FakeGateway
 │   │   ├── Mail/                 # textes des e-mails ; l'envoi (EmailSender) est dans le cœur A-Press
 │   │   ├── Media/                # ce que le site branche sur la médiathèque du cœur (SiteMediaPanels)

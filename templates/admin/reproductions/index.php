@@ -3,10 +3,10 @@
 /**
  * Reproductions d'une œuvre (04-back-office).
  *
- * L'artiste propose des tirages en choisissant, dans la liste des SKU Prodigi
- * gérés, les tailles qu'il vend et leur prix. Le SKU Prodigi, le cadrage, le
- * libellé de taille et le poids viennent du catalogue : aucune saisie technique,
- * aucun titre. Les variantes existantes se corrigent (prix, stock) ou se
+ * L'artiste propose des tirages en choisissant, parmi les formats de l'imprimeur,
+ * les tailles qu'il vend et leur prix. La référence, le cadrage, le libellé de
+ * taille et le poids viennent de l'imprimeur : aucune saisie technique, aucun
+ * titre. Sans imprimeur, restent les éditions limitées de l'atelier. Les variantes existantes se corrigent (prix, stock) ou se
  * suppriment ligne à ligne.
  *
  * @var array<string, mixed>          $data
@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
-use App\Domain\Shop\ManagedReproductions;
 use App\Domain\Shop\ProcessingMode;
 use App\Domain\Shop\ProductKind;
 use App\Domain\Shop\SaleNature;
+use App\Service\Fulfillment\PrintOnDemand;
 
 $base = is_string($data['basePath'] ?? null) ? $data['basePath'] : '';
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
@@ -30,14 +30,17 @@ $artworkTitle = is_string($data['artworkTitle'] ?? null) ? $data['artworkTitle']
 /** @var list<array<string, mixed>> $reproductions */
 $reproductions = is_array($data['reproductions'] ?? null) ? $data['reproductions'] : [];
 
+/** @var PrintOnDemand|null $imprimeur */
+$imprimeur = $data['imprimeur'] ?? null;
+
 $reproUrl = $base . '/admin/oeuvres/' . $artworkId . '/reproductions';
 
-// Tailles déjà proposées (par SKU Prodigi), pour ne pas les reproposer.
+// Tailles déjà proposées (par référence d'impression), pour ne pas les reproposer.
 $dejaProposes = [];
 foreach ($reproductions as $repro) {
     foreach ($repro['variants'] as $variant) {
-        if (is_string($variant['prodigi_sku'] ?? null) && $variant['prodigi_sku'] !== '') {
-            $dejaProposes[$variant['prodigi_sku']] = true;
+        if (is_string($variant['print_reference'] ?? null) && $variant['print_reference'] !== '') {
+            $dejaProposes[$variant['print_reference']] = true;
         }
     }
 }
@@ -53,6 +56,7 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
 
     <h1>Reproductions — <?= e($artworkTitle) ?></h1>
 
+    <?php if ($imprimeur !== null) : ?>
     <section class="admin-bloc">
         <h2>Ajouter des tirages Fine Art</h2>
         <p class="aide">
@@ -64,17 +68,17 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
             <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
 
             <div class="grille-champs">
-                <?php foreach (ManagedReproductions::all() as $tirage) : ?>
-                    <?php $ajoute = isset($dejaProposes[$tirage['sku']]); ?>
+                <?php foreach ($imprimeur->formats() as $format) : ?>
+                    <?php $ajoute = isset($dejaProposes[$format->reference]); ?>
                     <p class="champ">
-                        <label for="<?= attr($tirage['field']) ?>">
-                            <?= e($tirage['size']) ?>
-                            <span class="champ-aide"><?= e($tirage['sku']) ?></span>
+                        <label for="<?= attr($format->field()) ?>">
+                            <?= e($format->size) ?>
+                            <span class="champ-aide"><?= e($format->reference) ?></span>
                         </label>
                         <?php if ($ajoute) : ?>
-                            <input type="text" id="<?= attr($tirage['field']) ?>" value="Déjà proposé" disabled>
+                            <input type="text" id="<?= attr($format->field()) ?>" value="Déjà proposé" disabled>
                         <?php else : ?>
-                            <input type="text" id="<?= attr($tirage['field']) ?>" name="<?= attr($tirage['field']) ?>"
+                            <input type="text" id="<?= attr($format->field()) ?>" name="<?= attr($format->field()) ?>"
                                    inputmode="decimal" placeholder="prix TTC en euros">
                         <?php endif; ?>
                     </p>
@@ -86,6 +90,7 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
             </p>
         </form>
     </section>
+    <?php endif; ?>
 
     <section class="admin-bloc">
         <h2>Ajouter une édition limitée</h2>
@@ -161,7 +166,10 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
             ?>
             <p class="admin-bloc-meta">
                 <span class="pastille"><?= e($nature->label(Locale::Fr)) ?></span>
-                <span class="pastille"><?= e($circuit->label(Locale::Fr)) ?></span>
+                <span class="pastille"><?= e($circuit->label(Locale::Fr) . ($circuit->isAutomated() && $imprimeur !== null ? ' (' . $imprimeur->name() . ')' : '')) ?></span>
+                <?php if ($circuit->isAutomated() && $imprimeur === null) : ?>
+                    <span class="pastille pastille--brouillon">Hors vente : aucun imprimeur activé</span>
+                <?php endif; ?>
                 <?php if ($repro['edition_size'] !== null) : ?>
                     <span class="admin-meta-edition">
                         <?= e((string) $repro['editions_sold']) ?> / <?= e((string) $repro['edition_size']) ?>
@@ -177,7 +185,9 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
                 <thead>
                     <tr>
                         <th scope="col">Taille</th>
-                        <th scope="col">SKU Prodigi</th>
+                        <?php if ($imprimeur !== null) : ?>
+                        <th scope="col">SKU <?= e($imprimeur->name()) ?></th>
+                        <?php endif; ?>
                         <th scope="col">Prix</th>
                         <th scope="col">Stock</th>
                         <th scope="col" class="colonne-actions">Actions</th>
@@ -185,13 +195,14 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
                 </thead>
                 <tbody>
                     <?php foreach ($repro['variants'] as $variant) : ?>
-                        <?php $sizing = (string) ($variant['prodigi_sizing'] ?? 'fillPrintArea'); ?>
                         <tr>
                             <td>
                                 <?= e((string) $variant['size_label']) ?>
                                 <?php if ($variant['is_framed']) : ?> · encadré<?php endif; ?>
                             </td>
-                            <td><code><?= e((string) ($variant['prodigi_sku'] ?? '—')) ?></code></td>
+                            <?php if ($imprimeur !== null) : ?>
+                            <td><code><?= e((string) ($variant['print_reference'] ?? '—')) ?></code></td>
+                            <?php endif; ?>
                             <td><?= e(money(Money::fromCents((int) $variant['price_cents']), Locale::Fr)) ?></td>
                             <td><?= e((string) $variant['stock_qty']) ?></td>
                             <td class="colonne-actions">
@@ -231,21 +242,23 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
                                                            value="<?= attr($variant['weight_grams']) ?>">
                                                 </label>
                                             </p>
+                                            <?php if ($imprimeur !== null) : ?>
                                             <p class="champ">
-                                                <label>SKU Prodigi
-                                                    <input type="text" name="prodigi_sku" maxlength="60" list="prodigi-skus"
-                                                           value="<?= attr($variant['prodigi_sku'] ?? '') ?>">
+                                                <label>SKU <?= e($imprimeur->name()) ?>
+                                                    <input type="text" name="reference_impression" maxlength="60" list="references-impression"
+                                                           value="<?= attr($variant['print_reference'] ?? '') ?>">
                                                 </label>
                                             </p>
                                             <p class="champ">
                                                 <label>Cadrage
-                                                    <select name="prodigi_sizing">
-                                                        <option value="fillPrintArea"<?php if ($sizing === 'fillPrintArea') : ?> selected<?php endif; ?>>Remplir (recadre)</option>
-                                                        <option value="fitPrintArea"<?php if ($sizing === 'fitPrintArea') : ?> selected<?php endif; ?>>Contenir (marge)</option>
-                                                        <option value="stretchToPrintArea"<?php if ($sizing === 'stretchToPrintArea') : ?> selected<?php endif; ?>>Étirer</option>
+                                                    <select name="cadrage">
+                                                        <?php foreach ($imprimeur->sizings() as $valeur => $libelle) : ?>
+                                                        <option value="<?= attr($valeur) ?>"<?php if ($variant['print_sizing'] === $valeur) : ?> selected<?php endif; ?>><?= e($libelle) ?></option>
+                                                        <?php endforeach; ?>
                                                     </select>
                                                 </label>
                                             </p>
+                                            <?php endif; ?>
                                         </div>
                                         <p class="actions">
                                             <button type="submit" class="bouton">Enregistrer</button>
@@ -267,10 +280,12 @@ $prixEuros = static fn (int $cents): string => sprintf('%d.%02d', intdiv($cents,
         </section>
     <?php endforeach; ?>
 
-    <?php // SKU Prodigi gérés (Hahnemühle German Etching), suggérés à l'édition d'une variante. ?>
-    <datalist id="prodigi-skus">
-        <?php foreach (ManagedReproductions::all() as $tirage) : ?>
-            <option value="<?= attr($tirage['sku']) ?>"></option>
+    <?php if ($imprimeur !== null) : ?>
+        <?php // Références de l'imprimeur, suggérées à l'édition d'une variante. ?>
+    <datalist id="references-impression">
+        <?php foreach ($imprimeur->formats() as $format) : ?>
+            <option value="<?= attr($format->reference) ?>"></option>
         <?php endforeach; ?>
     </datalist>
+    <?php endif; ?>
 </div>

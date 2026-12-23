@@ -64,8 +64,11 @@ final class CartRepository
         WHERE v.id IN (%s)
         SQL;
 
-    public function __construct(private readonly PDO $pdo)
-    {
+    public function __construct(
+        private readonly PDO $pdo,
+        /** Faux sans imprimeur : un tirage à la demande n'est plus achetable. */
+        private readonly bool $printOnDemand = true,
+    ) {
     }
 
     /**
@@ -380,7 +383,7 @@ final class CartRepository
         foreach ($statement->fetchAll() as $row) {
             $editionSize = $row['edition_size'];
 
-            $circuit = ProcessingMode::tryFrom((string) $row['processing_mode']) ?? ProcessingMode::ProdigiAuto;
+            $circuit = ProcessingMode::tryFrom((string) $row['processing_mode']) ?? ProcessingMode::PrintOnDemand;
 
             $items[] = new PurchasableItem(
                 kind: LineKind::Reproduction,
@@ -398,12 +401,14 @@ final class CartRepository
                 // reviendrait a publier l'œuvre par la bande.
                 isSellable: (int) $row['is_active'] === 1
                     && (int) $row['product_published'] === 1
-                    && (int) $row['artwork_published'] === 1,
+                    && (int) $row['artwork_published'] === 1
+                    // Un tirage à la demande ne se vend pas sans personne pour l'imprimer.
+                    && ($this->printOnDemand || !$circuit->isAutomated()),
                 stockQty: (int) $row['stock_qty'],
                 editionsRemaining: $editionSize === null
                     ? null
                     : max(0, (int) $editionSize - (int) $row['editions_sold']),
-                // Circuit : décide du mode d'expédition (Prodigi ou atelier).
+                // Circuit : décide du mode d'expédition (imprimeur ou atelier).
                 processingMode: $circuit,
                 // Seul un tirage transmis au prestataire est imprimé pour le
                 // client ; l'édition rehaussée à l'atelier garde son droit.

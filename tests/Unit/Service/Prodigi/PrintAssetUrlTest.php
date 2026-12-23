@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Service\Fulfillment;
+namespace Tests\Unit\Service\Prodigi;
 
-use App\Service\Fulfillment\PrintAssetUrl;
+use App\Service\Prodigi\PrintAssetUrl;
 use PHPUnit\Framework\TestCase;
 
 /**

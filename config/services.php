@@ -49,8 +49,12 @@ use App\Http\Controller\Admin\LegacyController;
 use APress\Core\Contact\SiteContact;
 use APress\Core\Editorial\SiteIdentityProvider;
 use App\Repository\Admin\ShippingAdminRepository;
+use APress\Core\Site\Contributions;
+use App\Service\Fulfillment\Printers;
+use App\Service\Fulfillment\PrintOnDemand;
 use App\Service\Fulfillment\ShipmentRecorder;
 use App\Service\Fulfillment\TrackingRefresh;
+use App\Service\Prodigi\ProdigiServices;
 use App\Http\Controller\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controller\Front\NewsletterController;
 use App\Http\Controller\Front\AccountController as CustomerAccountController;
@@ -87,15 +91,7 @@ use APress\Core\Auth\PasswordReset;
 use APress\Core\Auth\Totp;
 use APress\Core\I18n\Translator;
 use APress\Core\I18n\UrlGenerator;
-use App\Http\Controller\Front\PrintAssetController;
-use App\Http\Controller\Front\ProdigiWebhookController;
 use App\Repository\FulfillmentRepository;
-use App\Service\Fulfillment\FulfillmentService;
-use App\Service\Fulfillment\PrintAssetStore;
-use App\Service\Fulfillment\PrintAssetUrl;
-use App\Service\Fulfillment\ProdigiClient;
-use App\Service\Fulfillment\ProdigiClientInterface;
-use App\Service\Fulfillment\ProdigiConfig;
 use APress\Core\Media\MediaStore;
 use App\Repository\CartRepository;
 use App\Repository\OrderRepository;
@@ -107,7 +103,6 @@ use App\Repository\PersistedOrder;
 use APress\Core\Mail\EmailSender;
 use App\Service\Media\SiteMediaPanels;
 use App\Service\Mail\OrderMailer;
-use App\Service\Fulfillment\ReproductionShipping;
 use App\Service\Payment\CheckoutService;
 use App\Service\Payment\OrderRefund;
 use App\Service\Payment\PaymentEventHandler;
@@ -163,22 +158,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             'liveWebhook' => $env->getOptional('STRIPE_LIVE_WEBHOOK_SECRET', '') ?? '',
         ],
     );
-
-    // Meme logique pour Prodigi : PRODIGI_ENV choisit la cle (sandbox | live),
-    // et le live est refuse hors production (impressions reellement facturees).
-    $prodigiConfig = ProdigiConfig::resolve(
-        $env->getOptional('PRODIGI_ENV', ProdigiConfig::MODE_SANDBOX) ?? ProdigiConfig::MODE_SANDBOX,
-        $config->env,
-        [
-            'sandboxKey' => $env->getOptional('PRODIGI_SANDBOX_API_KEY', '') ?? '',
-            'liveKey' => $env->getOptional('PRODIGI_LIVE_API_KEY', '') ?? '',
-        ],
-    );
-
-    // Forfait de secours du port des reproductions (par copie, en centimes) :
-    // il prend le relais dès que le devis Prodigi est indisponible (affichage,
-    // non configuré, panne, devise inattendue). Défaut 790 = 7,90 €.
-    $prodigiFallbackShippingCents = max(0, (int) ($env->getOptional('PRODIGI_FALLBACK_SHIPPING_CENTS', '790') ?? '790'));
 
     $container = new Container();
 
@@ -252,6 +231,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(ProductRepository::class),
         $c->get(ProductAdminRepository::class),
         $c->get(UrlGenerator::class),
+        $c->get(Printers::class),
     ));
     $container->set(CartState::class, static fn (Container $c): CartState => new CartState($c->get(CartRepository::class)));
     $container->set(NewsletterOptIn::class, static fn (Container $c): NewsletterOptIn => new NewsletterOptIn($c->get(Newsletter::class)));
@@ -306,68 +286,21 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(PageAdminRepository::class),
     ));
 
-    // Fichier d'impression haute definition par oeuvre (Prodigi) : range hors
-    // webroot, SANS re-encodage (source artiste de confiance, pleine resolution).
-    $container->set(PrintAssetStore::class, static fn (Container $c): PrintAssetStore => new PrintAssetStore(
-        $c->get(RandomInterface::class),
-        $rootPath . '/storage/print',
-    ));
-
-    // Lectures/écritures du fulfillment Prodigi + jeton d'accès au fichier
-    // d'impression (poivre applicatif, domaine dédié).
+    // Impression à la demande : l'imprimeur en service est celui qu'une extension
+    // apporte (contrat PrintOnDemand), ou aucun.
     $container->set(FulfillmentRepository::class, static fn (Container $c): FulfillmentRepository
         => new FulfillmentRepository($c->get(PDO::class)));
-    $container->set(PrintAssetUrl::class, static fn (): PrintAssetUrl => new PrintAssetUrl($config->securityPepper));
-    $container->set(PrintAssetController::class, static fn (Container $c): PrintAssetController => new PrintAssetController(
-        $c->get(PrintAssetUrl::class),
-        $c->get(FulfillmentRepository::class),
-        $c->get(PrintAssetStore::class),
-    ));
+    $container->set(Printers::class, static fn (Container $c): Printers
+        => new Printers(new Contributions($c, PrintOnDemand::class)));
+    ProdigiServices::register($container, $config, $env, $rootPath);
 
-    // Client Prodigi (config resolue au demarrage) et service de soumission.
-    $container->instance(ProdigiConfig::class, $prodigiConfig);
-    $container->set(
-        ProdigiClientInterface::class,
-        static fn (Container $c): ProdigiClientInterface => new ProdigiClient($c->get(ProdigiConfig::class)),
-    );
-    // Secret du callback Prodigi, derive du poivre (aucune variable en plus) :
-    // il vit dans l'URL de rappel et authentifie POST /webhooks/prodigi/{secret}.
-    $prodigiCallbackSecret = substr(hash_hmac('sha256', 'prodigi-callback', $config->securityPepper), 0, 32);
-
-    $container->set(FulfillmentService::class, static fn (Container $c): FulfillmentService => new FulfillmentService(
-        $c->get(ProdigiClientInterface::class),
-        $c->get(ProdigiConfig::class),
-        $c->get(FulfillmentRepository::class),
-        $c->get(PrintAssetUrl::class),
-        $c->get(UrlGenerator::class),
-        $c->get(LoggerInterface::class),
-        $prodigiCallbackSecret,
-    ));
-
-    // Port des reproductions (devis Prodigi, forfait de secours) et combinaison
-    // avec le barème atelier des originaux pour les paniers mixtes.
-    $container->set(ReproductionShipping::class, static fn (Container $c): ReproductionShipping
-        => new ReproductionShipping(
-            $c->get(ProdigiClientInterface::class),
-            $c->get(ProdigiConfig::class),
-            $c->get(FulfillmentRepository::class),
-            $c->get(LoggerInterface::class),
-            $prodigiFallbackShippingCents,
-        ));
+    // Port : barème de l'atelier, plus le devis de l'imprimeur pour ses tirages.
     $container->set(ShippingPricer::class, static fn (Container $c): ShippingPricer => new ShippingPricer(
         $c->get(ShippingRepository::class),
-        $c->get(ReproductionShipping::class),
+        $c->get(Printers::class)->current(),
     ));
 
-    $container->set(ProdigiWebhookController::class, static fn (Container $c): ProdigiWebhookController
-        => new ProdigiWebhookController(
-            $prodigiCallbackSecret,
-            $c->get(FulfillmentRepository::class),
-            $c->get(ShipmentRecorder::class),
-            $c->get(LoggerInterface::class),
-        ));
-
-    // Suivi des envois de l'imprimeur : webhook et « Actualiser le suivi ».
+    // Suivi des envois de l'imprimeur : ses rappels et « Actualiser le suivi ».
     $container->set(ShipmentRecorder::class, static fn (Container $c): ShipmentRecorder => new ShipmentRecorder(
         $c->get(FulfillmentRepository::class),
         $c->get(OrderRepository::class),
@@ -378,7 +311,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     ));
     $container->set(TrackingRefresh::class, static fn (Container $c): TrackingRefresh => new TrackingRefresh(
         $c->get(FulfillmentRepository::class),
-        $c->get(ProdigiClientInterface::class),
+        $c->get(Printers::class),
         $c->get(ShipmentRecorder::class),
         $c->get(LoggerInterface::class),
     ));
@@ -488,10 +421,10 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         => new OrderRepository($c->get(PDO::class)));
 
     $container->set(CartRepository::class, static fn (Container $c): CartRepository
-        => new CartRepository($c->get(PDO::class)));
+        => new CartRepository($c->get(PDO::class), $c->get(Printers::class)->current() !== null));
 
     $container->set(ProductRepository::class, static fn (Container $c): ProductRepository
-        => new ProductRepository($c->get(PDO::class)));
+        => new ProductRepository($c->get(PDO::class), $c->get(Printers::class)->current() !== null));
 
     $container->set(VatRepository::class, static fn (Container $c): VatRepository
         => new VatRepository($c->get(PDO::class)));
@@ -531,7 +464,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
                 'checkout.confirmation',
                 ['locale' => $order->locale->value, 'reference' => $order->reference],
             ) . '?t=' . $order->accessToken,
-            $c->get(FulfillmentService::class),
+            $c->get(Printers::class)->current(),
             $c->get(Invalidator::class),
         ));
 
@@ -729,6 +662,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         => new AdminProductController(
             $c->get(AdminChrome::class),
             $c->get(ProductAdminRepository::class),
+            $c->get(Printers::class),
         ));
 
     $container->set(AdminOrderController::class, static fn (Container $c): AdminOrderController
@@ -739,7 +673,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             $c->get(OrderMailer::class),
             $c->get(UrlGenerator::class),
             $c->get(FulfillmentRepository::class),
-            $c->get(FulfillmentService::class),
+            $c->get(Printers::class),
             $c->get(CarrierRegistry::class),
             $c->get(InvoiceDownload::class),
             $c->get(TrackingRefresh::class),

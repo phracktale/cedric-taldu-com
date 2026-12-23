@@ -7,12 +7,13 @@ namespace Tests\Support;
 use APress\Boutique\BoutiqueExtension;
 use APress\Core\Route;
 use APress\Galerie\GalerieExtension;
+use APress\Prodigi\ProdigiExtension;
 
 /**
  * Table de routes COMPLÈTE du site, extensions livrées comprises.
  *
  * Les tests de sécurité (CSRF, authentification, préfixe de chemin) doivent
- * couvrir aussi les routes des galeries et de la boutique, qui ont quitté
+ * couvrir aussi les routes des galeries, de la boutique et de l'imprimeur, qui ont quitté
  * config/routes.php pour leurs extensions (A-Press, lots A3 et 3). Une table lue dans
  * config/routes.php seul laisserait le webhook Stripe ou le tunnel de commande
  * hors de leur contrôle sans que rien ne le signale.
@@ -33,6 +34,15 @@ final class Routes
             require_once $racine . '/extensions/boutique/src/BoutiqueExtension.php';
         }
 
-        return [...$site, ...GalerieExtension::routes(), ...BoutiqueExtension::routes()];
+        if (!class_exists(ProdigiExtension::class, false)) {
+            require_once $racine . '/extensions/prodigi/src/ProdigiExtension.php';
+        }
+
+        return [
+            ...$site,
+            ...GalerieExtension::routes(),
+            ...BoutiqueExtension::routes(),
+            ...ProdigiExtension::routes(),
+        ];
     }
 }

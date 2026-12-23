@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 /**
  * Résultat d'un devis d'expédition Prodigi (POST /v4.0/quotes).

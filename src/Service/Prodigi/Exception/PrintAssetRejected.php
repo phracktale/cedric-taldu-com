@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment\Exception;
+namespace App\Service\Prodigi\Exception;
 
 use RuntimeException;
 

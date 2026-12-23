@@ -39,7 +39,7 @@ final class PurchasableItem
         /**
          * Circuit logistique de la reproduction ; null pour un original (toujours
          * traité à l'atelier). Détermine le mode d'expédition : impression à la
-         * demande (Prodigi) ou atelier (barème au poids).
+         * demande (imprimeur) ou atelier (barème au poids).
          */
         public readonly ?ProcessingMode $processingMode = null,
         /**
@@ -80,7 +80,7 @@ final class PurchasableItem
     }
 
     /**
-     * Article imprimé et expédié à la demande par le prestataire (Prodigi).
+     * Article imprimé et expédié à la demande par le prestataire.
      *
      * Les originaux et les éditions limitées (rehaussées à l'atelier) sont, eux,
      * expédiés depuis l'atelier : leur port suit le barème au poids.
@@ -99,6 +99,6 @@ final class PurchasableItem
     public function isPrintOnDemand(): bool
     {
         return $this->kind === LineKind::Reproduction
-            && $this->processingMode === ProcessingMode::ProdigiAuto;
+            && $this->processingMode === ProcessingMode::PrintOnDemand;
     }
 }

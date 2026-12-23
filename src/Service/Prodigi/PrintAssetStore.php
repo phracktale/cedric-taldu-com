@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 use APress\Core\RandomInterface;
 use APress\Core\UploadedFile;
-use App\Service\Fulfillment\Exception\PrintAssetRejected;
+use App\Service\Prodigi\Exception\PrintAssetRejected;
 use RuntimeException;
 
 /**

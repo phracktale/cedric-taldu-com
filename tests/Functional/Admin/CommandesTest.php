@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use APress\Core\Response;
-use App\Service\Fulfillment\FakeProdigiClient;
-use App\Service\Fulfillment\ProdigiClientInterface;
-use App\Service\Fulfillment\ProdigiConfig;
+use App\Service\Prodigi\FakeProdigiClient;
+use App\Service\Prodigi\ProdigiClientInterface;
+use App\Service\Prodigi\ProdigiConfig;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;
@@ -195,7 +194,7 @@ final class CommandesTest extends AdminTestCase
         $reponse = $this->requete('GET', self::COMMANDES . '/' . $id);
 
         // Le bouton pointe vers l'action de soumission manuelle.
-        $this->assertStringContainsString('/admin/commandes/' . $id . '/prodigi', $reponse->body);
+        $this->assertStringContainsString('/admin/commandes/' . $id . '/impression', $reponse->body);
     }
 
     public function test_une_commande_sans_reproduction_n_affiche_pas_le_bloc_prodigi(): void
@@ -205,7 +204,7 @@ final class CommandesTest extends AdminTestCase
 
         $reponse = $this->requete('GET', self::COMMANDES . '/' . $id);
 
-        $this->assertStringNotContainsString('/prodigi', $reponse->body);
+        $this->assertStringNotContainsString('/admin/commandes/' . $id . '/impression', $reponse->body);
     }
 
     public function test_le_bouton_soumet_la_commande_a_prodigi(): void
@@ -223,7 +222,7 @@ final class CommandesTest extends AdminTestCase
 
         ['orderId' => $id] = $this->creerReproduction('CT-2026-0103');
 
-        $reponse = $this->postAvecJeton(self::COMMANDES . '/' . $id . '/prodigi', []);
+        $reponse = $this->postAvecJeton(self::COMMANDES . '/' . $id . '/impression', []);
 
         $this->assertSame(302, $reponse->status);
         $this->assertSame('ord_fake', $this->valeur("SELECT prodigi_order_id FROM orders WHERE id = {$id}"));

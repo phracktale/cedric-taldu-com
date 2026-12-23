@@ -14,7 +14,7 @@ use APress\Core\I18n\Locale;
  *
  *   - Original       : l'œuvre elle-même, pièce unique (traitement atelier) ;
  *   - FineArtPrint   : tirage Fine Art à la demande, plusieurs formats,
- *     imprimé et expédié par le prestataire (Prodigi) ;
+ *     imprimé et expédié par l'imprimeur ;
  *   - LimitedEdition : édition limitée numérotée, rehaussée et signée à
  *     l'atelier (imprimée chez Pixels Avenue).
  *

@@ -8,8 +8,9 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Domain\Shop\ManagedReproductions;
 use App\Repository\Admin\ProductAdminRepository;
+use App\Service\Fulfillment\PrintFormat;
+use App\Service\Fulfillment\Printers;
 
 /**
  * CRUD des reproductions et variantes en back-office (04-back-office, lot 3).
@@ -26,6 +27,7 @@ final class ProductController
     public function __construct(
         private readonly \App\Service\View\AdminChrome $chrome,
         private readonly ProductAdminRepository $products,
+        private readonly Printers $printers,
     ) {
     }
 
@@ -42,14 +44,15 @@ final class ProductController
             'artworkId' => $artworkId,
             'artworkTitle' => $this->products->artworkTitle($artworkId),
             'reproductions' => $this->products->findForArtwork($artworkId),
+            'imprimeur' => $this->printers->current(),
         ]);
     }
 
     /**
-     * Ajoute automatiquement les tirages gérés (SKU Prodigi) à une œuvre.
+     * Ajoute automatiquement les tirages de l'imprimeur à une œuvre.
      *
-     * L'artiste ne saisit qu'un prix par taille : le SKU Prodigi, le cadrage, le
-     * libellé de taille et le poids viennent du catalogue en dur. La reproduction
+     * L'artiste ne saisit qu'un prix par taille : la référence, le cadrage, le
+     * libellé de taille et le poids viennent de l'imprimeur. La reproduction
      * (produit standard) est créée à la volée si l'œuvre n'en a pas encore, sans
      * titre à saisir — il est repris de l'œuvre. Idempotent : une taille déjà
      * présente est ignorée par la contrainte d'unicité (createVariant → false).
@@ -69,8 +72,11 @@ final class ProductController
         $productId = null;
         $created = 0;
 
-        foreach (ManagedReproductions::all() as $tirage) {
-            $price = self::eurosToCents($request->input($tirage['field']));
+        $printer = $this->printers->current();
+        $sizing = $printer === null ? '' : array_key_first($printer->sizings());
+
+        foreach ($printer?->formats() ?? [] as $format) {
+            $price = self::eurosToCents($request->input($format->field()));
 
             // Pas de prix (ou prix nul) : la taille n'est pas proposée.
             if ($price === null || $price <= 0) {
@@ -83,14 +89,14 @@ final class ProductController
 
             $ajoutee = $this->products->createVariant(
                 $productId,
-                ManagedReproductions::shopSku($artworkId, $tirage['sku']),
-                $tirage['size'],
+                $format->shopSku($artworkId),
+                $format->size,
                 false,
                 $price,
-                ManagedReproductions::STOCK,
-                $tirage['weight'],
-                $tirage['sku'],
-                ManagedReproductions::SIZING,
+                PrintFormat::STOCK,
+                $format->weightGrams,
+                $format->reference,
+                $sizing,
                 $now,
             );
 
@@ -194,7 +200,7 @@ final class ProductController
             throw new NotFoundException('Reproduction introuvable.');
         }
 
-        $variant = self::variantInput($request);
+        $variant = $this->variantInput($request);
 
         if ($variant !== null) {
             $this->products->createVariant(
@@ -205,8 +211,8 @@ final class ProductController
                 $variant['price'],
                 $variant['stock'],
                 $variant['weight'],
-                $variant['prodigi_sku'],
-                $variant['prodigi_sizing'],
+                $variant['reference'],
+                $variant['sizing'] ?? 'fillPrintArea',
                 $this->chrome->now(),
             );
             $this->audit($request, 'variant.create', $productId);
@@ -225,7 +231,7 @@ final class ProductController
             throw new NotFoundException('Variante introuvable.');
         }
 
-        $variant = self::variantInput($request);
+        $variant = $this->variantInput($request);
 
         if ($variant !== null) {
             $this->products->updateVariant(
@@ -236,8 +242,8 @@ final class ProductController
                 $variant['price'],
                 $variant['stock'],
                 $variant['weight'],
-                $variant['prodigi_sku'],
-                $variant['prodigi_sizing'],
+                $variant['reference'],
+                $variant['sizing'],
                 $this->chrome->now(),
             );
             $this->audit($request, 'variant.update', $variantId);
@@ -265,9 +271,9 @@ final class ProductController
     // ------------------------------------------------------------ assistance
 
     /**
-     * @return array{sku: string, size: string, framed: bool, price: int, stock: int, weight: int, prodigi_sku: string|null, prodigi_sizing: string}|null
+     * @return array{sku: string, size: string, framed: bool, price: int, stock: int, weight: int, reference: string|null, sizing: string|null}|null
      */
-    private static function variantInput(Request $request): ?array
+    private function variantInput(Request $request): ?array
     {
         $sku = trim((string) $request->input('sku'));
         $size = trim((string) $request->input('taille'));
@@ -279,7 +285,7 @@ final class ProductController
             return null;
         }
 
-        $prodigiSku = trim((string) $request->input('prodigi_sku'));
+        $reference = trim((string) $request->input('reference_impression'));
 
         return [
             'sku' => $sku,
@@ -288,19 +294,26 @@ final class ProductController
             'price' => $price,
             'stock' => max(0, $stock),
             'weight' => max(0, $weight),
-            'prodigi_sku' => $prodigiSku === '' ? null : $prodigiSku,
-            'prodigi_sizing' => self::prodigiSizing($request->input('prodigi_sizing')),
+            'reference' => $reference === '' ? null : $reference,
+            'sizing' => $this->sizing($request->input('cadrage')),
         ];
     }
 
-    /** Modes de mise à l'échelle Prodigi. Liste close : une valeur inventée serait rejetée par l'API. */
-    private const PRODIGI_SIZINGS = ['fillPrintArea', 'fitPrintArea', 'stretchToPrintArea'];
-
-    private static function prodigiSizing(?string $value): string
+    /**
+     * Cadrage, sur la liste close de l'imprimeur : il finit dans un appel à son
+     * API, qui rejetterait une valeur inventée. Null sans imprimeur.
+     */
+    private function sizing(?string $value): ?string
     {
-        $value = $value === null ? '' : trim($value);
+        $sizings = $this->printers->current()?->sizings();
 
-        return in_array($value, self::PRODIGI_SIZINGS, true) ? $value : 'fillPrintArea';
+        if ($sizings === null) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        return isset($sizings[$value]) ? $value : array_key_first($sizings);
     }
 
     /**

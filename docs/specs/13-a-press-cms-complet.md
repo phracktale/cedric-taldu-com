@@ -246,6 +246,18 @@ Prodigi ne changent pas : elles sont déclarées chez ces prestataires.
 **Fait quand** : un achat complet, un remboursement et une commande Prodigi passent en mode
 test, et la boutique vend les originaux avec Prodigi désactivé.
 
+**Première livraison le 2026-12-23** (découplage, le code reste dans le site) :
+
+- **Contrat.** La boutique parle à `Service\Fulfillment\PrintOnDemand` : formats, cadrages,
+  port, transmission, suivi. `Service\Prodigi` le remplit. `BoutiqueSansPrestataireTest`
+  interdit de nommer un prestataire ailleurs.
+- **Extension `prodigi`.** Elle s'active et se désactive seule, et demande la boutique. La
+  migration `0041` la déclare active. La boutique ne peut plus être désactivée avant elle.
+- **Prodigi désactivé.** Les originaux et les éditions de l'atelier se vendent ; les tirages
+  à la demande sortent de la fiche, du panier et du back-office, sans rien effacer.
+- **Inchangé.** Les adresses `/webhooks/prodigi/…` et `/impression/…`, les variables
+  `PRODIGI_*` et les colonnes `prodigi_*`, qui servent désormais à tout imprimeur.
+
 ### Lot A5 — Extension Newsletter
 `feature/extension-newsletter`
 

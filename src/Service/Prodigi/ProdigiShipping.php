@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
@@ -24,7 +24,7 @@ use Throwable;
  * elle retombe sur un FORFAIT (réglage `PRODIGI_FALLBACK_SHIPPING_CENTS`, par
  * copie). On ne perd jamais la vente et on n'expédie jamais gratuitement.
  */
-final class ReproductionShipping
+final class ProdigiShipping
 {
     /** Mode d'expédition Prodigi par défaut, cohérent avec la soumission. */
     private const SHIPPING_METHOD = 'Standard';
@@ -65,7 +65,7 @@ final class ReproductionShipping
             return $fallback;
         }
 
-        $skus = $this->fulfillment->prodigiVariants($variantIds);
+        $skus = $this->fulfillment->printReferences($variantIds);
         $items = [];
 
         foreach ($reproLines as $line) {

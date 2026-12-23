@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
 /**
  * Résultat d'une création de commande Prodigi : identifiant et étape courante.

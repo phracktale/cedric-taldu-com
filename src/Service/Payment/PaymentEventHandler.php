@@ -14,7 +14,7 @@ use App\Repository\PersistedOrder;
 use App\Repository\StockRepository;
 use App\Repository\StripeEventRepository;
 use APress\Galerie\Domain\StockMode;
-use App\Service\Fulfillment\FulfillmentService;
+use App\Service\Fulfillment\PrintOnDemand;
 use APress\Core\StaticSite\Invalidator;
 use App\Service\Mail\OrderMailer;
 use DateTimeImmutable;
@@ -58,9 +58,9 @@ final class PaymentEventHandler
         private readonly mixed $consultationUrl = null,
         /**
          * Facultatif comme le courriel : sans lui, la commande est traitée sans
-         * soumission à Prodigi — dégradation acceptable, jamais un paiement perdu.
+         * transmission à l'imprimeur — dégradation acceptable, jamais un paiement perdu.
          */
-        private readonly ?FulfillmentService $fulfillment = null,
+        private readonly ?PrintOnDemand $printer = null,
         /**
          * Site statique (retours Search Console du 2026-10-26) : une vente le
          * périme, pour que la page de l'œuvre cesse d'annoncer « disponible »
@@ -111,7 +111,7 @@ final class PaymentEventHandler
 
             if ($outcome === WebhookOutcome::Processed && $event->type === 'checkout.session.completed') {
                 $this->notify($event);
-                // Soumission Prodigi APRÈS commit, comme les courriels : une panne
+                // Transmission à l'imprimeur APRÈS commit, comme les courriels : une panne
                 // du fournisseur ne remet jamais en cause un encaissement.
                 $this->submitFulfillment($event, $now);
                 $this->refreshStaticSite();
@@ -184,13 +184,13 @@ final class PaymentEventHandler
     }
 
     /**
-     * Soumet les reproductions à Prodigi, sans jamais remettre en cause la
+     * Transmet les reproductions à l'imprimeur, sans jamais remettre en cause la
      * commande : le service avale déjà ses propres erreurs ; on se protège ici
      * du seul aléa restant (une localisation qui échoue).
      */
     private function submitFulfillment(WebhookEvent $event, DateTimeImmutable $now): void
     {
-        if ($this->fulfillment === null) {
+        if ($this->printer === null) {
             return;
         }
 
@@ -198,10 +198,10 @@ final class PaymentEventHandler
             $order = $this->locate($event);
 
             if ($order !== null) {
-                $this->fulfillment->submit($order, $now);
+                $this->printer->submit($order, $now);
             }
         } catch (Throwable $e) {
-            $this->logger->log(LogLevel::Error, 'Soumission Prodigi interrompue', [
+            $this->logger->log(LogLevel::Error, 'Transmission à l’imprimeur interrompue', [
                 'event_id' => $event->id,
                 'exception' => $e::class,
             ]);

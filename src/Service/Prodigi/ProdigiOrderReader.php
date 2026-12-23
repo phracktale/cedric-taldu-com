@@ -2,29 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
+
+use App\Service\Fulfillment\PrinterOrderState;
 
 /**
- * État d'une commande Prodigi, lu d'un webhook ou de GET /orders/{id} : étape
+ * Lit une commande Prodigi, reçue d'un webhook ou de GET /orders/{id} : étape
  * de production et première expédition portant un numéro de suivi.
- *
- * Le lien de suivi n'est retenu qu'en https : il finit dans un href du
- * back-office et de l'e-mail d'expédition.
  */
-final class ProdigiOrderState
+final class ProdigiOrderReader
 {
-    public function __construct(
-        public readonly string $stage,
-        public readonly ?string $carrier = null,
-        public readonly ?string $trackingNumber = null,
-        public readonly ?string $trackingUrl = null,
-    ) {
-    }
-
     /**
      * @param array<mixed> $order objet `order` de l'API Prodigi
      */
-    public static function fromOrder(array $order): self
+    public static function state(array $order): PrinterOrderState
     {
         $stage = is_array($order['status'] ?? null) && is_string($order['status']['stage'] ?? null)
             ? $order['status']['stage']
@@ -43,21 +34,15 @@ final class ProdigiOrderState
             $transporteur = is_array($shipment['carrier'] ?? null) && is_string($shipment['carrier']['name'] ?? null)
                 ? $shipment['carrier']['name']
                 : 'Transporteur';
-            $lien = is_string($shipment['tracking']['url'] ?? null) ? $shipment['tracking']['url'] : '';
 
-            return new self(
+            return new PrinterOrderState(
                 $stage,
                 $transporteur,
                 $numero,
-                preg_match('#^https://[^\s"<>]+$#', $lien) === 1 ? $lien : null,
+                is_string($shipment['tracking']['url'] ?? null) ? $shipment['tracking']['url'] : null,
             );
         }
 
-        return new self($stage);
-    }
-
-    public function isShipped(): bool
-    {
-        return $this->trackingNumber !== null;
+        return new PrinterOrderState($stage);
     }
 }

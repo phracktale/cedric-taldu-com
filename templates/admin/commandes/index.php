@@ -22,6 +22,8 @@ $commandes = is_array($data['commandes'] ?? null) ? $data['commandes'] : [];
 $anomalies = is_int($data['anomalies'] ?? null) ? $data['anomalies'] : 0;
 /** @var array{expediees: int, echecs: int}|null $suivi bilan de « Actualiser le suivi » */
 $suivi = is_array($data['suivi'] ?? null) ? $data['suivi'] : null;
+/** @var App\Service\Fulfillment\PrintOnDemand|null $imprimeur imprimeur à la demande en service */
+$imprimeur = $data['imprimeur'] ?? null;
 $jeton = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 $accord = static fn (int $n, string $singulier, string $pluriel): string => $n . ' ' . ($n > 1 ? $pluriel : $singulier);
 ?>
@@ -31,10 +33,12 @@ $accord = static fn (int $n, string $singulier, string $pluriel): string => $n .
     <p class="actions">
       <a class="bouton bouton--secondaire" href="<?= attr($base) ?>/admin/commandes/export.csv">Exporter en CSV</a>
     </p>
+    <?php if ($imprimeur !== null) : ?>
     <form method="post" action="<?= attr($base) ?>/admin/commandes/suivi" class="actions">
       <input type="hidden" name="_token" value="<?= attr($jeton) ?>">
       <button type="submit" class="bouton bouton--secondaire">Actualiser le suivi auprès de l’imprimeur</button>
     </form>
+    <?php endif; ?>
   </div>
 
   <?php if ($suivi !== null) : ?>
@@ -85,7 +89,7 @@ $accord = static fn (int $n, string $singulier, string $pluriel): string => $n .
                 <br><a href="<?= attr($base) ?>/admin/commandes/<?= attr($commande->id) ?>/remboursement">Annuler / rembourser</a>
               <?php endif; ?>
             </td>
-            <td><?= e($commande->shippingLabel()) ?></td>
+            <td><?= e($commande->shippingLabel($imprimeur === null ? null : $imprimeur->stageLabel(...))) ?></td>
             <td>
               <?php if ($commande->trackingNumber !== null && $commande->trackingUrl !== null) : ?>
                 <a href="<?= attr($commande->trackingUrl) ?>" rel="noopener noreferrer" target="_blank"><?= e(trim($commande->trackingCarrier . ' ' . $commande->trackingNumber)) ?></a>

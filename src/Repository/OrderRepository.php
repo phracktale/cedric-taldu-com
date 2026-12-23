@@ -523,7 +523,7 @@ final class OrderRepository
             'paid' => OrderStatus::Paid->value,
             'carrier' => $carrier,
             'tracking' => $trackingNumber,
-            // https seulement : ProdigiOrderState l'a déjà contrôlé.
+            // https seulement : PrinterOrderState l'a déjà contrôlé.
             'url' => $trackingUrl !== null && str_starts_with($trackingUrl, 'https://') ? $trackingUrl : null,
             'shipped_at' => $now->format('Y-m-d H:i:s'),
             'updated' => $now->format('Y-m-d H:i:s'),

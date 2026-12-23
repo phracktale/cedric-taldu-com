@@ -8,8 +8,8 @@ use APress\Core\Exception\NotFoundException;
 use APress\Core\Request;
 use APress\Core\Response;
 use App\Repository\FulfillmentRepository;
-use App\Service\Fulfillment\PrintAssetStore;
-use App\Service\Fulfillment\PrintAssetUrl;
+use App\Service\Prodigi\PrintAssetStore;
+use App\Service\Prodigi\PrintAssetUrl;
 
 /**
  * Sert le fichier d'impression d'une œuvre au robot de Prodigi.

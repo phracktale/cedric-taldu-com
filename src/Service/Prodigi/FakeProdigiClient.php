@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Fulfillment;
+namespace App\Service\Prodigi;
 
+use App\Service\Fulfillment\PrinterOrderState;
 use Throwable;
 
 /**
@@ -31,7 +32,7 @@ final class FakeProdigiClient implements ProdigiClientInterface
     /** @var list<string> commandes interrogées (GET /orders/{id}), dans l'ordre */
     public array $lookedUp = [];
 
-    /** @var array<string, ProdigiOrderState> */
+    /** @var array<string, PrinterOrderState> */
     private array $orderStates = [];
 
     /** @var array<string, true> */
@@ -56,7 +57,7 @@ final class FakeProdigiClient implements ProdigiClientInterface
         $this->nextQuoteCurrency = $currency;
     }
 
-    public function respondOrderWith(string $prodigiOrderId, ProdigiOrderState $state): void
+    public function respondOrderWith(string $prodigiOrderId, PrinterOrderState $state): void
     {
         $this->orderStates[$prodigiOrderId] = $state;
     }
@@ -66,7 +67,7 @@ final class FakeProdigiClient implements ProdigiClientInterface
         $this->lookupFailures[$prodigiOrderId] = true;
     }
 
-    public function order(string $prodigiOrderId): ProdigiOrderState
+    public function order(string $prodigiOrderId): PrinterOrderState
     {
         $this->lookedUp[] = $prodigiOrderId;
 
@@ -75,7 +76,7 @@ final class FakeProdigiClient implements ProdigiClientInterface
         }
 
         // Sans réponse programmée : commande toujours en production, sans suivi.
-        return $this->orderStates[$prodigiOrderId] ?? new ProdigiOrderState('InProgress');
+        return $this->orderStates[$prodigiOrderId] ?? new PrinterOrderState('InProgress');
     }
 
     public function failQuoteWith(Throwable $failure): void

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Domain\Shop\ManagedReproductions;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;
@@ -50,8 +49,8 @@ final class ReproductionsTest extends AdminTestCase
         // le libellé et le poids viennent du catalogue. Le produit standard est
         // créé à la volée, sans titre à saisir.
         $reponse = $this->postAvecJeton($this->base(), [
-            ManagedReproductions::field('GLOBAL-HGE-12X16') => '60',
-            ManagedReproductions::field('GLOBAL-HGE-16X20') => '90',
+            'prix_GLOBAL_HGE_12X16' => '60',
+            'prix_GLOBAL_HGE_16X20' => '90',
         ]);
 
         $this->assertSame(302, $reponse->status);
@@ -78,8 +77,8 @@ final class ReproductionsTest extends AdminTestCase
 
     public function test_une_taille_deja_proposee_n_est_pas_dupliquee(): void
     {
-        $this->postAvecJeton($this->base(), [ManagedReproductions::field('GLOBAL-HGE-12X16') => '60']);
-        $this->postAvecJeton($this->base(), [ManagedReproductions::field('GLOBAL-HGE-12X16') => '75']);
+        $this->postAvecJeton($this->base(), ['prix_GLOBAL_HGE_12X16' => '60']);
+        $this->postAvecJeton($this->base(), ['prix_GLOBAL_HGE_12X16' => '75']);
 
         // Une seule reproduction, une seule taille : le second ajout est ignoré.
         $this->assertSame(1, (int) $this->valeur("SELECT COUNT(*) FROM products WHERE artwork_id = {$this->artwork}"));
@@ -89,14 +88,14 @@ final class ReproductionsTest extends AdminTestCase
     public function test_un_tirage_ajoute_nait_en_tva_a_vingt_pourcent(): void
     {
         // Decision du 2026-07-21 : standard_goods par defaut.
-        $this->postAvecJeton($this->base(), [ManagedReproductions::field('GLOBAL-HGE-12X16') => '60']);
+        $this->postAvecJeton($this->base(), ['prix_GLOBAL_HGE_12X16' => '60']);
 
         $this->assertSame('standard_goods', $this->valeur('SELECT vat_category FROM products'));
     }
 
     public function test_un_tirage_ajoute_nait_non_publie(): void
     {
-        $this->postAvecJeton($this->base(), [ManagedReproductions::field('GLOBAL-HGE-12X16') => '60']);
+        $this->postAvecJeton($this->base(), ['prix_GLOBAL_HGE_12X16' => '60']);
 
         $this->assertSame('0', $this->valeur('SELECT is_published FROM products'));
     }
@@ -235,7 +234,7 @@ final class ReproductionsTest extends AdminTestCase
     public function test_l_ajout_sans_jeton_csrf_est_refuse(): void
     {
         $reponse = $this->requete('POST', $this->base(), post: [
-            ManagedReproductions::field('GLOBAL-HGE-12X16') => '60',
+            'prix_GLOBAL_HGE_12X16' => '60',
         ]);
 
         $this->assertContains($reponse->status, [403, 419]);
@@ -258,7 +257,7 @@ final class ReproductionsTest extends AdminTestCase
 
         $this->postAvecJeton($this->reproduction($product) . '/variantes', [
             'sku' => 'ART-3040', 'taille' => '30 × 40 cm', 'prix' => '60', 'stock' => '5', 'poids' => '300',
-            'prodigi_sku' => 'GLOBAL-FAP-16X24', 'prodigi_sizing' => 'fitPrintArea',
+            'reference_impression' => 'GLOBAL-FAP-16X24', 'cadrage' => 'fitPrintArea',
         ]);
 
         $this->assertSame('GLOBAL-FAP-16X24', $this->valeur('SELECT prodigi_sku FROM product_variants'));
@@ -273,7 +272,7 @@ final class ReproductionsTest extends AdminTestCase
 
         $this->postAvecJeton($this->reproduction($product) . '/variantes', [
             'sku' => 'ART-A', 'taille' => 'A', 'prix' => '60', 'stock' => '5', 'poids' => '300',
-            'prodigi_sku' => 'X', 'prodigi_sizing' => 'bidon',
+            'reference_impression' => 'X', 'cadrage' => 'bidon',
         ]);
 
         $this->assertSame('fillPrintArea', $this->valeur('SELECT prodigi_sizing FROM product_variants'));
@@ -286,7 +285,7 @@ final class ReproductionsTest extends AdminTestCase
 
         $this->postAvecJeton('/cedric-taldu/admin/variantes/' . $variant, [
             'sku' => 'ART-3040', 'taille' => '30 × 40 cm', 'prix' => '60', 'stock' => '5', 'poids' => '300',
-            'prodigi_sku' => 'GLOBAL-CFPM-16X20', 'prodigi_sizing' => 'fillPrintArea',
+            'reference_impression' => 'GLOBAL-CFPM-16X20', 'cadrage' => 'fillPrintArea',
         ]);
 
         $this->assertSame(

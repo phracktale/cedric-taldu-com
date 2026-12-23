@@ -3,9 +3,8 @@
 /**
  * Routes de l'extension « boutique » (A-Press, lot 3), sorties de
  * config/routes.php à l'identique : panier, commande, espace client,
- * webhooks Stripe et Prodigi, fichiers d'impression, et les écrans
- * d'administration des commandes, de la facturation, de la livraison, de
- * l'impression et des reproductions.
+ * webhook Stripe, et les écrans d'administration des commandes, de la
+ * facturation, de la livraison, de l'impression et des reproductions.
  *
  * Chargées par BoutiqueExtension::register() quand l'extension est active,
  * et par Tests\Support\Routes::all() pour que les tests de sécurité
@@ -23,8 +22,6 @@ use App\Http\Controller\Front\AccountController as CustomerAccountController;
 use App\Http\Controller\Admin\ProductController as AdminProductController;
 use App\Http\Controller\Front\CartController;
 use App\Http\Controller\Front\CheckoutController;
-use App\Http\Controller\Front\PrintAssetController;
-use App\Http\Controller\Front\ProdigiWebhookController;
 use App\Http\Controller\Front\StripeWebhookController;
 
 $slug = ['slug' => Route::SLUG];
@@ -113,26 +110,6 @@ return [
         csrfExempt: true,
     ),
 
-    // Fichier d'impression Prodigi : route machine (non localisee), a jeton
-    // signe. Sert l'image prete-a-imprimer, rangee hors webroot, au robot Prodigi.
-    new Route(
-        'print.asset',
-        'GET',
-        '/impression/{token}',
-        [PrintAssetController::class, 'serve'],
-        requirements: ['token' => '[0-9]+\.[0-9a-f]+'],
-    ),
-
-    // Callbacks de statut Prodigi. Le secret dans le chemin authentifie l'appel
-    // (Prodigi ne signe pas) : exempt CSRF, comme le webhook Stripe.
-    new Route(
-        'prodigi.webhook',
-        'POST',
-        '/webhooks/prodigi/{secret}',
-        [ProdigiWebhookController::class, 'handle'],
-        requirements: ['secret' => '[0-9a-f]{32}'],
-        csrfExempt: true,
-    ),
     new Route('admin.delivery.edit', 'GET', '/admin/livraison', [DeliveryController::class, 'edit']),
     new Route('admin.delivery.update', 'POST', '/admin/livraison', [DeliveryController::class, 'update']),
     new Route('admin.delivery.rates', 'POST', '/admin/livraison/tarifs', [DeliveryController::class, 'updateRates']),
@@ -165,5 +142,5 @@ return [
     new Route('admin.billing.edit', 'GET', '/admin/facturation', [BillingController::class, 'edit']),
     new Route('admin.billing.update', 'POST', '/admin/facturation', [BillingController::class, 'update']),
     new Route('admin.billing.vat', 'POST', '/admin/facturation/tva', [BillingController::class, 'updateVat']),
-    new Route('admin.order.prodigi', 'POST', '/admin/commandes/{id}/prodigi', [AdminOrderController::class, 'submitProdigi'], requirements: $id),
+    new Route('admin.order.print', 'POST', '/admin/commandes/{id}/impression', [AdminOrderController::class, 'submitPrint'], requirements: $id),
 ];
