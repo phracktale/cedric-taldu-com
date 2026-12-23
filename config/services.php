@@ -19,14 +19,8 @@ use APress\Core\ClockInterface;
 use APress\Core\Config;
 use APress\Core\Container;
 use APress\Core\CookieFactory;
-use APress\Core\CoreMigrations;
 use APress\Core\Extension\ExtensionManager;
-use APress\Core\Extension\ExtensionStateStore;
 use APress\Core\Extension\Hooks;
-use APress\Core\Extension\Manifest;
-use APress\Core\LogLevel;
-use APress\Core\Migrator;
-use APress\Core\Repository\PdoExtensionStateStore;
 use APress\Core\Csrf;
 use APress\Core\Database;
 use APress\Core\Env;
@@ -47,23 +41,16 @@ use APress\Core\Admin\SessionPolicy;
 use App\Http\Controller\Admin\AccountController;
 use App\Http\Controller\Admin\AuthController;
 use App\Http\Controller\Admin\PasswordController;
-use App\Http\Controller\Admin\ArtworkController as AdminArtworkController;
-use App\Http\Controller\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controller\Admin\DashboardController;
 use App\Http\Controller\Admin\AppearanceController;
 use App\Http\Controller\Admin\DeliveryController;
 use App\Http\Controller\Admin\PrintSettingsController;
 use App\Http\Controller\Admin\LegacyController;
-use App\Http\Controller\Admin\GalleryPageController;
-use APress\Core\Repository\ContentBlockRepository;
 use APress\Core\Contact\SiteContact;
-use App\Domain\Editorial\Theme;
 use APress\Core\Editorial\SiteIdentityProvider;
 use App\Repository\Admin\ShippingAdminRepository;
 use App\Service\Fulfillment\ShipmentRecorder;
 use App\Service\Fulfillment\TrackingRefresh;
-use APress\Core\Composition\BlockPlacement;
-use APress\Core\Front\PlacedBlocks;
 use App\Http\Controller\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controller\Front\NewsletterController;
 use App\Http\Controller\Front\AccountController as CustomerAccountController;
@@ -75,32 +62,20 @@ use App\Service\Mail\AccountMailer;
 use App\Service\Invoice\InvoiceDownload;
 use App\Service\Invoice\InvoiceRenderer;
 use App\Http\Controller\Admin\BillingController;
-use App\Http\Controller\Admin\LayoutController;
-use APress\Core\Http\Controller\MediaController;
 use App\Http\Controller\Admin\OrderController as AdminOrderController;
 use App\Http\Controller\Admin\ProductController as AdminProductController;
-use App\Http\Controller\Front\ArtworkController;
 use App\Http\Controller\Front\CartController;
 use App\Http\Controller\Front\CheckoutController;
-use App\Http\Controller\Front\CategoryController;
-use App\Http\Controller\Front\GalleryController;
 use App\Http\Controller\Front\StripeWebhookController;
-use App\Repository\Admin\ArtworkAdminRepository;
-use App\Repository\Admin\CategoryAdminRepository;
-use App\Repository\Admin\DashboardRepository;
-use APress\Core\Repository\MediaAdminRepository;
+use APress\Galerie\Repository\GalleryFigures;
 use App\Repository\Admin\OrderAdminRepository;
 use App\Repository\Admin\ProductAdminRepository;
-use App\Repository\Admin\SeriesAdminRepository;
 use APress\Core\Repository\SettingsAdminRepository;
-use App\Repository\ArtworkRepository;
+use APress\Galerie\Repository\ArtworkRepository;
 use APress\Core\Repository\AuditLogRepository;
-use App\Repository\CategoryRepository;
-use APress\Core\Repository\MediaRepository;
 use App\Repository\NewsletterRepository;
 use App\Repository\ProductRepository;
 use APress\Core\Repository\RateLimitRepository;
-use App\Repository\SeriesRepository;
 use APress\Core\Repository\SettingRepository;
 use APress\Core\Repository\UserRepository;
 use APress\Core\Auth\AdminSession;
@@ -110,8 +85,6 @@ use APress\Core\Auth\BackupCodes;
 use APress\Core\Auth\PasswordHasher;
 use APress\Core\Auth\PasswordReset;
 use APress\Core\Auth\Totp;
-use App\Service\Content\PreviewToken;
-use APress\Core\Editorial\TranslationInput;
 use APress\Core\I18n\Translator;
 use APress\Core\I18n\UrlGenerator;
 use App\Http\Controller\Front\PrintAssetController;
@@ -123,10 +96,7 @@ use App\Service\Fulfillment\PrintAssetUrl;
 use App\Service\Fulfillment\ProdigiClient;
 use App\Service\Fulfillment\ProdigiClientInterface;
 use App\Service\Fulfillment\ProdigiConfig;
-use APress\Core\Media\CoverUpload;
-use APress\Core\Media\ImageProcessor;
 use APress\Core\Media\MediaStore;
-use APress\Core\Media\UploadValidator;
 use App\Repository\CartRepository;
 use App\Repository\OrderRepository;
 use App\Repository\ShippingRepository;
@@ -135,8 +105,6 @@ use App\Repository\StripeEventRepository;
 use App\Repository\VatRepository;
 use App\Repository\PersistedOrder;
 use APress\Core\Mail\EmailSender;
-use App\Domain\Catalog\ThumbnailLayout;
-use App\Repository\Admin\SiteMediaUsages;
 use App\Service\Media\SiteMediaPanels;
 use App\Service\Mail\OrderMailer;
 use App\Service\Fulfillment\ReproductionShipping;
@@ -153,26 +121,20 @@ use APress\Core\Auth\Throttle;
 use APress\Core\Repository\PageAdminRepository;
 use APress\Core\StaticSite\GenerationStore;
 use APress\Core\StaticSite\Invalidator;
-use APress\Core\Seo\StructuredData;
-use APress\Core\Seo\SlugHistory;
 use Stripe\StripeClient;
 use App\Service\View\AdminChrome;
 use App\Domain\Order\SellerIdentity;
-use App\Service\Site\ArtworkSubjects;
+use App\Service\Site\CartContext;
 use App\Service\Site\CartState;
-use App\Service\Site\GalleryContext;
-use App\Service\Site\GalleryHomeBlocks;
-use App\Service\Site\GalleryLayouts;
-use App\Service\Site\GalleryLinks;
-use App\Service\Site\GalleryPages;
+use App\Service\Site\ShopSeller;
 use App\Service\Site\NewsletterOptIn;
 use App\Service\Site\SiteHooks;
 use APress\Core\Editorial\HomeSectionForm;
-use APress\Core\Media\MediaUsages;
-use APress\Core\Repository\EditorialMediaUsages;
 use APress\Core\Navigation\LinkDirectory;
 use APress\Core\Site\EditorialRoutes;
 use APress\Core\Site\EditorialServices;
+use APress\Core\Site\ExtensionServices;
+use APress\Core\Site\MediaServices;
 use APress\Core\Ui\AdminPages;
 use App\Service\Newsletter\Newsletter;
 use App\Service\Newsletter\UnsubscribeToken;
@@ -181,7 +143,6 @@ use App\Service\Shipping\CarrierRegistry;
 use App\Service\Shipping\ColissimoCarrier;
 use App\Service\Shipping\Geocoder;
 use APress\Core\Front\Chrome;
-use APress\Core\Composition\BlockRegistry;
 
 return static function (Config $config, Request $request, string $rootPath, ?Env $env = null): Container {
     // La connexion se construit depuis l'environnement, comme le reste. Le
@@ -233,46 +194,29 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(RandomInterface::class),
     ));
 
-    // --- Extensions A-Press (lot 2) ------------------------------------------
+    // --- Extensions A-Press (lots 2 et A3) -----------------------------------
     //
-    // Dossier extensions/ à la racine, hors webroot. APP_EXTENSIONS_DIR ne sert
-    // qu'aux tests, qui pointent sur leurs extensions de démonstration.
-    $container->set(ExtensionStateStore::class, static fn (Container $c): ExtensionStateStore
-        => new PdoExtensionStateStore($c->get(PDO::class)));
+    // Dossier extensions/ à la racine, hors webroot, puis paquets a-press/* de
+    // vendor/. APP_EXTENSIONS_DIR ne sert qu'aux tests, qui pointent sur leurs
+    // extensions de démonstration.
+    $container->set(ExtensionManager::class, static function (Container $c) use ($env, $rootPath): ExtensionManager {
+        [$duSite, $paquets] = ExtensionServices::directories($rootPath);
 
-    $container->set(ExtensionManager::class, static fn (Container $c): ExtensionManager => new ExtensionManager(
-        $env->getOptional('APP_EXTENSIONS_DIR', $rootPath . '/extensions') ?? $rootPath . '/extensions',
-        $c->get(ExtensionStateStore::class),
-        static function (Manifest $manifest) use ($c): void {
-            (new Migrator(
-                $c->get(PDO::class),
-                $manifest->migrationsDirectory(),
-                $c->get(ClockInterface::class),
-                $manifest->name,
-            ))->migrate();
-        },
-        CoreMigrations::VERSION,
-        $c->get(ClockInterface::class),
-        $c->get(LoggerInterface::class),
-    ));
+        return ExtensionServices::manager(
+            $c->get(PDO::class),
+            [$env->getOptional('APP_EXTENSIONS_DIR', $duSite) ?? $duSite, $paquets],
+            $c->get(ClockInterface::class),
+            $c->get(LoggerInterface::class),
+        );
+    });
 
     // Démarrage des extensions actives : leurs routes rejoignent la table, leurs
-    // services le conteneur. Un service d'extension ne remplace jamais un
-    // service du site : la collision est journalisée et l'entrée ignorée.
+    // services le conteneur, sans jamais remplacer un service du site.
     $container->set(Hooks::class, static function (Container $c): Hooks {
         $hooks = new Hooks();
         SiteHooks::register($hooks);
-        $c->get(ExtensionManager::class)->boot($hooks);
 
-        foreach ($hooks->services() as $id => $factory) {
-            if ($c->has($id)) {
-                $c->get(LoggerInterface::class)->log(LogLevel::Error, 'Service d\'extension ignoré : identifiant déjà pris.', ['service' => $id]);
-                continue;
-            }
-            $c->set($id, $factory);
-        }
-
-        return $hooks;
+        return ExtensionServices::boot($c, $hooks);
     });
 
     $container->set(Router::class, static function (Container $c) use ($rootPath): Router {
@@ -302,29 +246,14 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     $container->set(AdminPages::class, static fn (Container $c): AdminPages => $c->get(AdminChrome::class));
 
-    // Galeries et panier, branchés par les accroches du cœur (SiteHooks).
-    $container->set(GalleryPages::class, static fn (Container $c): GalleryPages => new GalleryPages(
-        $c->get(CategoryRepository::class),
-        $c->get(ArtworkRepository::class),
-    ));
-    $container->set(GalleryLinks::class, static fn (Container $c): GalleryLinks => new GalleryLinks($c->get(CategoryRepository::class)));
-    $container->set(GalleryHomeBlocks::class, static fn (Container $c): GalleryHomeBlocks => new GalleryHomeBlocks(
-        $c->get(CategoryRepository::class),
-        $c->get(ArtworkRepository::class),
-        $c->get(ArtworkAdminRepository::class),
-        $c->get(MediaRepository::class),
-    ));
-    $container->set(GalleryContext::class, static fn (Container $c): GalleryContext => new GalleryContext(
-        $c->get(CategoryRepository::class),
-        $c->get(SettingRepository::class),
-        $c->get(CartState::class),
-    ));
-    $container->set(GalleryLayouts::class, static fn (Container $c): GalleryLayouts => new GalleryLayouts(
-        $c->get(SettingRepository::class),
-        $c->get(PlacedBlocks::class),
+    // Panier et vente des œuvres, branchés par l'extension « boutique ».
+    $container->set(CartContext::class, static fn (Container $c): CartContext => new CartContext($c->get(CartState::class)));
+    $container->set(ShopSeller::class, static fn (Container $c): ShopSeller => new ShopSeller(
+        $c->get(ProductRepository::class),
+        $c->get(ProductAdminRepository::class),
+        $c->get(UrlGenerator::class),
     ));
     $container->set(CartState::class, static fn (Container $c): CartState => new CartState($c->get(CartRepository::class)));
-    $container->set(ArtworkSubjects::class, static fn (Container $c): ArtworkSubjects => new ArtworkSubjects($c->get(ArtworkRepository::class)));
     $container->set(NewsletterOptIn::class, static fn (Container $c): NewsletterOptIn => new NewsletterOptIn($c->get(Newsletter::class)));
 
     $container->set(CookieFactory::class, static fn (Container $c): CookieFactory => new CookieFactory(
@@ -358,21 +287,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     $container->set(PDO::class, static fn (): PDO => Database::fromEnv($env)->connect());
 
     $container->set(
-        CategoryRepository::class,
-        static fn (Container $c): CategoryRepository => new CategoryRepository($c->get(PDO::class)),
-    );
-    $container->set(
-        SeriesRepository::class,
-        static fn (Container $c): SeriesRepository => new SeriesRepository($c->get(PDO::class)),
-    );
-    $container->set(
-        ArtworkRepository::class,
-        static fn (Container $c): ArtworkRepository => new ArtworkRepository(
-            $c->get(PDO::class),
-            $c->get(ClockInterface::class),
-        ),
-    );
-    $container->set(
         UserRepository::class,
         static fn (Container $c): UserRepository => new UserRepository($c->get(PDO::class)),
     );
@@ -384,59 +298,9 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         RateLimitRepository::class,
         static fn (Container $c): RateLimitRepository => new RateLimitRepository($c->get(PDO::class)),
     );
-    $container->set(
-        DashboardRepository::class,
-        static fn (Container $c): DashboardRepository => new DashboardRepository($c->get(PDO::class)),
-    );
-    $container->set(
-        MediaAdminRepository::class,
-        static fn (Container $c): MediaAdminRepository => new MediaAdminRepository($c->get(PDO::class)),
-    );
-    $container->set(
-        CategoryAdminRepository::class,
-        static fn (Container $c): CategoryAdminRepository => new CategoryAdminRepository($c->get(PDO::class)),
-    );
-    $container->set(
-        SeriesAdminRepository::class,
-        static fn (Container $c): SeriesAdminRepository => new SeriesAdminRepository($c->get(PDO::class)),
-    );
-    $container->set(
-        ArtworkAdminRepository::class,
-        static fn (Container $c): ArtworkAdminRepository => new ArtworkAdminRepository($c->get(PDO::class)),
-    );
 
-    $container->set(PreviewToken::class, static fn (Container $c): PreviewToken => new PreviewToken(
-        $config->securityPepper,
-        $c->get(ClockInterface::class),
-    ));
-
-    // --- Televersement d'images --------------------------------------------
-    //
-    // Les deux chemins sont donnes ICI et nulle part ailleurs : storage/uploads
-    // est hors webroot, public/media ne recoit que des derives re-engendres
-    // (06-securite §5.6). Aucun controleur ne construit de chemin de fichier.
-
-    $container->set(UploadValidator::class, static fn (): UploadValidator => new UploadValidator());
-    $container->set(ImageProcessor::class, static fn (): ImageProcessor => new ImageProcessor());
-
-    $container->set(MediaStore::class, static fn (Container $c): MediaStore => new MediaStore(
-        $c->get(UploadValidator::class),
-        $c->get(ImageProcessor::class),
-        $c->get(MediaAdminRepository::class),
-        $c->get(RandomInterface::class),
-        $c->get(ClockInterface::class),
-        $rootPath . '/storage/uploads',
-        $rootPath . '/public/media',
-        // Vignettes nettes (2026-09-30) : largeurs exactes des grilles, au zoom d'Apparence.
-        static fn (int $largeur, int $hauteur): array => ThumbnailLayout::pixelWidths(
-            $largeur,
-            $hauteur,
-            Theme::zoom($c->get(SettingRepository::class)->json(Theme::IMAGES_SETTING)['zoom'] ?? null),
-        ),
-    ));
-    $container->set(SiteMediaUsages::class, static fn (Container $c): SiteMediaUsages => new SiteMediaUsages(
-        $c->get(PDO::class),
-    ));
+    // --- Médiathèque, portée par le cœur ; les extensions la complètent ----
+    MediaServices::register($container, $rootPath);
     $container->set(SiteMediaPanels::class, static fn (Container $c): SiteMediaPanels => new SiteMediaPanels(
         $c->get(SettingRepository::class),
         $c->get(PageAdminRepository::class),
@@ -595,6 +459,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
             return $items;
         },
+        static fn (): array => $c->get(Hooks::class)->adminAssets(),
     ));
 
     // --- Paiement ---------------------------------------------------------
@@ -684,42 +549,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     // --- Controleurs ------------------------------------------------------
 
-    $container->set(GalleryController::class, static fn (Container $c): GalleryController => new GalleryController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
-        $c->get(ArtworkRepository::class),
-        $c->get(MediaRepository::class),
-        $c->get(UrlGenerator::class),
-        $c->get(StructuredData::class),
-        $c->get(SettingRepository::class),
-    ));
-
-    $container->set(CategoryController::class, static fn (Container $c): CategoryController => new CategoryController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
-        $c->get(CategoryRepository::class),
-        $c->get(SeriesRepository::class),
-        $c->get(ArtworkRepository::class),
-        $c->get(MediaRepository::class),
-        $c->get(UrlGenerator::class),
-        $c->get(StructuredData::class),
-        $c->get(GalleryLayouts::class),
-    ));
-
-    $container->set(ArtworkController::class, static fn (Container $c): ArtworkController => new ArtworkController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
-        $c->get(ArtworkRepository::class),
-        $c->get(CategoryRepository::class),
-        $c->get(MediaRepository::class),
-        $c->get(UrlGenerator::class),
-        $c->get(PreviewToken::class),
-        $c->get(ProductRepository::class),
-        $c->get(StructuredData::class),
-        $c->get(GalleryLayouts::class),
-        $c->get(Hooks::class)->isBooted('boutique'),
-    ));
-
     // --- Controleurs d'administration --------------------------------------
 
     $container->set(AuthController::class, static fn (Container $c): AuthController => new AuthController(
@@ -757,36 +586,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $config,
     ));
 
-    $container->set(
-        AdminArtworkController::class,
-        static fn (Container $c): AdminArtworkController => new AdminArtworkController(
-            $c->get(AdminChrome::class),
-            $c->get(ArtworkAdminRepository::class),
-            $c->get(CategoryAdminRepository::class),
-            $c->get(SeriesAdminRepository::class),
-            $c->get(TranslationInput::class),
-            $c->get(PreviewToken::class),
-            $c->get(UrlGenerator::class),
-            $c->get(SlugHistory::class),
-            $c->get(CoverUpload::class),
-            $c->get(SettingRepository::class),
-            $c->get(SettingsAdminRepository::class),
-            $c->get(ProductAdminRepository::class),
-        ),
-    );
-
-    $container->set(
-        AdminCategoryController::class,
-        static fn (Container $c): AdminCategoryController => new AdminCategoryController(
-            $c->get(AdminChrome::class),
-            $c->get(CategoryAdminRepository::class),
-            $c->get(SeriesAdminRepository::class),
-            $c->get(TranslationInput::class),
-            $c->get(SlugHistory::class),
-            $c->get(CoverUpload::class),
-        ),
-    );
-
     $container->set(DeliveryController::class, static fn (Container $c): DeliveryController => new DeliveryController(
         $c->get(AdminChrome::class),
         $c->get(SettingRepository::class),
@@ -796,15 +595,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         new ShippingAdminRepository($c->get(PDO::class)),
     ));
 
-    $container->set(LayoutController::class, static fn (Container $c): LayoutController => new LayoutController(
-        $c->get(AdminChrome::class),
-        $c->get(SettingRepository::class),
-        $c->get(SettingsAdminRepository::class),
-        $c->get(ContentBlockRepository::class),
-        $c->get(BlockPlacement::class),
-        $c->get(BlockRegistry::class),
-    ));
-
     $container->set(AppearanceController::class, static fn (Container $c): AppearanceController => new AppearanceController(
         $c->get(AdminChrome::class),
         $c->get(SettingRepository::class),
@@ -812,16 +602,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(HomeSectionForm::class),
         $c->get(LinkDirectory::class),
         $c->get(MediaStore::class),
-    ));
-
-    $container->set(MediaController::class, static fn (Container $c): MediaController => new MediaController(
-        $c->get(AdminChrome::class),
-        $c->get(MediaAdminRepository::class),
-        $c->get(MediaStore::class),
-        $c->get(Validator::class),
-        $c->get(UrlGenerator::class),
-        new MediaUsages($c->get(SiteMediaUsages::class), $c->get(EditorialMediaUsages::class)),
-        $c->get(SiteMediaPanels::class),
     ));
 
     $container->set(CheckoutController::class, static fn (Container $c): CheckoutController => new CheckoutController(
@@ -981,7 +761,8 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     $container->set(DashboardController::class, static fn (Container $c): DashboardController => new DashboardController(
         $c->get(AdminChrome::class),
-        $c->get(DashboardRepository::class),
+        // Les tables du catalogue existent ici même si l'extension est désactivée.
+        new GalleryFigures($c->get(PDO::class)),
         $c->get(AuditLogRepository::class),
     ));
 
@@ -989,11 +770,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     $container->set(LegacyController::class, static fn (Container $c): LegacyController => new LegacyController(
         $c->get(PageAdminRepository::class),
-    ));
-    $container->set(GalleryPageController::class, static fn (Container $c): GalleryPageController => new GalleryPageController(
-        $c->get(AdminChrome::class),
-        $c->get(SettingRepository::class),
-        $c->get(SettingsAdminRepository::class),
     ));
     $container->set(PrintSettingsController::class, static fn (Container $c): PrintSettingsController => new PrintSettingsController(
         $c->get(AdminChrome::class),

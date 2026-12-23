@@ -64,7 +64,8 @@ $langues = ['fr' => 'Français', 'en' => 'English'];
 
                     <?php if ($section === 'triptyque') : ?>
                         <?php for ($i = 1; $i <= HomeSectionForm::CELLS; $i++) : ?>
-                        <?php $titre = 'cellule' . $i . '_titre_' . $langue; $texte = 'cellule' . $i . '_texte_' . $langue; ?>
+                        <?php $titre = 'cellule' . $i . '_titre_' . $langue;
+$texte = 'cellule' . $i . '_texte_' . $langue; ?>
                     <p class="champ">
                         <label for="<?= attr($titre) ?>">Volet <?= e((string) $i) ?> — titre</label>
                         <input type="text" id="<?= attr($titre) ?>" name="<?= attr($titre) ?>" maxlength="300"

@@ -255,16 +255,18 @@ final class EditorialServices
     {
         $coeur = dirname(__DIR__, 2);
 
-        // Libellés du cœur, que le site complète ou remplace clef par clef. Une
+        // Libellés du cœur, puis des extensions, que le site complète ou remplace clef par clef. Une
         // clef manquante lève hors production, se journalise en production.
         $c->set(Translator::class, static function (Container $c) use ($config, $sitePath, $coeur): Translator {
+            $extensions = Resolve::get($c, Hooks::class)->langDirectories();
             $catalogues = [];
             foreach (\APress\Core\I18n\Locale::cases() as $langue) {
                 $fichier = $sitePath . '/resources/lang/' . $langue->value . '.php';
-                $catalogues[$langue->value] = [
-                    ...require $coeur . '/lang/' . $langue->value . '.php',
-                    ...(is_file($fichier) ? require $fichier : []),
-                ];
+                $catalogue = require $coeur . '/lang/' . $langue->value . '.php';
+                foreach ([...array_map(static fn (string $d): string => $d . '/' . $langue->value . '.php', $extensions), $fichier] as $ajout) {
+                    $catalogue = is_file($ajout) ? [...$catalogue, ...require $ajout] : $catalogue;
+                }
+                $catalogues[$langue->value] = $catalogue;
             }
 
             return new Translator($catalogues, !$config->isProduction(), Resolve::get($c, LoggerInterface::class));
@@ -282,9 +284,9 @@ final class EditorialServices
         $c->set(View::class, static function (Container $c) use ($sitePath, $repli, $coeur): View {
             $view = new View(
                 new TemplatePaths([
-                    ...Resolve::get($c, Hooks::class)->templateDirectories(),
                     $sitePath . '/templates',
                     ...($repli === '' ? [] : [$sitePath . '/themes/front/' . $repli . '/templates']),
+                    ...Resolve::get($c, Hooks::class)->templateDirectories(),
                     $coeur . '/templates',
                 ]),
                 Resolve::get($c, UrlGenerator::class),
@@ -295,6 +297,7 @@ final class EditorialServices
             $view->share('site', static fn (): SiteIdentity => Resolve::get($c, SiteIdentityProvider::class)->get());
             $view->share('blockTypes', static fn (): BlockRegistry => Resolve::get($c, BlockRegistry::class));
             $view->share('homeBlocks', static fn (): HomeBlocks => Resolve::get($c, HomeBlocks::class));
+            $view->share('feuillesExtensions', static fn (): array => Resolve::get($c, Hooks::class)->publicStyles());
             foreach (Resolve::get($c, Hooks::class)->sharedData() as $nom => $valeur) {
                 $view->share($nom, static fn (): mixed => $valeur($c));
             }

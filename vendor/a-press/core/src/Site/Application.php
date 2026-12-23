@@ -21,14 +21,12 @@ use APress\Core\Content\ContentApi;
 use APress\Core\Content\ContentModel;
 use APress\Core\Content\EntryValidator;
 use APress\Core\Content\PreviewToken;
-use APress\Core\CoreMigrations;
 use APress\Core\Csrf;
 use APress\Core\Database;
 use APress\Core\Env;
 use APress\Core\ErrorResponder;
 use APress\Core\Extension\ExtensionManager;
 use APress\Core\Extension\Hooks;
-use APress\Core\Extension\Manifest;
 use APress\Core\FileLogger;
 use APress\Core\Http\Controller\AuthController;
 use APress\Core\Http\Controller\ContentApiController;
@@ -37,26 +35,15 @@ use APress\Core\Content\NullPublishNotifier;
 use APress\Core\Content\PublishNotifier;
 use APress\Core\Content\WebhookPublishNotifier;
 use APress\Core\Http\Controller\DashboardController;
-use APress\Core\Http\Controller\MediaController;
 use APress\Core\I18n\UrlGenerator;
 use APress\Core\Kernel;
 use APress\Core\LoggerInterface;
-use APress\Core\Migrator;
 use APress\Core\PhpSession;
 use APress\Core\Mail\Mailer;
 use APress\Core\Mail\MailerFactory;
-use APress\Core\Media\ImageProcessor;
-use APress\Core\Media\MediaPanels;
-use APress\Core\Media\MediaStore;
-use APress\Core\Media\MediaUsages;
-use APress\Core\Media\NoMediaPanels;
-use APress\Core\Media\UploadValidator;
 use APress\Core\RandomInterface;
 use APress\Core\Repository\AuditLogRepository;
-use APress\Core\Repository\MediaAdminRepository;
-use APress\Core\Repository\EditorialMediaUsages;
 use APress\Core\Repository\PdoEntryRepository;
-use APress\Core\Repository\PdoExtensionStateStore;
 use APress\Core\Repository\RateLimitRepository;
 use APress\Core\Repository\UserRepository;
 use APress\Core\Router;
@@ -68,9 +55,9 @@ use APress\Core\Theme\TemplatePaths;
 use APress\Core\Ui\AdminPages;
 use APress\Core\Ui\AdminShell;
 use APress\Core\Ui\AdminView;
+use APress\Core\Ui\DashboardPanel;
 use APress\Core\Ui\EditorPanels;
 use APress\Core\Ui\UrlBuilder;
-use APress\Core\Validator;
 use PDO;
 
 /**
@@ -160,21 +147,7 @@ final class Application
                 : new WebhookPublishNotifier($url, $env->get('APRESS_BUILD_TOKEN'), self::get($c, LoggerInterface::class));
         });
 
-        // --- Médiathèque ----------------------------------------------------------
-        // Demande les tables du jeu « core-socle » (CoreMigrations::socleMigrator).
-        $c->set(MediaAdminRepository::class, static fn (Container $c): MediaAdminRepository => new MediaAdminRepository(self::get($c, PDO::class)));
-        $c->set(MediaStore::class, static fn (Container $c): MediaStore => new MediaStore(
-            new UploadValidator(),
-            new ImageProcessor(),
-            self::get($c, MediaAdminRepository::class),
-            self::get($c, RandomInterface::class),
-            self::get($c, ClockInterface::class),
-            $sitePath . '/storage/uploads',
-            $sitePath . '/public/media',
-        ));
-        $c->set(MediaUsages::class, static fn (Container $c): MediaUsages
-            => new MediaUsages(self::get($c, EditorialMediaUsages::class)));
-        $c->set(MediaPanels::class, static fn (): MediaPanels => new NoMediaPanels());
+        MediaServices::register($c, $sitePath);
         $c->set(UrlGenerator::class, static fn (Container $c): UrlGenerator
             => new UrlGenerator(self::get($c, Router::class), $config, $config->basePath, $sitePath . '/public'));
 
@@ -183,27 +156,13 @@ final class Application
             => MailerFactory::fromEnv($env, self::get($c, ClockInterface::class), self::get($c, RandomInterface::class)));
 
         // --- Extensions -----------------------------------------------------------
-        $c->set(ExtensionManager::class, static fn (Container $c): ExtensionManager => new ExtensionManager(
-            $sitePath . '/extensions',
-            new PdoExtensionStateStore(self::get($c, PDO::class)),
-            static function (Manifest $manifest) use ($c): void {
-                (new Migrator(self::get($c, PDO::class), $manifest->migrationsDirectory(), self::get($c, ClockInterface::class), $manifest->name))->migrate();
-            },
-            CoreMigrations::VERSION,
+        $c->set(ExtensionManager::class, static fn (Container $c): ExtensionManager => ExtensionServices::manager(
+            self::get($c, PDO::class),
+            ExtensionServices::directories($sitePath),
             self::get($c, ClockInterface::class),
             self::get($c, LoggerInterface::class),
         ));
-        $c->set(Hooks::class, static function (Container $c): Hooks {
-            $hooks = new Hooks();
-            self::get($c, ExtensionManager::class)->boot($hooks);
-            foreach ($hooks->services() as $id => $factory) {
-                if (!$c->has($id)) {
-                    $c->set($id, $factory);
-                }
-            }
-
-            return $hooks;
-        });
+        $c->set(Hooks::class, static fn (Container $c): Hooks => ExtensionServices::boot($c, new Hooks()));
 
         // --- Interface d'administration ----------------------------------------------
         $c->set(UrlBuilder::class, static fn (): UrlBuilder => new UrlBuilder($config->basePath, $sitePath . '/public'));
@@ -244,7 +203,7 @@ final class Application
             new BackupCodes($pepper),
         ));
         $c->set(DashboardController::class, static fn (Container $c): DashboardController
-            => new DashboardController(self::get($c, AdminShell::class), self::get($c, ContentModel::class), self::get($c, PdoEntryRepository::class)));
+            => new DashboardController(self::get($c, AdminShell::class), self::get($c, ContentModel::class), self::get($c, PdoEntryRepository::class), new Contributions($c, DashboardPanel::class)));
         $c->set(ContentController::class, static fn (Container $c): ContentController => new ContentController(
             self::get($c, AdminShell::class),
             self::get($c, ContentModel::class),
@@ -254,15 +213,6 @@ final class Application
             $env->getOptional('APRESS_PREVIEW_URL', '') ?? '',
             self::get($c, PublishNotifier::class),
             new EditorPanels(self::get($c, Hooks::class), $c, self::get($c, LoggerInterface::class)),
-        ));
-        $c->set(MediaController::class, static fn (Container $c): MediaController => new MediaController(
-            self::get($c, AdminShell::class),
-            self::get($c, MediaAdminRepository::class),
-            self::get($c, MediaStore::class),
-            new Validator(),
-            self::get($c, UrlGenerator::class),
-            self::get($c, MediaUsages::class),
-            self::get($c, MediaPanels::class),
         ));
         $c->set(ContentApiController::class, static fn (Container $c): ContentApiController
             => new ContentApiController(self::get($c, ContentApi::class), self::get($c, PreviewToken::class)));

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Domain\Catalog\ArtworkStatus;
-use App\Domain\Catalog\StockMode;
+use APress\Galerie\Domain\ArtworkStatus;
+use APress\Galerie\Domain\StockMode;
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
 use App\Domain\Order\VatCategory;

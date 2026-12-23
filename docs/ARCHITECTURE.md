@@ -48,17 +48,17 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │
 ├── src/
 │   ├── CLAUDE.md
-│   │                             # Noyau, vues, éditorial, menus, contact, SEO : cœur A-Press (0.24)
+│   │                             # Noyau, vues, éditorial, menus, contact, SEO : cœur A-Press (0.25)
+│   │                             # Galeries, séries, œuvres : extension vendor/a-press/galerie
 │   ├── Domain/                   # PUR. Aucune I/O. 100 % testable en unitaire.
 │   │   │                         # Money, Locale, Slug, Translations : cœur A-Press (0.23)
-│   │   ├── Catalog/              # Artwork, Category, Series, ArtworkStatus
+│   │   ├── Catalog/              # PrintSettings ; œuvres et galeries : a-press/galerie
 │   │   ├── Shop/                 # Cart, CartLine, LineKind, PricingPolicy, StockPolicy
 │   │   ├── Order/                # Order, OrderLine, OrderStatus (machine à états), OrderReference
 │   │   ├── Shipping/             # ShippingZone, ShippingCalculator, WeightBracket
-│   │   └── Editorial/            # GalleryPage, ContentTemplate, TermsPdf, Theme ; pages et actus : cœur
+│   │   └── Editorial/            # TermsPdf ; pages et actus : cœur
 │   │
 │   ├── Repository/               # SEULE couche autorisée à écrire du SQL
-│   │   ├── ArtworkRepository.php  CategoryRepository.php  SeriesRepository.php
 │   │   ├── ProductRepository.php  VariantRepository.php
 │   │   ├── CartRepository.php     OrderRepository.php
 │   │   ├── UserRepository.php     # réglages, redirections, médias : cœur A-Press
@@ -67,10 +67,8 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   └── Contract/             # interfaces, pour doubler en test
 │   │
 │   ├── Http/
-│   │   ├── Controller/Front/     # CategoryController, ArtworkController,
-│   │   │                         # CartController, CheckoutController, StripeWebhookController
-│   │   └── Controller/Admin/     # AuthController, DashboardController, CategoryController,
-│   │                             # ArtworkController, ProductController,
+│   │   ├── Controller/Front/     # CartController, CheckoutController, StripeWebhookController
+│   │   └── Controller/Admin/     # AuthController, DashboardController, ProductController,
 │   │                             # OrderController, SettingController
 │   │
 │   ├── Service/                  # I/O, chacun derrière une interface
@@ -78,7 +76,7 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   ├── Mail/                 # textes des e-mails ; l'envoi (EmailSender) est dans le cœur A-Press
 │   │   ├── Media/                # ce que le site branche sur la médiathèque du cœur (SiteMediaPanels)
 │   │   │                         # Traitement d'images, anti-spam, adresses : cœur A-Press (0.23)
-│   │   └── Site/                 # SiteHooks : ce que le site déclare au cœur (galeries, boutique)
+│   │   └── Site/                 # SiteHooks : ce que le site déclare au cœur ; ShopSeller : vente des œuvres
 │
 ├── templates/
 │   ├── layouts/{admin.php,email.php}

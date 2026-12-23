@@ -88,6 +88,43 @@ final class BoutiqueDesactiveeTest extends AdminTestCase
         $this->assertMatchesRegularExpression('#Boutique.*admin/oeuvres.*admin/commandes#s', $tableau->body);
     }
 
+    public function test_desactivee_la_fiche_garde_son_prix_et_son_statut(): void
+    {
+        $this->desactiverBoutique();
+
+        $oeuvre = $this->requete('GET', self::OEUVRE);
+
+        $this->assertStringContainsString('450', $oeuvre->body);
+        $this->assertStringContainsString('Disponible', $oeuvre->body);
+    }
+
+    public function test_le_formulaire_d_une_oeuvre_ne_parle_de_vente_qu_avec_la_boutique(): void
+    {
+        $this->seConnecter('admin@example.test');
+        $fiche = '/cedric-taldu/admin/oeuvres/' . (int) $this->pdo->query('SELECT MAX(id) FROM artworks')?->fetchColumn();
+
+        $avec = $this->requete('GET', $fiche)->body;
+        $this->desactiverBoutique();
+        $sans = $this->requete('GET', $fiche)->body;
+
+        foreach (['name="tva"', 'name="poids"', 'name="port_sur_devis"', 'name="tirages_sans_retractation"', '/admin/impression'] as $champ) {
+            $this->assertStringContainsString($champ, $avec);
+            $this->assertStringNotContainsString($champ, $sans);
+        }
+    }
+
+    public function test_sans_galerie_ni_boutique_le_site_et_le_back_office_repondent_encore(): void
+    {
+        $this->pdo->exec("UPDATE core_extensions SET active = 0 WHERE name IN ('boutique', 'galerie')");
+        $this->seConnecter('admin@example.test');
+
+        foreach (['/fr/', '/fr/contact', '/fr/actus', '/admin', '/admin/pages', '/admin/medias', '/admin/apparence', '/admin/menu'] as $chemin) {
+            $this->assertSame(200, $this->requete('GET', '/cedric-taldu' . $chemin)->status, $chemin);
+        }
+        $this->assertSame(404, $this->requete('GET', self::OEUVRE)->status);
+        $this->assertSame(404, $this->requete('GET', '/cedric-taldu/fr/panier')->status);
+    }
+
     private function desactiverBoutique(): void
     {
         $this->pdo->exec("UPDATE core_extensions SET active = 0 WHERE name = 'boutique'");

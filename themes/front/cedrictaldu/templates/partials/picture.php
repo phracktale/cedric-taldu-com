@@ -72,7 +72,7 @@ $texteAlternatif = static function (Media $media) use ($locale, $etiquette): str
   <picture>
     <?php if ($pointsDeRupture !== null || $vignette !== null) : ?>
         <?php $sourcesExactes = $vignette !== null
-            ? App\Domain\Catalog\ThumbnailLayout::sources($media->width, $media->height, $vignette, $zoomVignettes)
+            ? APress\Galerie\Domain\ThumbnailLayout::sources($media->width, $media->height, $vignette, $zoomVignettes)
             : APress\Core\Media\ImageBreakpoints::sources($media, $pointsDeRupture ?? []); ?>
       <?php foreach ($sourcesExactes as $source) : ?>
         <?php foreach ($types as $format => $type) : ?>

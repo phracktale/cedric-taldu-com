@@ -121,6 +121,9 @@ final class BackOfficeWordPressTest extends TestCase
         );
 
         $this->assertContains('cadre.css', $fichiers);
+        foreach (glob(self::racine() . '/vendor/a-press/galerie/assets/*') ?: [] as $fichier) {
+            $this->assertFileEquals($fichier, self::racine() . '/public/assets/apress/galerie/' . basename($fichier));
+        }
 
         foreach ($fichiers as $fichier) {
             $publie = self::racine() . '/public/assets/apress/' . $fichier;

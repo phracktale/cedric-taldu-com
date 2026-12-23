@@ -46,8 +46,8 @@ final class MediasTest extends AdminTestCase
         $this->withService(
             MediaStore::class,
             fn (Container $c): MediaStore => new MediaStore(
-                $c->get(UploadValidator::class),
-                $c->get(ImageProcessor::class),
+                new UploadValidator(),
+                new ImageProcessor(),
                 $c->get(MediaAdminRepository::class),
                 $c->get(RandomInterface::class),
                 $c->get(ClockInterface::class),

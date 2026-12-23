@@ -12,11 +12,7 @@ declare(strict_types=1);
 
 return [
     // Navigation and chrome
-    'nav.gallery' => 'Gallery',
-    'nav.gallery_open' => 'Show the galleries',
     'gallery.intro' => 'The works, gathered by technique and by line of research.',
-    'gallery.all_works' => 'View all works',
-    'gallery.all_works_title' => 'All works',
     'nav.cart' => 'Cart',
 
     // Footer
@@ -98,32 +94,22 @@ return [
 
     // Home
     'home.hero_cta' => 'View the works',
-    'home.showcase_label' => 'Featured works',
-    'home.galleries_eyebrow' => 'Galleries',
     'home.galleries_title' => 'The work, by medium',
-    'home.gallery_link' => 'View :name',
     'home.studio_portrait' => 'Studio portrait',
     'home.studio_cta' => 'Path and approach',
-    'home.shop_cta' => 'See available works',
     'home.triptych_cta' => 'Read the booklet',
     'home.news_eyebrow' => 'News',
     'home.news_title' => 'Exhibitions and work in progress',
 
     // Artwork page
-    'artwork.zoom' => 'Click to enlarge',
     'artwork.acquire' => 'Acquire this work',
-    'artwork.ask_question' => 'Ask a question',
     'artwork.prints' => 'Prints',
     'artwork.editions_remaining' => ':count remaining',
     'artwork.add_to_cart' => 'Add to cart',
-    'artwork.related' => 'From the same series',
     'artwork.oversized' => 'Oversized — delivery arranged by appointment, by phone or video call.',
     'artwork.available_in_shop' => 'Available in the shop',
-    'artwork.original_available' => 'Original available',
-    'artwork.original_heading' => 'Original artwork — unique piece',
     'artwork.acquire_original' => 'Acquire the original',
     // Copies sold in quantity (2026-10-27).
-    'artwork.copies_heading' => 'For sale',
     'artwork.add_to_cart' => 'Add to cart',
     'artwork.prints_heading' => 'Prints of this work',
     'artwork.fine_art_heading' => 'Fine art print',
@@ -133,11 +119,6 @@ return [
     'artwork.limited_desc' => 'Numbered, signed and finished in ink by the artist.',
 
     // Category
-    'category.series' => 'Series',
-    'category.all' => 'All',
-    'category.works' => 'Works',
-    'category.pagination' => 'Pagination',
-    'category.empty' => 'No works to show yet.',
 
     // Contact
     'contact.about' => 'Your question is about:',

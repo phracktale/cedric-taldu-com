@@ -13,8 +13,8 @@
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Artwork;
-use App\Domain\Catalog\Category;
+use APress\Galerie\Domain\Artwork;
+use APress\Galerie\Domain\Category;
 use APress\Core\Media\Media;
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
@@ -31,9 +31,9 @@ $liees = $data['related'];
 /** @var array<int, Media> $medias */
 $medias = $data['medias'];
 /** @var list<App\Domain\Shop\Product> $products */
-$products = $data['products'];
+$products = is_array($data['products'] ?? null) ? $data['products'] : [];
 /** @var string $cartAddUrl */
-$cartAddUrl = $data['cartAddUrl'];
+$cartAddUrl = is_string($data['cartAddUrl'] ?? null) ? $data['cartAddUrl'] : '';
 /** @var string $csrfToken */
 $csrfToken = is_string($data['csrfToken'] ?? null) ? $data['csrfToken'] : '';
 

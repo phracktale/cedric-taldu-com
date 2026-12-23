@@ -89,7 +89,7 @@ DirectoryIndex index.php
     <FilesMatch "\.js$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
-    <FilesMatch "^(admin|analytics|app)\.js$">
+    <FilesMatch "^(admin|analytics|app|bureau)\.js$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 </IfModule>

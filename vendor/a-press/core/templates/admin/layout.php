@@ -23,6 +23,12 @@ $groupes = is_array($data['menu'] ?? null) ? $data['menu'] : [];
 
 $courant = static fn (string $c): bool => $chemin === $c || str_starts_with($chemin, $c . '/');
 
+// Scripts et feuilles des extensions (Hooks::addAdminAsset).
+/** @var list<string> $ressources */
+$ressources = is_array($data['ressources'] ?? null) ? $data['ressources'] : [];
+$feuilles = array_values(array_filter($ressources, static fn (string $f): bool => str_ends_with($f, '.css')));
+$scripts = array_values(array_filter($ressources, static fn (string $f): bool => str_ends_with($f, '.js')));
+
 $menu = [];
 foreach ($groupes as $groupe) {
     $entrees = [];
@@ -39,8 +45,9 @@ foreach ($groupes as $groupe) {
 ?>
 <?= $partial('admin/cadre', [
     'titre' => $data['titre'] ?? 'Administration',
-    'feuilles' => array_map($url->asset(...), ['admin.css', 'bureau.css', 'editeur.css', 'cadre.css']),
+    'feuilles' => array_map($url->asset(...), ['admin.css', 'bureau.css', ...$feuilles, 'editeur.css', 'cadre.css']),
     'script' => $url->asset('admin.js'),
+    'scripts' => array_map($url->asset(...), $scripts),
     'nonce' => $data['nonce'] ?? '',
     'base' => $data['basePath'] ?? '',
     'accueil' => ['url' => $url->admin(), 'libelle' => 'Administration', 'courant' => $chemin === '/admin'],

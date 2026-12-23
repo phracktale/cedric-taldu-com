@@ -6,9 +6,12 @@ namespace Tests\Integration;
 
 use APress\Core\CoreMigrations;
 use APress\Core\Exception\AdoptionRefused;
+use APress\Core\Extension\ExtensionManager;
 use APress\Core\Migrator;
+use APress\Core\Site\ExtensionServices;
 use PDO;
 use Tests\Support\Doubles\FrozenClock;
+use Tests\Support\Doubles\RecordingLogger;
 use Tests\Support\SchemaTestCase;
 
 /**
@@ -24,6 +27,12 @@ final class AdoptionDesTablesTest extends SchemaTestCase
         'users', 'user_backup_codes', 'audit_log', 'rate_limits', 'admin_password_resets',
         'settings', 'media', 'media_translations', 'redirects',
         'pages', 'page_translations', 'content_blocks', 'revisions', 'contact_messages',
+    ];
+
+    /** Tables de l'extension Galerie (spec 13, lot A3). */
+    private const GALERIE = [
+        'categories', 'category_translations', 'series', 'series_translations',
+        'artworks', 'artwork_translations', 'artwork_media',
     ];
 
     private const ADOPTEES = ['core-admin/0001_admin.sql', 'core-socle/0001_socle.sql', 'core-editorial/0001_editorial.sql'];
@@ -71,6 +80,36 @@ final class AdoptionDesTablesTest extends SchemaTestCase
         CoreMigrations::adoptShared($this->pdo, new FrozenClock());
     }
 
+    public function test_l_extension_galerie_adopte_les_tables_du_catalogue_sans_y_toucher(): void
+    {
+        $this->migrerLeSite();
+        CoreMigrations::adoptShared($this->pdo, new FrozenClock());
+        $site = $this->schema(self::GALERIE);
+
+        $this->assertContains('galerie', $this->extensions()->migrateActive());
+
+        $this->assertSame($site, $this->schema(self::GALERIE));
+        $this->assertSame([], preg_grep('/^apress_ref_/', $this->tables()));
+
+        // Sur une base neuve, l'extension construit ces mêmes tables.
+        $this->dropAllTables();
+        CoreMigrations::migrator($this->pdo, new FrozenClock())->migrate();
+        CoreMigrations::adoptShared($this->pdo, new FrozenClock());
+        $this->extensions()->activate('galerie');
+
+        $this->assertSame($site, $this->schema(self::GALERIE));
+    }
+
+    private function extensions(): ExtensionManager
+    {
+        return ExtensionServices::manager(
+            $this->pdo,
+            ExtensionServices::directories(dirname(__DIR__, 2)),
+            new FrozenClock(),
+            new RecordingLogger(),
+        );
+    }
+
     private function migrerLeSite(): void
     {
         CoreMigrations::migrator($this->pdo, new FrozenClock())->migrate();
@@ -78,12 +117,13 @@ final class AdoptionDesTablesTest extends SchemaTestCase
     }
 
     /**
+     * @param  list<string> $tables
      * @return array<string, string> table => SHOW CREATE TABLE sans compteur
      */
-    private function schema(): array
+    private function schema(array $tables = self::TABLES): array
     {
         $schema = [];
-        foreach (self::TABLES as $table) {
+        foreach ($tables as $table) {
             $ligne = $this->pdo->query('SHOW CREATE TABLE `' . $table . '`')?->fetch(PDO::FETCH_NUM);
             $this->assertIsArray($ligne, "Table $table absente.");
             $schema[$table] = (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $ligne[1]);

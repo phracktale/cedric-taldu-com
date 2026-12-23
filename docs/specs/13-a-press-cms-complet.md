@@ -214,6 +214,23 @@ affiche un prix et une disponibilité, sans savoir les vendre.
 
 **Fait quand** : la galerie fonctionne avec la boutique désactivée.
 
+**Livré le 2026-12-23** (cœur 0.25.0, `a-press/galerie` 1.0.0), avec sept précisions :
+
+- **Preuve.** `GalerieTest` (A-Press) installe l'extension comme un paquet Composer sur un
+  site neuf, l'active, saisit une galerie et une œuvre puis génère le site, sous un préfixe
+  et à la racine, sans boutique ni thème.
+- **Vente.** La galerie définit le contrat `ArtworkSeller` ; la boutique le remplit
+  (`ShopSeller`). Désactivée, la fiche garde prix et statut, et le formulaire ne demande
+  plus ni TVA, ni poids, ni port : les valeurs enregistrées sont conservées.
+- **Dépendance.** La boutique demande la galerie. L'administration refuse de désactiver la
+  galerie tant que la boutique est active.
+- **Tables.** Aucune n'est renommée ni déplacée. L'extension adopte celles du site ; la
+  migration `0040` la déclare active. Les colonnes de vente restent dans `artworks`.
+- **Menu.** Inchangé avec la boutique. Sans elle, la rubrique s'appelle « Galerie ».
+- **Thème.** Les gabarits identiques au thème neutre ont rejoint l'extension ; le thème
+  `cedrictaldu` garde ce qui lui est propre (vignette, bloc d'achat, visuel).
+- **Reste au site** : l'écran Apparence et le tableau de bord, jusqu'au lot A6.
+
 ### Lot A4 — Extension Boutique, Prodigi détaché
 `feature/extension-boutique`
 

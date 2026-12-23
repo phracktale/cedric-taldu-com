@@ -22,9 +22,10 @@ final class Lang
 
         $catalogues = [];
         foreach (['fr', 'en'] as $langue) {
-            // Comme EditorialServices : les libellés du cœur, puis ceux du site.
+            // Comme EditorialServices : les libellés du cœur, des extensions, puis du site.
             $catalogues[$langue] = [
                 ...require $root . '/vendor/a-press/core/lang/' . $langue . '.php',
+                ...require $root . '/vendor/a-press/galerie/lang/' . $langue . '.php',
                 ...require $root . '/resources/lang/' . $langue . '.php',
             ];
         }

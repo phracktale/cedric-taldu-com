@@ -14,11 +14,7 @@ declare(strict_types=1);
 
 return [
     // Navigation et ossature
-    'nav.gallery' => 'Galerie',
-    'nav.gallery_open' => 'Afficher les galeries',
     'gallery.intro' => 'Les œuvres, rassemblées par technique et par recherche.',
-    'gallery.all_works' => 'Voir toutes les œuvres',
-    'gallery.all_works_title' => 'Toutes les œuvres',
     'nav.cart' => 'Panier',
 
     // Pied de page
@@ -100,32 +96,22 @@ return [
 
     // Accueil
     'home.hero_cta' => 'Voir les œuvres',
-    'home.showcase_label' => 'Œuvres en vitrine',
-    'home.galleries_eyebrow' => 'Galeries',
     'home.galleries_title' => 'Le travail, par technique',
-    'home.gallery_link' => 'Voir :name',
     'home.studio_portrait' => 'Portrait d’atelier',
     'home.studio_cta' => 'Parcours et démarche',
-    'home.shop_cta' => 'Voir les œuvres disponibles',
     'home.triptych_cta' => 'Lire le livret',
     'home.news_eyebrow' => 'Actualités',
     'home.news_title' => 'Expositions et travail en cours',
 
     // Fiche œuvre
-    'artwork.zoom' => 'Cliquer pour agrandir',
     'artwork.acquire' => 'Acquérir cette œuvre',
-    'artwork.ask_question' => 'Poser une question',
     'artwork.prints' => 'Reproductions',
     'artwork.editions_remaining' => ':count exemplaire(s) restant(s)',
     'artwork.add_to_cart' => 'Ajouter au panier',
-    'artwork.related' => 'De la même série',
     'artwork.oversized' => 'Hors gabarit — livraison organisée sur rendez-vous, par téléphone ou visio.',
     'artwork.available_in_shop' => 'Disponible en boutique',
-    'artwork.original_available' => 'Original disponible',
-    'artwork.original_heading' => 'Œuvre originale — pièce unique',
     'artwork.acquire_original' => 'Acquérir l’œuvre originale',
     // Exemplaires vendus en quantité (2026-10-27).
-    'artwork.copies_heading' => 'En vente',
     'artwork.add_to_cart' => 'Ajouter au panier',
     'artwork.prints_heading' => 'Tirages de cette œuvre',
     'artwork.fine_art_heading' => 'Tirage Fine Art',
@@ -133,13 +119,6 @@ return [
     'artwork.prints_no_withdrawal' => 'Ces tirages sont imprimés à la demande pour vous par notre prestataire : ils ne bénéficient pas du droit de rétractation (article L221-28 du Code de la consommation).',
     'artwork.limited_heading' => 'Édition limitée rehaussée à la main',
     'artwork.limited_desc' => 'Numérotée, signée et reprise à l’encre par l’artiste.',
-
-    // Rubrique
-    'category.series' => 'Séries',
-    'category.all' => 'Toutes',
-    'category.works' => 'Œuvres',
-    'category.pagination' => 'Pagination',
-    'category.empty' => 'Aucune œuvre à afficher pour l’instant.',
 
     // Contact
     'contact.about' => 'Votre question concerne l’œuvre :',

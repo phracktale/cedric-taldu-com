@@ -21,7 +21,10 @@ use APress\Core\CoreMigrations;
 use APress\Core\Env;
 use APress\Core\Exception\AdoptionRefused;
 use APress\Core\Exception\MigrationFailed;
+use APress\Core\LoggerInterface;
+use APress\Core\LogLevel;
 use APress\Core\Migrator;
+use APress\Core\Site\ExtensionServices;
 use APress\Core\SystemClock;
 
 $root = dirname(__DIR__);
@@ -69,6 +72,18 @@ try {
     // possède déjà, elles sont adoptées sans être touchées (spec 13 §4.2).
     $shared = CoreMigrations::adoptShared($pdo, new SystemClock());
     $applied = [...$applied, ...$shared['applied']];
+    // Enfin celles des extensions actives, dépendances d'abord.
+    $clock = new SystemClock();
+    // Une extension ignorée se dit ici, pas dans le journal du site.
+    $journal = new class implements LoggerInterface {
+        public function log(LogLevel $level, string $message, array $context = []): string
+        {
+            fwrite(STDERR, $message . ' ' . json_encode($context, JSON_UNESCAPED_UNICODE) . PHP_EOL);
+
+            return '';
+        }
+    };
+    $extensions = ExtensionServices::manager($pdo, ExtensionServices::directories($root), $clock, $journal)->migrateActive();
 } catch (AdoptionRefused $exception) {
     fwrite(STDERR, $exception->getMessage() . PHP_EOL);
 
@@ -83,6 +98,8 @@ try {
 foreach ($shared['adopted'] as $filename) {
     fwrite(STDOUT, '  adoptée : ' . $filename . ' (tables déjà en place, vérifiées)' . PHP_EOL);
 }
+
+fwrite(STDOUT, '  extensions à jour : ' . ($extensions === [] ? 'aucune' : implode(', ', $extensions)) . PHP_EOL);
 
 if ($applied === []) {
     fwrite(STDOUT, 'Aucune migration en attente.' . PHP_EOL);
