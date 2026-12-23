@@ -32,13 +32,21 @@ $siteNom = $site->name !== '' ? $site->name : 'Mon site';
 
 /** @var list<array{chemin: string, libelle: string, groupe?: string}> $menuExtensions */
 $menuExtensions = is_array($data['menuExtensions'] ?? null) ? $data['menuExtensions'] : [];
+// Scripts et feuilles des extensions, sous assets/apress/<extension>/.
+/** @var list<string> $ressources */
+$ressources = is_array($data['ressources'] ?? null) ? $data['ressources'] : [];
+$fichiers = static fn (string $type): array => array_map(
+    static fn (string $fichier): string => $url->asset('apress/' . $fichier),
+    array_values(array_filter($ressources, static fn (string $fichier): bool => str_ends_with($fichier, $type))),
+);
 ?>
 <?= $partial('admin/cadre', [
     'titre' => is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration',
     'siteNom' => $siteNom,
     // Le cadre en dernier : ses règles ont le dernier mot sur l'habillage.
-    'feuilles' => [$url->asset('apress/bureau.css'), $url->asset('css/admin.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
-    'script' => $url->asset('js/admin.js'),
+    'feuilles' => [$url->asset('apress/bureau.css'), $url->asset('css/admin.css'), ...$fichiers('.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
+    'script' => $url->asset('apress/bureau.js'),
+    'scripts' => $fichiers('.js'),
     'nonce' => $data['nonce'] ?? '',
     'base' => $base,
     'classe' => 'admin',

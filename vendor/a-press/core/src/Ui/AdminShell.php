@@ -78,6 +78,7 @@ final class AdminShell implements AdminPages
             'generation' => $user === null ? null : $this->generation?->load(),
             'isProduction' => $this->config->isProduction(),
             'env' => $this->config->env,
+            'ressources' => $this->hooks->adminAssets(),
             ...$data,
         ], 'admin/layout');
 
@@ -123,8 +124,10 @@ final class AdminShell implements AdminPages
         }
 
         foreach ($this->hooks->adminMenu() as $item) {
-            $target = self::groupNamed($groups, $item->group) ?? '_extensions';
-            $groups[$target] ??= ['label' => 'Extensions', 'items' => []];
+            // Une rubrique nommée par l'extension se crée au besoin (« Galerie »).
+            $label = $item->group === 'extensions' ? 'Extensions' : $item->group;
+            $target = self::groupNamed($groups, $label) ?? '_' . $label;
+            $groups[$target] ??= ['label' => $label, 'items' => []];
             $groups[$target]['items'][] = ['chemin' => $this->routePath($item->routeName), 'libelle' => $item->label];
         }
 

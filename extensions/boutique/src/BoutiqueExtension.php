@@ -7,7 +7,13 @@ namespace APress\Boutique;
 use APress\Core\Extension\AdminMenuItem;
 use APress\Core\Extension\ExtensionInterface;
 use APress\Core\Extension\Hooks;
+use APress\Core\Front\PageContext;
+use APress\Core\Front\VisitorState;
 use APress\Core\Route;
+use APress\Galerie\Site\ArtworkSeller;
+use App\Service\Site\CartContext;
+use App\Service\Site\CartState;
+use App\Service\Site\ShopSeller;
 
 /**
  * Extension « boutique » (A-Press, lot 3).
@@ -32,6 +38,10 @@ final class BoutiqueExtension implements ExtensionInterface
         // Une vente change la disponibilité d'une œuvre : les pages statiques sont à refaire.
         $hooks->addPublicWrite('checkout.');
         $hooks->addPublicWrite('stripe.webhook');
+
+        $hooks->contribute(ArtworkSeller::class, ShopSeller::class);
+        $hooks->contribute(PageContext::class, CartContext::class);
+        $hooks->contribute(VisitorState::class, CartState::class);
 
         // Même ordre et mêmes libellés que l'ancien menu statique.
         $hooks->addAdminMenuItem(new AdminMenuItem('Facturation', 'admin.billing.edit', 'Boutique', 10));

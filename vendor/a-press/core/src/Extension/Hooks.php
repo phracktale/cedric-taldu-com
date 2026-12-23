@@ -13,8 +13,12 @@ use APress\Core\Editorial\HomeSection;
 use APress\Core\Front\PageContext;
 use APress\Core\Front\PublicPages;
 use APress\Core\Front\VisitorState;
+use APress\Core\Media\ImageWidths;
+use APress\Core\Media\MediaPanels;
+use APress\Core\Media\MediaUsageProvider;
 use APress\Core\Navigation\LinkTargets;
 use APress\Core\Route;
+use APress\Core\Ui\DashboardPanel;
 use LogicException;
 
 /**
@@ -26,7 +30,10 @@ use LogicException;
  */
 final class Hooks
 {
-    /** Contrats qu'un service d'extension peut remplir : voir contribute(). */
+    /**
+     * Contrats du cœur qu'un service d'extension peut remplir : voir contribute().
+     * Une extension peut en définir d'autres pour celles qui dépendent d'elle.
+     */
     public const CONTRACTS = [
         PublicPages::class,
         LinkTargets::class,
@@ -35,6 +42,10 @@ final class Hooks
         HomeBlockData::class,
         ContactSubjects::class,
         ContactListener::class,
+        MediaUsageProvider::class,
+        MediaPanels::class,
+        ImageWidths::class,
+        DashboardPanel::class,
     ];
 
     /** @var array<string, list<string>> contrat → ids de services */
@@ -75,6 +86,94 @@ final class Hooks
 
     /** @var list<BlockType> */
     private array $blockTypes = [];
+
+    /** @var list<string> */
+    private array $langDirectories = [];
+
+    /** @var list<string> */
+    private array $adminAssets = [];
+
+    /** @var list<string> */
+    private array $publicStyles = [];
+
+    /**
+     * Reprend tout ce que l'extension $name a déclaré. Fait en une fois, après
+     * un register() réussi : une extension en panne ne laisse rien derrière elle.
+     */
+    public function absorb(self $own, string $name): void
+    {
+        foreach ($own->services as $id => $factory) {
+            $this->addService($id, $factory);
+        }
+        foreach ($own->contributors as $contract => $ids) {
+            $this->contributors[$contract] = [...($this->contributors[$contract] ?? []), ...$ids];
+        }
+        $prefixed = static fn (string $file): string => $name . '/' . $file;
+        $this->routes = [...$this->routes, ...$own->routes];
+        $this->adminMenu = [...$this->adminMenu, ...$own->adminMenu];
+        $this->editorPanels = [...$this->editorPanels, ...$own->editorPanels];
+        $this->blockTypes = [...$this->blockTypes, ...$own->blockTypes];
+        $this->homeSections = [...$this->homeSections, ...$own->homeSections];
+        $this->publicWrites = [...$this->publicWrites, ...$own->publicWrites];
+        $this->templateDirectories = [...$this->templateDirectories, ...$own->templateDirectories];
+        $this->langDirectories = [...$this->langDirectories, ...$own->langDirectories];
+        $this->adminAssets = [...$this->adminAssets, ...array_map($prefixed, $own->adminAssets)];
+        $this->publicStyles = [...$this->publicStyles, ...array_map($prefixed, $own->publicStyles)];
+        $this->blockPresets = [...$this->blockPresets, ...$own->blockPresets];
+        $this->settingTitles = [...$this->settingTitles, ...$own->settingTitles];
+        $this->sharedData = [...$this->sharedData, ...$own->sharedData];
+    }
+
+    /**
+     * Dossier de libellés {fr,en}.php : ExtensionManager y inscrit le dossier
+     * lang/ de chaque extension démarrée. Le site garde le dernier mot.
+     */
+    public function addLangDirectory(string $directory): void
+    {
+        $this->langDirectories[] = $directory;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function langDirectories(): array
+    {
+        return $this->langDirectories;
+    }
+
+    /**
+     * Script (.js) ou feuille (.css) du dossier assets/ de l'extension, chargé
+     * sur tous les écrans d'administration. Publié par Assets::publish().
+     */
+    public function addAdminAsset(string $file): void
+    {
+        $this->adminAssets[] = $file;
+    }
+
+    /**
+     * @return list<string> chemins sous assets/apress/
+     */
+    public function adminAssets(): array
+    {
+        return $this->adminAssets;
+    }
+
+    /**
+     * Feuille du thème neutre pour les pages de l'extension. Un thème de site
+     * qui a sa propre mise en page ne la charge pas.
+     */
+    public function addPublicStyle(string $file): void
+    {
+        $this->publicStyles[] = $file;
+    }
+
+    /**
+     * @return list<string> chemins sous assets/apress/
+     */
+    public function publicStyles(): array
+    {
+        return $this->publicStyles;
+    }
 
     /**
      * Dossier de gabarits d'une extension. ExtensionManager y inscrit le
@@ -163,12 +262,13 @@ final class Hooks
      * Répond à une accroche du cœur (pages publiques, cibles de menu, contexte
      * des pages…) par un service, déclaré avec addService() ou connu du site.
      *
-     * @param string $contract l'une des interfaces de CONTRACTS
+     * @param string $contract l'une des interfaces de CONTRACTS, ou celle d'une
+     *                         extension dont le manifeste dépend
      */
     public function contribute(string $contract, string $serviceId): void
     {
-        if (!in_array($contract, self::CONTRACTS, true)) {
-            throw new LogicException(sprintf('« %s » n’est pas une accroche du cœur.', $contract));
+        if (!interface_exists($contract)) {
+            throw new LogicException(sprintf('« %s » n’est pas une accroche.', $contract));
         }
 
         $this->contributors[$contract][] = $serviceId;

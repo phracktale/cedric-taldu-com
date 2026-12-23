@@ -72,6 +72,10 @@ $site = ($data['site'] ?? null) instanceof APress\Core\Editorial\SiteIdentity
 <meta name="twitter:card" content="<?= attr($ogCard) ?>">
 <?= jsonLd(is_array($data['jsonLd'] ?? null) ? $data['jsonLd'] : null, $nonce) ?>
 <link rel="stylesheet" href="<?= attr($url->asset('apress/site.css')) ?>">
+<?php // Feuilles neutres des extensions (Hooks::addPublicStyle). ?>
+<?php foreach (is_array($data['feuillesExtensions'] ?? null) ? $data['feuillesExtensions'] : [] as $feuille) : ?>
+<link rel="stylesheet" href="<?= attr($url->asset('apress/' . $feuille)) ?>">
+<?php endforeach; ?>
 <?php // Thème choisi en back-office : valeurs validées (#rrggbb), servies sous nonce. ?>
 <?php if (is_string($data['themeCss'] ?? null) && $data['themeCss'] !== '') : ?>
 <style nonce="<?= attr($nonce) ?>"><?= e($data['themeCss']) ?></style>

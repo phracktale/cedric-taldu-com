@@ -1,0 +1,31 @@
+/* Pages de la galerie dans le thème neutre. Les colonnes des grilles viennent de
+   ThumbnailLayout : vignettes à largeur fixe, donc nettes. */
+
+.oeuvres, .liees-grid, .vitrine-grid { display: grid; gap: 2rem; align-items: start; }
+.oeuvre { display: block; max-width: 100%; text-decoration: none; }
+.oeuvre .cadre { padding: 1rem; border: 1px solid var(--filet); }
+.oeuvre:hover .legende strong { text-decoration: underline; }
+.legende { margin-top: .75rem; font-size: .95rem; color: var(--encre-70); }
+.legende strong { display: block; color: var(--encre); }
+.vide { color: var(--encre-70); }
+
+.page-head .intro { max-width: var(--mesure); }
+.page-head .fil { margin-bottom: 1.5rem; }
+.series, .pagination { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.5rem; }
+.series a[aria-current], .pagination .courante { font-weight: 700; }
+.gal-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-top: 1.5rem; }
+.gal-card { display: block; padding: 1.5rem; border: 1px solid var(--filet); text-decoration: none; }
+.gal-card .dessin { margin-bottom: 1rem; }
+.gal-card .lien { display: inline-block; margin-top: 1rem; text-decoration: underline; }
+
+.fiche { display: grid; gap: 2.5rem; }
+.fiche .texte { margin-block: 1.5rem; }
+.vue-detail { margin-top: .5rem; font-size: .9rem; color: var(--encre-70); }
+.achat-oeuvre { padding-block: 1.5rem; border-block: 1px solid var(--filet); }
+.achat-oeuvre h2 { font-size: 1.1rem; }
+.achat-oeuvre .prix { font-size: 1.5rem; }
+.achat-oeuvre .vendue { color: var(--encre-70); }
+.poser-question { margin-top: 1.5rem; }
+@media (min-width: 860px) { .fiche { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+
+.boutique, .methode { padding-block: 3rem; background: var(--papier-chaud); }

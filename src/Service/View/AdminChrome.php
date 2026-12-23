@@ -45,6 +45,8 @@ final class AdminChrome implements AdminPages
         // Entrées de menu des extensions actives (A-Press, lot 2). Calculées à
         // la demande : une page qui ne rend pas le menu ne démarre rien.
         private readonly ?Closure $extensionMenu = null,
+        // Scripts et feuilles des extensions (Hooks::adminAssets), à la demande aussi.
+        private readonly ?Closure $extensionAssets = null,
     ) {
     }
 
@@ -66,6 +68,7 @@ final class AdminChrome implements AdminPages
             'chemin' => $request->path,
             'generation' => $user === null ? null : $this->generation?->load(),
             'menuExtensions' => $user === null || $this->extensionMenu === null ? [] : ($this->extensionMenu)(),
+            'ressources' => $user === null || $this->extensionAssets === null ? [] : ($this->extensionAssets)(),
             ...$data,
         ], layout: 'layouts/admin');
 

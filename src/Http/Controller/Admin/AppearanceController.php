@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controller\Admin;
 
-use App\Domain\Catalog\ThumbnailLayout;
+use APress\Galerie\Domain\ThumbnailLayout;
 use APress\Core\RedirectResponse;
 use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\Navigation\Cta;
 use APress\Core\Editorial\HomeSectionForm;
-use App\Domain\Editorial\Theme;
+use APress\Galerie\Domain\ThumbnailZoom;
 use APress\Core\Repository\SettingsAdminRepository;
 use APress\Core\Navigation\LinkDirectory;
 use APress\Core\Repository\SettingRepository;
@@ -65,7 +65,7 @@ final class AppearanceController
             'styles' => self::STYLES,
             'style' => in_array($style, Chrome::ACTIVE_STYLES, true) ? $style : Chrome::ACTIVE_STYLES[0],
             'couleur' => HomeSectionForm::color($nav['color'] ?? null) ?? '',
-            'zoom' => Theme::zoom($this->settings->json(Theme::IMAGES_SETTING)['zoom'] ?? null),
+            'zoom' => ThumbnailZoom::zoom($this->settings->json(ThumbnailZoom::IMAGES_SETTING)['zoom'] ?? null),
             'valeurs' => $valeurs,
             'cibles' => $this->links->buttons(),
             'elements' => $this->links->buttonItems(),
@@ -81,9 +81,9 @@ final class AppearanceController
             'color' => HomeSectionForm::color($request->input('couleur')),
         ], $this->chrome->now());
 
-        $zoomAvant = Theme::zoom($this->settings->json(Theme::IMAGES_SETTING)['zoom'] ?? null);
-        $zoom = Theme::zoom($request->input('zoom'));
-        $this->save->save(Theme::IMAGES_SETTING, ['zoom' => $zoom], $this->chrome->now());
+        $zoomAvant = ThumbnailZoom::zoom($this->settings->json(ThumbnailZoom::IMAGES_SETTING)['zoom'] ?? null);
+        $zoom = ThumbnailZoom::zoom($request->input('zoom'));
+        $this->save->save(ThumbnailZoom::IMAGES_SETTING, ['zoom' => $zoom], $this->chrome->now());
 
         if ($zoom !== $zoomAvant) {
             $this->medias?->completeWidths(

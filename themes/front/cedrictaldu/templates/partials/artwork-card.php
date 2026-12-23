@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Artwork;
+use APress\Galerie\Domain\Artwork;
 use APress\Core\I18n\Locale;
 
 /** @var Artwork $artwork */

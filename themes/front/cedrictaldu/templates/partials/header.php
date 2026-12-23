@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-use App\Domain\Catalog\Category;
+use APress\Galerie\Domain\Category;
 use APress\Core\I18n\Locale;
 
 /** @var Locale $locale */

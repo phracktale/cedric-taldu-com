@@ -90,7 +90,7 @@ Les URL absolues sont construites depuis `APP_URL`, jamais depuis l'en-tête `Ho
   des CGV : 14 jours, retour par courrier à la charge du client). `subjectOf` porte un
   `VisualArtwork` : `name`, `creator` (`Person`, URL de la page À propos), `dateCreated`,
   et la technique décomposée en `artform` (Peinture, Dessin), `artMedium` (Huile, Encre de
-  Chine) et `artworkSurface` (Toile, Papier) — table dans `Domain\Catalog\Technique`.
+  Chine) et `artworkSurface` (Toile, Papier) — table dans `APress\Galerie\Domain\Technique`.
   Une vente périme le site statique : la page passe à `SoldOut` sans attendre une
   génération (retours Search Console du 2026-10-26).
 - Rubrique : `CollectionPage` + `ItemList` des œuvres.

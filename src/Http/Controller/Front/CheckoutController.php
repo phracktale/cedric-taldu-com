@@ -22,7 +22,7 @@ use App\Domain\Shipping\ShippingMethod;
 use App\Domain\Shop\Cart;
 use App\Domain\Shop\CartValuation;
 use App\Domain\Shop\PricingPolicy;
-use App\Repository\ArtworkRepository;
+use APress\Galerie\Repository\ArtworkRepository;
 use App\Repository\CartRepository;
 use App\Repository\OrderRepository;
 use APress\Core\Repository\SettingRepository;

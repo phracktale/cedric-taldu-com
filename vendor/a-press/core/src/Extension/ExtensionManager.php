@@ -10,7 +10,7 @@ use APress\Core\LogLevel;
 use Throwable;
 
 /**
- * Découvre les extensions d'un dossier, les active, les désactive et démarre
+ * Découvre les extensions d'un ou de plusieurs dossiers, les active, les désactive et démarre
  * celles qui sont actives.
  *
  * Garanties :
@@ -39,17 +39,22 @@ final class ExtensionManager
 
     private static bool $autoloaderRegistered = false;
 
+    /** @var list<string> */
+    private readonly array $directories;
+
     /**
-     * @param callable(Manifest): void $migrate applique les migrations en attente de l'extension
+     * @param string|list<string>      $directories dossiers d'extensions ; à nom égal, le premier l'emporte
+     * @param callable(Manifest): void $migrate     applique les migrations en attente de l'extension
      */
     public function __construct(
-        private readonly string $directory,
+        string|array $directories,
         private readonly ExtensionStateStore $store,
         callable $migrate,
         private readonly string $coreVersion,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
     ) {
+        $this->directories = (array) $directories;
         $this->migrate = $migrate;
     }
 
@@ -156,23 +161,13 @@ final class ExtensionManager
             return [];
         }
 
-        $discovered = $this->discover();
         $booted = [];
 
-        foreach ($states as $name => $state) {
-            if (!$state->active) {
-                continue;
-            }
-
-            $manifest = $discovered[$name] ?? 'dossier introuvable';
-            if (!$manifest instanceof Manifest) {
-                $this->skip($name, $manifest);
-                continue;
-            }
-
-            $incompatibility = $this->incompatibility($manifest);
-            if ($incompatibility !== null) {
-                $this->skip($name, $incompatibility);
+        foreach ($this->startable($states) as $name => $manifest) {
+            // Une dépendance qui n'a pas démarré emporte celles qui en dépendent.
+            $missing = array_diff($manifest->requiredExtensions, $booted);
+            if ($missing !== []) {
+                $this->skip($name, 'dépendance non démarrée : ' . implode(', ', $missing));
                 continue;
             }
 
@@ -188,10 +183,13 @@ final class ExtensionManager
                 // lève une exception au milieu de register() n'en laisse aucune.
                 $own = new Hooks();
                 (new $entry())->register($own);
-                $this->merge($own, $hooks);
                 if (is_dir($manifest->templatesDirectory())) {
-                    $hooks->addTemplateDirectory($manifest->templatesDirectory());
+                    $own->addTemplateDirectory($manifest->templatesDirectory());
                 }
+                if (is_dir($manifest->langDirectory())) {
+                    $own->addLangDirectory($manifest->langDirectory());
+                }
+                $hooks->absorb($own, $name);
                 $hooks->markBooted($name);
                 $booted[] = $name;
             } catch (Throwable $exception) {
@@ -200,6 +198,64 @@ final class ExtensionManager
         }
 
         return $booted;
+    }
+
+    /**
+     * Joue les migrations en attente des extensions actives : la montée de
+     * version d'une extension livre ainsi ses nouvelles tables (bin/migrate).
+     *
+     * @return list<string> extensions traitées, dépendances d'abord
+     */
+    public function migrateActive(): array
+    {
+        $names = [];
+        foreach ($this->startable($this->store->all()) as $name => $manifest) {
+            ($this->migrate)($manifest);
+            $names[] = $name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * Extensions actives, présentes et compatibles, chacune après celles dont
+     * elle dépend. Les autres sont journalisées.
+     *
+     * @param  array<string, ExtensionState> $states
+     * @return array<string, Manifest>
+     */
+    private function startable(array $states): array
+    {
+        $discovered = $this->discover();
+        $manifests = [];
+        foreach ($states as $name => $state) {
+            if (!$state->active) {
+                continue;
+            }
+            $manifest = $discovered[$name] ?? 'dossier introuvable';
+            $reason = $manifest instanceof Manifest ? $this->incompatibility($manifest) : $manifest;
+            if ($manifest instanceof Manifest && $reason === null) {
+                $manifests[$name] = $manifest;
+            } else {
+                $this->skip($name, (string) $reason);
+            }
+        }
+
+        $ordered = [];
+        $visited = [];
+        $visit = static function (string $name) use (&$visit, &$ordered, &$visited, $manifests): void {
+            if (isset($visited[$name]) || !isset($manifests[$name])) {
+                return;
+            }
+            $visited[$name] = true;
+            foreach ($manifests[$name]->requiredExtensions as $dependency) {
+                $visit($dependency);
+            }
+            $ordered[$name] = $manifests[$name];
+        };
+        array_map($visit, array_keys($manifests));
+
+        return $ordered;
     }
 
     private function manifest(string $name): Manifest
@@ -226,21 +282,22 @@ final class ExtensionManager
     private function discover(): array
     {
         $found = [];
-        $entries = is_dir($this->directory) ? (scandir($this->directory) ?: []) : [];
 
-        foreach ($entries as $entry) {
-            if ($entry === '.' || $entry === '..' || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $entry) !== 1) {
-                continue;
-            }
-            $file = $this->directory . '/' . $entry . '/' . Manifest::FILE;
-            if (!is_file($file)) {
-                continue;
-            }
+        foreach ($this->directories as $directory) {
+            foreach (is_dir($directory) ? (scandir($directory) ?: []) : [] as $entry) {
+                if (isset($found[$entry]) || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $entry) !== 1) {
+                    continue;
+                }
+                $file = $directory . '/' . $entry . '/' . Manifest::FILE;
+                if (!is_file($file)) {
+                    continue;
+                }
 
-            try {
-                $found[$entry] = Manifest::fromFile($file);
-            } catch (InvalidManifest $exception) {
-                $found[$entry] = 'Manifeste invalide : ' . $this->withoutPath($exception->getMessage());
+                try {
+                    $found[$entry] = Manifest::fromFile($file);
+                } catch (InvalidManifest $exception) {
+                    $found[$entry] = 'Manifeste invalide : ' . $this->withoutPath($exception->getMessage());
+                }
             }
         }
 
@@ -287,22 +344,6 @@ final class ExtensionManager
             }
         });
         self::$autoloaderRegistered = true;
-    }
-
-    private function merge(Hooks $from, Hooks $into): void
-    {
-        foreach ($from->routes() as $route) {
-            $into->addRoute($route);
-        }
-        foreach ($from->adminMenu() as $item) {
-            $into->addAdminMenuItem($item);
-        }
-        foreach ($from->services() as $id => $factory) {
-            $into->addService($id, $factory);
-        }
-        foreach ($from->editorPanels() as $panel) {
-            $into->addEditorPanel($panel);
-        }
     }
 
     private function skip(string $name, string $reason): void

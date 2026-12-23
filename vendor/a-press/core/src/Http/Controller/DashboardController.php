@@ -10,17 +10,22 @@ use APress\Core\Repository\PdoEntryRepository;
 use APress\Core\Request;
 use APress\Core\Response;
 use APress\Core\Ui\AdminShell;
+use APress\Core\Ui\DashboardPanel;
 
 /**
  * Tableau de bord : pour chaque type, le nombre d'entrées et ce qui attend
- * une publication.
+ * une publication, puis les encarts des extensions.
  */
 final class DashboardController
 {
+    /**
+     * @param iterable<DashboardPanel> $panels
+     */
     public function __construct(
         private readonly AdminShell $shell,
         private readonly ContentModel $model,
         private readonly PdoEntryRepository $entries,
+        private readonly iterable $panels = [],
     ) {
     }
 
@@ -33,6 +38,14 @@ final class DashboardController
             $cards[] = ['type' => $type, 'total' => count($list), 'enAttente' => $pending];
         }
 
-        return $this->shell->page($request, 'admin/dashboard', ['titre' => 'Tableau de bord', 'cartes' => $cards]);
+        $encarts = [];
+        foreach ($this->panels as $source) {
+            $panel = $source->panel($request);
+            if ($panel !== null) {
+                $encarts[] = $panel;
+            }
+        }
+
+        return $this->shell->page($request, 'admin/dashboard', ['titre' => 'Tableau de bord', 'cartes' => $cards, 'encarts' => $encarts]);
     }
 }

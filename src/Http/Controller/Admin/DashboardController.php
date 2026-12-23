@@ -6,7 +6,7 @@ namespace App\Http\Controller\Admin;
 
 use APress\Core\Request;
 use APress\Core\Response;
-use App\Repository\Admin\DashboardRepository;
+use APress\Galerie\Repository\GalleryFigures;
 use APress\Core\Repository\AuditLogRepository;
 use App\Service\View\AdminChrome;
 
@@ -28,7 +28,7 @@ final class DashboardController
 
     public function __construct(
         private readonly AdminChrome $chrome,
-        private readonly DashboardRepository $catalogue,
+        private readonly GalleryFigures $catalogue,
         private readonly AuditLogRepository $audit,
     ) {
     }

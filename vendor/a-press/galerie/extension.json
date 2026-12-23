@@ -1,0 +1,9 @@
+{
+    "name": "galerie",
+    "label": "Galerie",
+    "description": "Galeries, séries et œuvres : fiches, prix et disponibilité, classement, mise en page.",
+    "version": "1.0.0",
+    "requires": { "core": "^0.25" },
+    "entry": "APress\\Galerie\\GalerieExtension",
+    "autoload": { "APress\\Galerie\\": "src/" }
+}

@@ -149,6 +149,11 @@ final class Manifest
         return $this->directory . '/templates';
     }
 
+    public function langDirectory(): string
+    {
+        return $this->directory . '/lang';
+    }
+
     /**
      * @param array<string, mixed> $data
      */

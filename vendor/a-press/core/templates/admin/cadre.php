@@ -11,6 +11,7 @@
  *
  *  - titre, siteNom        titre de l'onglet
  *  - feuilles, script      adresses des fichiers statiques
+ *  - scripts               scripts des extensions, après celui du site
  *  - nonce, base, classe   nonce CSP, data-base, classes ajoutées à <body>
  *  - accueil               {url, libelle, courant} : tableau de bord
  *  - siteUrl, env          « Voir le site », environnement hors production
@@ -54,6 +55,9 @@ $classes = trim($texte('classe') . ' wp-admin' . ($compte === null ? ' wp-connex
 <link rel="stylesheet" href="<?= Html::attr($feuille) ?>">
 <?php endforeach; ?>
 <script type="module" src="<?= Html::attr($texte('script')) ?>"<?php if ($nonce !== '') : ?> nonce="<?= Html::attr($nonce) ?>"<?php endif; ?>></script>
+<?php foreach (is_array($data['scripts'] ?? null) ? $data['scripts'] : [] as $script) : ?>
+<script type="module" src="<?= Html::attr($script) ?>"<?php if ($nonce !== '') : ?> nonce="<?= Html::attr($nonce) ?>"<?php endif; ?>></script>
+<?php endforeach; ?>
 </head>
 <body class="<?= Html::attr($classes) ?>" data-base="<?= Html::attr($texte('base')) ?>">
 <a class="skip-link" href="#contenu">Aller au contenu</a>

@@ -13,7 +13,7 @@ use App\Repository\OrderRepository;
 use App\Repository\PersistedOrder;
 use App\Repository\StockRepository;
 use App\Repository\StripeEventRepository;
-use App\Domain\Catalog\StockMode;
+use APress\Galerie\Domain\StockMode;
 use App\Service\Fulfillment\FulfillmentService;
 use APress\Core\StaticSite\Invalidator;
 use App\Service\Mail\OrderMailer;

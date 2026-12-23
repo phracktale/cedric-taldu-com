@@ -8,5 +8,6 @@ $baseDir = dirname($vendorDir);
 return array(
     'Stripe\\' => array($vendorDir . '/stripe/stripe-php/lib'),
     'App\\' => array($baseDir . '/src'),
+    'APress\\Galerie\\' => array($vendorDir . '/a-press/galerie/src'),
     'APress\\Core\\' => array($vendorDir . '/a-press/core/src'),
 );

@@ -14,7 +14,7 @@ namespace App\Service\View;
 final class AdminMenu
 {
     /** Pictogrammes des rubriques : caractères seuls, aucune police d'icônes. */
-    private const PICTOS = ['Contenus' => '✎', 'Boutique' => '▣', 'Modules' => '◫', 'Extensions' => '⧉', 'Paramètres' => '⚙'];
+    private const PICTOS = ['Contenus' => '✎', 'Boutique' => '▣', 'Galerie' => '▣', 'Modules' => '◫', 'Extensions' => '⧉', 'Paramètres' => '⚙'];
 
     /**
      * @param list<array{chemin: string, libelle: string, groupe?: string}> $extensions entrées
@@ -27,6 +27,18 @@ final class AdminMenu
     public static function groups(array $extensions = []): array
     {
         $groupes = self::base();
+        // Les écrans de la galerie ouvrent la rubrique « Boutique » ; sans
+        // boutique, ils forment la rubrique « Galerie ».
+        $galerie = array_values(array_filter($extensions, static fn (array $e): bool => ($e['groupe'] ?? '') === 'Galerie'));
+        $extensions = array_filter($extensions, static fn (array $e): bool => ($e['groupe'] ?? '') !== 'Galerie');
+        if ($galerie !== []) {
+            $vend = in_array('Boutique', array_column($extensions, 'groupe'), true);
+            array_splice($groupes, 1, 0, [[
+                'label' => $vend ? 'Boutique' : 'Galerie',
+                'items' => array_map(static fn (array $e): array => ['chemin' => $e['chemin'], 'libelle' => $e['libelle']], $galerie),
+            ]]);
+        }
+
         $autres = [];
         $separe = [];
 
@@ -57,8 +69,8 @@ final class AdminMenu
     }
 
     /**
-     * Rubriques du site lui-même, sans extension. Les écrans de la boutique
-     * (facturation, commandes, livraisons, impression) viennent de l'extension.
+     * Rubriques du site lui-même, sans extension. Les écrans des galeries et de la
+     * boutique viennent de leurs extensions.
      *
      * @return list<array{label: string, items: list<array{chemin: string, libelle: string}|null>}>
      */
@@ -68,11 +80,6 @@ final class AdminMenu
             ['label' => 'Contenus', 'items' => [
                 ['chemin' => '/admin/medias', 'libelle' => 'Médiathèque'],
                 ['chemin' => '/admin/pages', 'libelle' => 'Pages'],
-            ]],
-            ['label' => 'Boutique', 'items' => [
-                ['chemin' => '/admin/galeries', 'libelle' => 'Galeries'],
-                ['chemin' => '/admin/oeuvres', 'libelle' => 'Œuvres'],
-                ['chemin' => '/admin/mise-en-page', 'libelle' => 'Mise en page'],
             ]],
             ['label' => 'Modules', 'items' => [
                 ['chemin' => '/admin/messages', 'libelle' => 'Messages'],

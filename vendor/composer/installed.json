@@ -2,12 +2,12 @@
     "packages": [
         {
             "name": "a-press/core",
-            "version": "0.24.0",
-            "version_normalized": "0.24.0.0",
+            "version": "0.25.0",
+            "version_normalized": "0.25.0.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "44022e32b74998b5d5eb1789afbabe6d47d79c7e"
+                "reference": "5fd329169958f89d829b43180272e359d1853edb"
             },
             "require": {
                 "ext-dom": "*",
@@ -39,6 +39,36 @@
                 "relative": true
             },
             "install-path": "../a-press/core"
+        },
+        {
+            "name": "a-press/galerie",
+            "version": "1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../a-press/extensions/galerie",
+                "reference": "b9028693954f1c3bbeefed802078fa6bbd8024f5"
+            },
+            "require": {
+                "a-press/core": "^0.25",
+                "php": ">=8.2"
+            },
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "APress\\Galerie\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "A-Press : extension Galerie (galeries, series, oeuvres)",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            },
+            "install-path": "../a-press/galerie"
         },
         {
             "name": "myclabs/deep-copy",
