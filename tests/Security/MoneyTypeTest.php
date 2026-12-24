@@ -99,8 +99,8 @@ final class MoneyTypeTest extends TestCase
         // il passerait sans rien prouver.
         $sources = $this->sources();
 
-        $this->assertArrayHasKey('src/Domain/Order/VatPolicy.php', $sources);
-        $this->assertArrayHasKey('src/Service/Payment/CheckoutService.php', $sources);
+        $this->assertArrayHasKey('vendor/a-press/boutique/src/Domain/Order/VatPolicy.php', $sources);
+        $this->assertArrayHasKey('vendor/a-press/boutique/src/Service/Payment/CheckoutService.php', $sources);
     }
 
     /**
@@ -108,7 +108,11 @@ final class MoneyTypeTest extends TestCase
      */
     private function sources(): array
     {
-        $sources = SourceScanner::files('src');
+        $sources = [
+            ...SourceScanner::files('src'),
+            ...SourceScanner::files('vendor/a-press/boutique/src'),
+            ...SourceScanner::files('vendor/a-press/prodigi/src'),
+        ];
         $this->assertNotSame([], $sources, 'Aucune source trouvée : le test ne prouverait rien.');
 
         $filtered = [];

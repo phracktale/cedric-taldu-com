@@ -6,19 +6,19 @@ namespace Tests\Security;
 
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
-use App\Domain\Order\OrderDraft;
-use App\Domain\Order\VatCategory;
-use App\Domain\Order\VatMode;
-use App\Domain\Order\VatPolicy;
-use App\Domain\Order\VatRate;
-use App\Domain\Order\VatRateTable;
-use App\Domain\Shipping\ShippingMethod;
-use App\Domain\Shop\Cart;
-use App\Domain\Shop\ItemCatalogue;
-use App\Domain\Shop\LineKind;
-use App\Domain\Shop\PricingPolicy;
-use App\Domain\Shop\PurchasableItem;
-use App\Repository\OrderRepository;
+use APress\Boutique\Domain\Order\OrderDraft;
+use APress\Boutique\Domain\Order\VatCategory;
+use APress\Boutique\Domain\Order\VatMode;
+use APress\Boutique\Domain\Order\VatPolicy;
+use APress\Boutique\Domain\Order\VatRate;
+use APress\Boutique\Domain\Order\VatRateTable;
+use APress\Boutique\Domain\Shipping\ShippingMethod;
+use APress\Boutique\Domain\Shop\Cart;
+use APress\Boutique\Domain\Shop\ItemCatalogue;
+use APress\Boutique\Domain\Shop\LineKind;
+use APress\Boutique\Domain\Shop\PricingPolicy;
+use APress\Boutique\Domain\Shop\PurchasableItem;
+use APress\Boutique\Repository\OrderRepository;
 use DateTimeImmutable;
 use Tests\Support\SourceScanner;
 use Tests\Support\DatabaseTestCase;
@@ -66,7 +66,7 @@ final class TokenTest extends DatabaseTestCase
         // au premier octet different et le temps trahirait le nombre d'octets
         // devines. Le code source doit donc employer hash_equals.
         $source = SourceScanner::withoutComments(
-            (string) file_get_contents(dirname(__DIR__, 2) . '/src/Repository/OrderRepository.php'),
+            (string) file_get_contents(dirname(__DIR__, 2) . '/vendor/a-press/boutique/src/Repository/OrderRepository.php'),
         );
 
         $this->assertStringContainsString('hash_equals', $source);
@@ -79,7 +79,7 @@ final class TokenTest extends DatabaseTestCase
 
     public function test_le_jeton_de_panier_fait_32_octets(): void
     {
-        $repo = new \App\Repository\CartRepository($this->pdo);
+        $repo = new \APress\Boutique\Repository\CartRepository($this->pdo);
 
         $cart = $repo->open(null, Locale::Fr);
 
@@ -88,7 +88,7 @@ final class TokenTest extends DatabaseTestCase
 
     // ------------------------------------------------------------ assistance
 
-    private function creerCommande(): \App\Repository\PersistedOrder
+    private function creerCommande(): \APress\Boutique\Repository\PersistedOrder
     {
         static $numero = 0;
         ++$numero;

@@ -26,6 +26,7 @@ final class Lang
             $catalogues[$langue] = [
                 ...require $root . '/vendor/a-press/core/lang/' . $langue . '.php',
                 ...require $root . '/vendor/a-press/galerie/lang/' . $langue . '.php',
+                ...require $root . '/vendor/a-press/boutique/lang/' . $langue . '.php',
                 ...require $root . '/resources/lang/' . $langue . '.php',
             ];
         }

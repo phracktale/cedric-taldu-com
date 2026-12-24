@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Service\Payment\FakeGateway;
-use App\Service\Payment\PaymentGateway;
+use APress\Boutique\Service\Payment\FakeGateway;
+use APress\Boutique\Service\Payment\PaymentGateway;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;

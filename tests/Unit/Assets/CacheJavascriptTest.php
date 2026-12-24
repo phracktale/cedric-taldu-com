@@ -85,10 +85,11 @@ final class CacheJavascriptTest extends TestCase
             }
         }
 
-        // Scripts d'administration des extensions (Hooks::addAdminAsset).
-        foreach (glob(dirname(__DIR__, 3) . '/vendor/a-press/*/extension.json') ?: [] as $manifeste) {
-            foreach (glob(dirname($manifeste) . '/assets/*.js') ?: [] as $script) {
-                $noms[basename($script, '.js')] = true;
+        // Scripts que les extensions déclarent ; ceux qu'ils importent (cart.js) n'en sont pas.
+        foreach (glob(dirname(__DIR__, 3) . '/vendor/a-press/*/src/*Extension.php') ?: [] as $extension) {
+            preg_match_all("~add(?:AdminAsset|PublicScript)\('([a-z0-9-]+)\.js'\)~", (string) file_get_contents($extension), $trouves);
+            foreach ($trouves[1] as $nom) {
+                $noms[$nom] = true;
             }
         }
 

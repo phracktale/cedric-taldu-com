@@ -28,10 +28,21 @@ final class BackOfficeWordPressTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    /** Feuilles du back-office — écrans du cœur, écrans du site, cadre — sans commentaires. */
+    /** Feuilles du back-office — écrans du cœur, écrans des extensions, cadre — sans commentaires. */
     private static function css(): string
     {
-        return self::feuille('apress/bureau.css') . self::feuille('css/admin.css') . self::feuille('apress/cadre.css');
+        return self::feuille('apress/bureau.css') . self::feuillesDesExtensions() . self::feuille('apress/cadre.css');
+    }
+
+    private static function feuillesDesExtensions(): string
+    {
+        $feuilles = glob(self::racine() . '/public/assets/apress/*/admin.css') ?: [];
+        self::assertCount(2, $feuilles, 'Galerie et boutique ont chacune leur feuille.');
+
+        return implode('', array_map(
+            static fn (string $f): string => self::feuille('apress/' . basename(dirname($f)) . '/admin.css'),
+            $feuilles,
+        ));
     }
 
     private static function feuille(string $nom): string
@@ -100,9 +111,9 @@ final class BackOfficeWordPressTest extends TestCase
         $this->assertStringNotContainsString('id="adminmenu"', $layout);
     }
 
-    public function test_la_feuille_du_site_ne_redit_pas_le_cadre_du_coeur(): void
+    public function test_les_feuilles_des_extensions_ne_redisent_pas_le_cadre_du_coeur(): void
     {
-        $css = self::feuille('css/admin.css');
+        $css = self::feuillesDesExtensions();
 
         foreach (['#wpadminbar', '#adminmenu', '--accent:', 'body.wp-admin'] as $regle) {
             $this->assertStringNotContainsString($regle, $css);
@@ -121,8 +132,12 @@ final class BackOfficeWordPressTest extends TestCase
         );
 
         $this->assertContains('cadre.css', $fichiers);
-        foreach (glob(self::racine() . '/vendor/a-press/galerie/assets/*') ?: [] as $fichier) {
-            $this->assertFileEquals($fichier, self::racine() . '/public/assets/apress/galerie/' . basename($fichier));
+        foreach (['galerie', 'boutique'] as $extension) {
+            $livres = glob(self::racine() . '/vendor/a-press/' . $extension . '/assets/*') ?: [];
+            $this->assertNotSame([], $livres);
+            foreach ($livres as $fichier) {
+                $this->assertFileEquals($fichier, self::racine() . '/public/assets/apress/' . $extension . '/' . basename($fichier));
+            }
         }
 
         foreach ($fichiers as $fichier) {
@@ -136,7 +151,7 @@ final class BackOfficeWordPressTest extends TestCase
     {
         $css = (string) file_get_contents(self::racine() . '/public/assets/apress/cadre.css');
         $gabarits = '';
-        $dossiers = '{templates,vendor/a-press/core/templates}';
+        $dossiers = '{templates,vendor/a-press/{core,galerie,boutique}/templates}';
         foreach (glob(self::racine() . '/' . $dossiers . '/admin/{*,*/*}.php', GLOB_BRACE) ?: [] as $gabarit) {
             $gabarits .= file_get_contents($gabarit);
         }
