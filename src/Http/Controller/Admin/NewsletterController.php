@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controller\Admin;
 
-use APress\Core\RedirectResponse;
-use APress\Core\Request;
-use APress\Core\Response;
-use APress\Core\I18n\Locale;
 use App\Repository\NewsletterRepository;
-use App\Service\Export\CsvWriter;
-use APress\Core\I18n\UrlGenerator;
 use App\Service\Newsletter\Newsletter;
 use App\Service\Newsletter\UnsubscribeToken;
 use App\Service\View\AdminChrome;
+use APress\Core\Export\CsvWriter;
+use APress\Core\I18n\Locale;
+use APress\Core\I18n\UrlGenerator;
+use APress\Core\RedirectResponse;
+use APress\Core\Request;
+use APress\Core\Response;
 
 /**
  * Abonnés à la newsletter (revue du 2026-09-24).

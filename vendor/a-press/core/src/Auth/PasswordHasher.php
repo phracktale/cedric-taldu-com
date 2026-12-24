@@ -69,6 +69,7 @@ final class PasswordHasher
      */
     public function verifyDummy(): void
     {
-        password_verify('mot de passe qui n’ouvre rien', self::DUMMY_HASH);
+        // Résultat sans intérêt : seule compte la durée du calcul.
+        $inutile = password_verify('mot de passe qui n’ouvre rien', self::DUMMY_HASH);
     }
 }

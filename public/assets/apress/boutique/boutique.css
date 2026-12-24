@@ -1,0 +1,40 @@
+/* Boutique dans le thème neutre : panier, commande, espace client, achat. */
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pot-de-miel { position: absolute; left: -9999px; }
+
+.panier-lien { text-decoration: none; }
+.pastille-panier { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 1em; background: var(--encre); color: var(--papier); font-size: .8rem; line-height: 1.4em; text-align: center; }
+.pastille-panier[hidden] { display: none; }
+
+.panier, .commande, .confirmation, .compte { padding-block: 3rem; }
+.panier-lignes { width: 100%; border-collapse: collapse; margin-block: 1.5rem; }
+.panier-lignes th, .panier-lignes td { padding: .75rem .5rem; border-bottom: 1px solid var(--filet); text-align: start; vertical-align: top; }
+.panier-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.panier-form input[type="number"] { width: 4.5rem; }
+.panier-message, .commande-erreur { padding: .75rem 1rem; border-inline-start: 3px solid var(--encre); }
+
+.achat, .variante form { margin-top: 1rem; }
+.reproductions { margin-top: 2rem; }
+.repro-groupe { margin-top: 1.25rem; }
+.variantes { padding: 0; list-style: none; }
+.variante { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--filet); }
+.variante form { grid-column: 1 / -1; margin-top: .25rem; }
+
+.commande-form { display: grid; gap: 2.5rem; }
+.commande-form label { display: block; margin-top: 1rem; }
+.commande-form input:not([type="radio"], [type="checkbox"]), .commande-form textarea { width: 100%; }
+.commande-ligne { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+.commande-form .commande-mode, .commande-form .commande-cgv { display: flex; gap: .75rem; align-items: baseline; }
+.commande-mode-prix { margin-inline-start: auto; }
+.commande-lignes { padding: 0; list-style: none; }
+.commande-lignes li, .commande-detail, .commande-total { display: flex; justify-content: space-between; gap: 1rem; margin-block: .5rem; }
+.commande-total { padding-top: .75rem; border-top: 1px solid var(--filet); font-weight: 700; }
+.commande-form [hidden] { display: none; }
+.commande-bilan { padding: 1.5rem; border: 1px solid var(--filet); }
+
+.compte-bloc { margin-top: 2.5rem; }
+.compte-adresses { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.adresse-bloc { white-space: pre-line; }
+
+@media (min-width: 860px) { .commande-form { grid-template-columns: 1.3fr 1fr; align-items: start; } }

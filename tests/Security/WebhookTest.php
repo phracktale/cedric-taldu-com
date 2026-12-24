@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Security;
 
-use App\Service\Payment\Exception\InvalidWebhookSignature;
-use App\Service\Payment\WebhookSignature;
+use APress\Boutique\Service\Payment\Exception\InvalidWebhookSignature;
+use APress\Boutique\Service\Payment\WebhookSignature;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\SourceScanner;
 
@@ -28,7 +28,7 @@ final class WebhookTest extends TestCase
         // Une comparaison naive « === » s'arreterait au premier octet different,
         // et le temps de reponse trahirait le nombre d'octets devines
         // (06-securite §8). Le code source doit employer hash_equals.
-        $source = $this->source('src/Service/Payment/WebhookSignature.php');
+        $source = $this->source('vendor/a-press/boutique/src/Service/Payment/WebhookSignature.php');
 
         $this->assertStringContainsString('hash_equals', $source);
         $this->assertDoesNotMatchRegularExpression(
@@ -80,7 +80,7 @@ final class WebhookTest extends TestCase
         // La verification doit porter sur rawBody, jamais sur un JSON re-encode :
         // re-serialiser changerait les octets et validerait autre chose que ce
         // que Stripe a signe.
-        $source = $this->source('src/Http/Controller/Front/StripeWebhookController.php');
+        $source = $this->source('vendor/a-press/boutique/src/Http/Front/StripeWebhookController.php');
 
         $this->assertStringContainsString('rawBody', $source);
         $this->assertStringContainsString('verifyWebhook', $source);

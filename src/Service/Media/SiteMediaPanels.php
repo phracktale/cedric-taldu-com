@@ -4,22 +4,19 @@ declare(strict_types=1);
 
 namespace App\Service\Media;
 
+use APress\Core\Editorial\Page;
 use APress\Core\Media\ImageBreakpoints;
 use APress\Core\Media\MediaPanels;
-use APress\Core\Repository\SettingRepository;
-use APress\Core\Request;
-use App\Domain\Catalog\PrintSettings;
-use APress\Core\Editorial\Page;
 use APress\Core\Repository\PageAdminRepository;
+use APress\Core\Request;
 
 /**
- * Panneaux du site dans la médiathèque du cœur : documents PDF des pages,
- * tailles produites et qualité d'impression d'une image.
+ * Panneaux du site dans la médiathèque du cœur : documents PDF des pages
+ * et tailles produites d'une image.
  */
 final class SiteMediaPanels implements MediaPanels
 {
     public function __construct(
-        private readonly SettingRepository $settings,
         private readonly PageAdminRepository $pages,
     ) {
     }
@@ -36,16 +33,10 @@ final class SiteMediaPanels implements MediaPanels
 
     public function forMedia(Request $request, array $media): array
     {
-        $largeur = (int) $media['width'];
-
         return [[
-            'template' => 'admin/medias/tailles-impression',
+            'template' => 'admin/medias/tailles',
             'data' => [
-                'basePath' => $request->basePath,
-                // Une image HD pour tout (demande du 2026-09-30) : impression, affichage.
-                'impression' => PrintSettings::fromStored($this->settings->json(PrintSettings::SETTING))
-                    ->evaluate($largeur, (int) $media['height']),
-                'tailles' => ImageBreakpoints::sourcesForWidth($largeur, ImageBreakpoints::FICHE),
+                'tailles' => ImageBreakpoints::sourcesForWidth((int) $media['width'], ImageBreakpoints::FICHE),
             ],
         ]];
     }

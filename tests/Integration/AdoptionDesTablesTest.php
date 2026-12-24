@@ -35,6 +35,15 @@ final class AdoptionDesTablesTest extends SchemaTestCase
         'artworks', 'artwork_translations', 'artwork_media',
     ];
 
+    /** Tables de l'extension Boutique (spec 13, lot A4). */
+    private const BOUTIQUE = [
+        'products', 'product_translations', 'product_variants', 'carts', 'cart_items', 'orders', 'order_items',
+        'stripe_events', 'vat_rates', 'shipping_zones', 'shipping_rates', 'customer_login_tokens',
+    ];
+
+    /** Données que la boutique sème sur un site neuf, et ne touche pas ici. */
+    private const SEMEES = 'SELECT category, rate_bps, valid_from, valid_to, legal_reference FROM vat_rates ORDER BY id';
+
     private const ADOPTEES = ['core-admin/0001_admin.sql', 'core-socle/0001_socle.sql', 'core-editorial/0001_editorial.sql'];
 
     protected function tearDown(): void
@@ -98,6 +107,35 @@ final class AdoptionDesTablesTest extends SchemaTestCase
         $this->extensions()->activate('galerie');
 
         $this->assertSame($site, $this->schema(self::GALERIE));
+    }
+
+    public function test_l_extension_boutique_adopte_les_tables_de_vente_sans_y_toucher(): void
+    {
+        $this->migrerLeSite();
+        CoreMigrations::adoptShared($this->pdo, new FrozenClock());
+        $this->pdo->exec("UPDATE settings SET value = '{\"packaging_grams\":777}' WHERE `key` = 'shipping'");
+        $site = $this->schema(self::BOUTIQUE);
+        $taux = $this->pdo->query(self::SEMEES)->fetchAll();
+
+        $this->assertContains('boutique', $this->extensions()->migrateActive());
+
+        $this->assertSame($site, $this->schema(self::BOUTIQUE));
+        $this->assertSame($taux, $this->pdo->query(self::SEMEES)->fetchAll(), 'Aucun taux semé en double.');
+        $this->assertStringContainsString(
+            '777',
+            (string) $this->pdo->query("SELECT value FROM settings WHERE `key` = 'shipping'")->fetchColumn(),
+        );
+        $this->assertSame([], preg_grep('/^apress_ref_/', $this->tables()));
+
+        // Sur une base neuve, l'extension construit ces mêmes tables et ces mêmes taux.
+        $this->dropAllTables();
+        CoreMigrations::migrator($this->pdo, new FrozenClock())->migrate();
+        CoreMigrations::adoptShared($this->pdo, new FrozenClock());
+        $this->extensions()->activate('galerie');
+        $this->extensions()->activate('boutique');
+
+        $this->assertSame($site, $this->schema(self::BOUTIQUE));
+        $this->assertSame($taux, $this->pdo->query(self::SEMEES)->fetchAll());
     }
 
     private function extensions(): ExtensionManager

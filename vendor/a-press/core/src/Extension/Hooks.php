@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace APress\Core\Extension;
 
 use APress\Core\Composition\BlockType;
+use APress\Core\Contact\ContactDetails;
 use APress\Core\Contact\ContactListener;
 use APress\Core\Contact\ContactSubjects;
+use APress\Core\Contact\MailingList;
 use APress\Core\Container;
 use APress\Core\Editorial\HomeBlockData;
 use APress\Core\Editorial\HomeSection;
@@ -42,10 +44,13 @@ final class Hooks
         HomeBlockData::class,
         ContactSubjects::class,
         ContactListener::class,
+        ContactDetails::class,
+        MailingList::class,
         MediaUsageProvider::class,
         MediaPanels::class,
         ImageWidths::class,
         DashboardPanel::class,
+        StartupCheck::class,
     ];
 
     /** @var array<string, list<string>> contrat → ids de services */
@@ -96,6 +101,12 @@ final class Hooks
     /** @var list<string> */
     private array $publicStyles = [];
 
+    /** @var list<string> */
+    private array $publicScripts = [];
+
+    /** @var list<string> */
+    private array $headerTools = [];
+
     /**
      * Reprend tout ce que l'extension $name a déclaré. Fait en une fois, après
      * un register() réussi : une extension en panne ne laisse rien derrière elle.
@@ -119,6 +130,8 @@ final class Hooks
         $this->langDirectories = [...$this->langDirectories, ...$own->langDirectories];
         $this->adminAssets = [...$this->adminAssets, ...array_map($prefixed, $own->adminAssets)];
         $this->publicStyles = [...$this->publicStyles, ...array_map($prefixed, $own->publicStyles)];
+        $this->publicScripts = [...$this->publicScripts, ...array_map($prefixed, $own->publicScripts)];
+        $this->headerTools = [...$this->headerTools, ...$own->headerTools];
         $this->blockPresets = [...$this->blockPresets, ...$own->blockPresets];
         $this->settingTitles = [...$this->settingTitles, ...$own->settingTitles];
         $this->sharedData = [...$this->sharedData, ...$own->sharedData];
@@ -173,6 +186,40 @@ final class Hooks
     public function publicStyles(): array
     {
         return $this->publicStyles;
+    }
+
+    /**
+     * Module JavaScript du thème neutre pour les pages de l'extension. Comme pour
+     * les feuilles, un thème de site charge les siens.
+     */
+    public function addPublicScript(string $file): void
+    {
+        $this->publicScripts[] = $file;
+    }
+
+    /**
+     * @return list<string> chemins sous assets/apress/
+     */
+    public function publicScripts(): array
+    {
+        return $this->publicScripts;
+    }
+
+    /**
+     * Partiel affiché en haut de chaque page par l'en-tête neutre, avant les
+     * langues : le lien du panier, par exemple. Il reçoit les données de la page.
+     */
+    public function addHeaderTool(string $template): void
+    {
+        $this->headerTools[] = $template;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function headerTools(): array
+    {
+        return $this->headerTools;
     }
 
     /**

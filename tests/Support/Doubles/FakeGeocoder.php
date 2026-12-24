@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Doubles;
 
-use App\Domain\Order\Address;
-use App\Domain\Shipping\GeoPoint;
-use App\Service\Shipping\Geocoder;
+use APress\Boutique\Domain\Order\Address;
+use APress\Boutique\Domain\Shipping\GeoPoint;
+use APress\Boutique\Service\Shipping\Geocoder;
 
 /**
  * Géocodeur de test : répond un point fixé à l'avance, sans réseau.

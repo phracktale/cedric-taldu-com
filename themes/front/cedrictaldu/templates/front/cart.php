@@ -17,8 +17,8 @@
 declare(strict_types=1);
 
 use APress\Core\I18n\Locale;
-use App\Domain\Shop\CartValuation;
-use App\Domain\Shop\LineKind;
+use APress\Boutique\Domain\Shop\CartValuation;
+use APress\Boutique\Domain\Shop\LineKind;
 
 /** @var Locale $locale */
 $locale = $data['locale'];

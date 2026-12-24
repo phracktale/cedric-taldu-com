@@ -30,14 +30,6 @@ final class Routes
         /** @var list<Route> $site */
         $site = require $racine . '/config/routes.php';
 
-        if (!class_exists(BoutiqueExtension::class, false)) {
-            require_once $racine . '/extensions/boutique/src/BoutiqueExtension.php';
-        }
-
-        if (!class_exists(ProdigiExtension::class, false)) {
-            require_once $racine . '/extensions/prodigi/src/ProdigiExtension.php';
-        }
-
         return [
             ...$site,
             ...GalerieExtension::routes(),

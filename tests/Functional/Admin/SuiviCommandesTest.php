@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Service\Prodigi\FakeProdigiClient;
-use App\Service\Prodigi\ProdigiClientInterface;
-use App\Service\Prodigi\ProdigiOrderReader;
+use APress\Prodigi\FakeProdigiClient;
+use APress\Prodigi\ProdigiClientInterface;
+use APress\Prodigi\ProdigiOrderReader;
 use APress\Core\Mail\ArrayMailer;
 use APress\Core\Mail\EmailSender;
 use Tests\Support\AdminTestCase;

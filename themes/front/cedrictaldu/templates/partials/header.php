@@ -31,7 +31,7 @@ $rubriqueCourante = is_int($data['currentCategoryId'] ?? null) ? $data['currentC
 $localeSwitch = is_array($data['localeSwitch'] ?? null) ? $data['localeSwitch'] : [];
 
 // Extension « boutique » (A-Press, lot 3) : sans elle, ni compte ni panier.
-$boutique = ($data['boutique'] ?? true) === true;
+$boutique = ($data['boutique'] ?? false) === true;
 
 // Pastille du panier : fournie par Chrome, lue sans jamais créer de panier.
 $cartCount = is_int($data['cartCount'] ?? null) ? $data['cartCount'] : 0;

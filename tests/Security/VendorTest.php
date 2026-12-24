@@ -43,6 +43,10 @@ final class VendorTest extends TestCase
         $this->assertNotSame([], preg_grep('#^vendor/stripe/#', $suivis), 'stripe/stripe-php doit être commité.');
         // Le cœur A-Press porte le noyau HTTP : sans lui, aucune page ne répond.
         $this->assertNotSame([], preg_grep('#^vendor/a-press/core/src/Kernel\.php$#', $suivis), 'a-press/core doit être commité.');
+        // Les extensions portent le métier : catalogue, vente, impression.
+        foreach (['galerie' => 'Galerie', 'boutique' => 'Boutique', 'prodigi' => 'Prodigi'] as $paquet => $classe) {
+            $this->assertContains("vendor/a-press/$paquet/src/{$classe}Extension.php", $suivis);
+        }
         $this->assertContains('vendor/autoload.php', $suivis);
     }
 

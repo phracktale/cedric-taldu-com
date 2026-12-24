@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Security;
 
-use App\Domain\Exception\InvalidOrderTransition;
-use App\Domain\Order\OrderStatus;
+use APress\Boutique\Domain\Exception\InvalidOrderTransition;
+use APress\Boutique\Domain\Order\OrderStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

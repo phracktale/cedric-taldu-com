@@ -16,9 +16,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class BoutiqueSansPrestataireTest extends TestCase
 {
-    /** Code du prestataire, sorti de la boutique à la seconde livraison du lot. */
-    private const PRESTATAIRE = '#src/Service/Prodigi/|src/Http/Controller/Front/(Prodigi|PrintAsset)#';
-
     private const COLONNES = '/prodigi_(sku|sizing|order_id|status|submitted_at|auto)\b/';
 
     /**
@@ -26,7 +23,7 @@ final class BoutiqueSansPrestataireTest extends TestCase
      */
     public static function dossiers(): iterable
     {
-        foreach (['src', 'templates', 'themes', 'resources', 'extensions/boutique'] as $dossier) {
+        foreach (['src', 'templates', 'themes', 'resources', 'vendor/a-press/boutique'] as $dossier) {
             yield $dossier => [$dossier];
         }
     }
@@ -43,11 +40,7 @@ final class BoutiqueSansPrestataireTest extends TestCase
         foreach ($fichiers as $fichier) {
             /** @var \SplFileInfo $fichier */
             $chemin = str_replace('\\', '/', substr($fichier->getPathname(), strlen($racine) + 1));
-            if (preg_match(self::PRESTATAIRE, $chemin) === 1) {
-                continue;
-            }
-
-            $sql = str_starts_with($chemin, 'src/Repository/') || $chemin === 'src/Domain/Shop/ProcessingMode.php';
+            $sql = preg_match('#^vendor/a-press/boutique/(src/Repository/|migrations/|src/Domain/Shop/ProcessingMode\.php$)#', $chemin) === 1;
             foreach (file($fichier->getPathname()) ?: [] as $n => $ligne) {
                 $lue = $sql ? (string) preg_replace(self::COLONNES, '', $ligne) : $ligne;
                 if (stripos($lue, 'prodigi') !== false) {

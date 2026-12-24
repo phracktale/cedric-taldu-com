@@ -41,49 +41,31 @@ HTTP → public/index.php → Kernel → Router → Middleware → Controller
 │   │   ├── css/themes/cedrictaldu.css # design system issu des maquettes
 │   │   ├── js/                   # modules ES, sans build
 │   │   │   ├── app.js            # point d'entrée
-│   │   │   ├── zoom.js           # zoom/pan sur l'œuvre
-│   │   │   └── cart.js           # ajout panier en fetch, dégradable
+│   │   │   └── zoom.js           # zoom/pan sur l'œuvre
+│   │   ├── apress/               # publié par bin/apress-assets.php : cœur et extensions (panier…)
 │   │   └── fonts/                # Marcellus + Jost auto-hébergées (woff2)
 │   └── media/                    # dérivés d'images publics, générés — jamais uploadés directement
 │
 ├── src/
 │   ├── CLAUDE.md
-│   │                             # Noyau, vues, éditorial, menus, contact, SEO : cœur A-Press (0.25)
-│   │                             # Galeries, séries, œuvres : extension vendor/a-press/galerie
-│   ├── Domain/                   # PUR. Aucune I/O. 100 % testable en unitaire.
-│   │   │                         # Money, Locale, Slug, Translations : cœur A-Press (0.23)
-│   │   ├── Catalog/              # PrintSettings ; œuvres et galeries : a-press/galerie
-│   │   ├── Shop/                 # Cart, CartLine, LineKind, PricingPolicy, StockPolicy
-│   │   ├── Order/                # Order, OrderLine, OrderStatus (machine à états), OrderReference
-│   │   ├── Shipping/             # ShippingZone, ShippingCalculator, WeightBracket
-│   │   └── Editorial/            # TermsPdf ; pages et actus : cœur
-│   │
-│   ├── Repository/               # SEULE couche autorisée à écrire du SQL
-│   │   ├── ProductRepository.php  VariantRepository.php
-│   │   ├── CartRepository.php     OrderRepository.php
-│   │   ├── UserRepository.php     # réglages, redirections, médias : cœur A-Press
-│   │   ├── StripeEventRepository.php      # pages, actus, messages : cœur A-Press
-│   │   ├── RateLimitRepository.php       AuditLogRepository.php
-│   │   └── Contract/             # interfaces, pour doubler en test
-│   │
-│   ├── Http/
-│   │   ├── Controller/Front/     # CartController, CheckoutController, StripeWebhookController
-│   │   └── Controller/Admin/     # AuthController, DashboardController, ProductController,
-│   │                             # OrderController, SettingController
-│   │
-│   ├── Service/                  # I/O, chacun derrière une interface
-│   │   ├── Fulfillment/          # contrat PrintOnDemand (imprimeur à la demande), suivi des envois
-│   │   ├── Prodigi/              # l'imprimeur : seul endroit, avec extensions/prodigi, qui le nomme
-│   │   ├── Payment/              # PaymentGateway (interface), StripeCheckoutGateway, FakeGateway
-│   │   ├── Mail/                 # textes des e-mails ; l'envoi (EmailSender) est dans le cœur A-Press
-│   │   ├── Media/                # ce que le site branche sur la médiathèque du cœur (SiteMediaPanels)
-│   │   │                         # Traitement d'images, anti-spam, adresses : cœur A-Press (0.23)
-│   │   └── Site/                 # SiteHooks : ce que le site déclare au cœur ; ShopSeller : vente des œuvres
+│   │                             # Ce qui est propre à CE site. Le reste vient des paquets
+│   │                             # vendor/a-press/ : core (noyau, vues, éditorial, menus, contact,
+│   │                             # médias, SEO), galerie (œuvres), boutique (panier, commandes,
+│   │                             # paiement, facturation, livraison), prodigi (impression)
+│   ├── Repository/               # NewsletterRepository — SEULE couche autorisée à écrire du SQL
+│   ├── Http/Controller/          # Admin/ : connexion, compte, tableau de bord, apparence,
+│   │                             # abonnés ; Front/ : désinscription
+│   └── Service/
+│       ├── Mail/                 # courriel « mot de passe oublié » ; l'envoi est dans le cœur
+│       ├── Media/                # SiteMediaPanels : ce que le site ajoute à la médiathèque
+│       ├── Newsletter/           # abonnés, jeton de désinscription
+│       ├── Site/                 # SiteHooks : ce que le site déclare au cœur
+│       └── View/                 # AdminChrome, AdminMenu
 │
 ├── templates/
 │   ├── layouts/{admin.php,email.php}
 │   ├── admin/**
-│   └── emails/{order-confirmation,order-shipped,contact-notification,contact-ack}.{fr,en}.php
+│   └── emails/                   # propres au site ; ceux des commandes : a-press/boutique
 │
 ├── themes/front/                 # thèmes du site public (Paramètres › Thèmes)
 │   └── cedrictaldu/              # theme.json + templates/{layouts,front,partials,sections} ; sert aussi de repli

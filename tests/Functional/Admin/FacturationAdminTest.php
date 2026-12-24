@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Admin;
 
-use App\Domain\Order\VatMode;
-use App\Repository\VatRepository;
+use APress\Boutique\Domain\Order\VatMode;
+use APress\Boutique\Repository\VatRepository;
 use DateTimeImmutable;
 use Tests\Support\AdminTestCase;
 use Tests\Support\Factory\OrderFactory;

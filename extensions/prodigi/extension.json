@@ -1,9 +1,0 @@
-{
-    "name": "prodigi",
-    "label": "Prodigi",
-    "description": "Impression à la demande des tirages : devis de port, transmission des commandes payées et suivi des envois.",
-    "version": "1.0.0",
-    "requires": { "core": "^0.25", "extensions": ["boutique"] },
-    "entry": "APress\\Prodigi\\ProdigiExtension",
-    "autoload": { "APress\\Prodigi\\": "src/" }
-}

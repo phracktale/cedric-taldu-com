@@ -23,7 +23,7 @@ $locale = $data['locale'];
 $page = $data['page'];
 /** @var Media|null $cover image de couverture téléversée en back-office */
 $cover = $data['cover'] ?? null;
-$cgvPdf = ($data['termsPdf'] ?? null) instanceof App\Domain\Editorial\TermsPdf ? $data['termsPdf']->path($locale) : null;
+$cgvPdf = ($data['termsPdf'] ?? null) instanceof APress\Boutique\Domain\Order\TermsPdf ? $data['termsPdf']->path($locale) : null;
 ?>
 <?php // Document déposé en back-office (livret…), sinon la version PDF des CGV. ?>
 <?php if ($page->hasAttachment()) : ?>

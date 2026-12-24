@@ -11,8 +11,8 @@
 declare(strict_types=1);
 
 use APress\Core\I18n\Locale;
-use App\Domain\Order\Address;
-use App\Repository\PersistedOrder;
+use APress\Boutique\Domain\Order\Address;
+use APress\Boutique\Repository\PersistedOrder;
 
 /** @var Locale $locale */
 $locale = $data['locale'];

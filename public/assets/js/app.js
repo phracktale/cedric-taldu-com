@@ -15,8 +15,8 @@
 import { initNav } from '../apress/nav.js';
 import { initPrefetch } from '../apress/prefetch.js';
 import { initZoom } from './zoom.js?v=20261029';
-import { initCart } from './cart.js?v=20261029';
-import { initCheckout } from './checkout.js?v=20261029';
+import { initCart } from '../apress/boutique/cart.js';
+import { initCheckout } from '../apress/boutique/checkout.js';
 import { initEtat } from '../apress/etat.js';
 import { initCarte } from '../apress/carte.js';
 import { initSeries } from './series.js?v=20261029';

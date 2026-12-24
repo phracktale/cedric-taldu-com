@@ -19,7 +19,10 @@ interface ArtworkSeller
 {
     /**
      * @param  bool $preview aperçu d'un brouillon : rien n'y est encore en vente
-     * @return array<string, mixed> données ajoutées à la fiche publique
+     * @return array<string, mixed> données ajoutées à la fiche publique. Deux clefs
+     *         facultatives nomment un partiel affiché par la fiche neutre, qui reçoit
+     *         les données de la page : « encartAchat », sous le prix de l'œuvre, et
+     *         « encartOffres », sous ce bloc (tirages)
      */
     public function page(Artwork $artwork, Locale $locale, bool $preview): array;
 

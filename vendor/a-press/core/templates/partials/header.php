@@ -8,6 +8,7 @@
  *
  * @var array<string, mixed>          $data
  * @var APress\Core\I18n\UrlGenerator $url
+ * @var callable                      $partial
  */
 
 declare(strict_types=1);
@@ -41,6 +42,10 @@ $site = ($data['site'] ?? null) instanceof APress\Core\Editorial\SiteIdentity
     <a class="brand" href="<?= attr($url->route('home', ['locale' => $locale->value])) ?>"><?php if ($site->name === '') : ?><?= $t('nav.home') ?><?php else : ?><?= e($site->name) ?><?php endif; ?><small><?= e($site->tagline($locale)) ?></small></a>
 
     <div class="outils-entete">
+    <?php // Outils des extensions (Hooks::addHeaderTool) : le panier, par exemple. ?>
+    <?php foreach (is_array($data['outilsEntete'] ?? null) ? $data['outilsEntete'] : [] as $outil) : ?>
+      <?= $partial($outil, $data) ?>
+    <?php endforeach; ?>
     <?php // Sélecteur de langue : vers l'URL équivalente dans l'autre langue,
           // fournie par le contrôleur (05-i18n §2). Muet si l'équivalent manque. ?>
     <?php if ($localeSwitch !== []) : ?>

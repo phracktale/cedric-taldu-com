@@ -44,7 +44,7 @@ $fichiers = static fn (string $type): array => array_map(
     'titre' => is_string($data['titre'] ?? null) ? $data['titre'] : 'Administration',
     'siteNom' => $siteNom,
     // Le cadre en dernier : ses règles ont le dernier mot sur l'habillage.
-    'feuilles' => [$url->asset('apress/bureau.css'), $url->asset('css/admin.css'), ...$fichiers('.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
+    'feuilles' => [$url->asset('apress/bureau.css'), ...$fichiers('.css'), $url->asset('apress/editeur.css'), $url->asset('apress/cadre.css')],
     'script' => $url->asset('apress/bureau.js'),
     'scripts' => $fichiers('.js'),
     'nonce' => $data['nonce'] ?? '',

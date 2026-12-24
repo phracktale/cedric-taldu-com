@@ -4,15 +4,44 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12d6568a71f42ef80b121ca14af67f4d",
+    "content-hash": "e15c9438579241c5fa8645bf83d6af26",
     "packages": [
         {
+            "name": "a-press/boutique",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../a-press/extensions/boutique",
+                "reference": "814f3c80727b84055bc5b58034d05ede25cfe474"
+            },
+            "require": {
+                "a-press/core": "^0.26",
+                "a-press/galerie": "^1.1",
+                "php": ">=8.2",
+                "stripe/stripe-php": "^21.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "APress\\Boutique\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "A-Press : extension Boutique (panier, paiement, commandes, facturation, livraison)",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        },
+        {
             "name": "a-press/core",
-            "version": "0.25.0",
+            "version": "0.26.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/packages/core",
-                "reference": "5fd329169958f89d829b43180272e359d1853edb"
+                "reference": "caa7e22b33b1f8762db89a76823ef3d1e9203c1a"
             },
             "require": {
                 "ext-dom": "*",
@@ -45,14 +74,14 @@
         },
         {
             "name": "a-press/galerie",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "dist": {
                 "type": "path",
                 "url": "../a-press/extensions/galerie",
-                "reference": "b9028693954f1c3bbeefed802078fa6bbd8024f5"
+                "reference": "db5045294234e02af57aadd8185b028b033293f5"
             },
             "require": {
-                "a-press/core": "^0.25",
+                "a-press/core": "^0.26",
                 "php": ">=8.2"
             },
             "type": "library",
@@ -65,6 +94,34 @@
                 "proprietary"
             ],
             "description": "A-Press : extension Galerie (galeries, series, oeuvres)",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        },
+        {
+            "name": "a-press/prodigi",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../a-press/extensions/prodigi",
+                "reference": "fa5a4d3c34a5296a272721e4e33ab29693eb0d3a"
+            },
+            "require": {
+                "a-press/boutique": "^1.0",
+                "a-press/core": "^0.26",
+                "php": ">=8.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "APress\\Prodigi\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "A-Press : extension Prodigi (impression a la demande des tirages)",
             "transport-options": {
                 "symlink": false,
                 "relative": true

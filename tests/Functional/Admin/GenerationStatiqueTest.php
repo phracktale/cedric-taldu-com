@@ -42,7 +42,8 @@ final class GenerationStatiqueTest extends AdminTestCase
     {
         $this->assertSame(303, $this->postAvecJeton(self::GENERER)->status);
 
-        foreach ([
+        foreach (
+            [
             'fr/index.html',
             'en/index.html',
             'fr/galerie/index.html',
@@ -50,7 +51,8 @@ final class GenerationStatiqueTest extends AdminTestCase
             'fr/oeuvre/pilier/index.html',
             'fr/actus/index.html',
             'fr/actus/vernissage/index.html',
-        ] as $fichier) {
+            ] as $fichier
+        ) {
             $this->assertFileExists($this->dossierStatique() . '/' . $fichier);
         }
 

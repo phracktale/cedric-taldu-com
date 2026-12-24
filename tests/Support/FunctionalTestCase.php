@@ -118,8 +118,8 @@ abstract class FunctionalTestCase extends TestCase
     }
 
     /**
-     * Enregistre un service que le cablage de production ne connait pas — le
-     * controleur d'un test, par exemple.
+     * Remplace un service du cablage de production, extensions comprises, ou en
+     * ajoute un — le controleur d'un test, par exemple.
      *
      * @param callable(Container): object $factory
      */
@@ -234,8 +234,11 @@ abstract class FunctionalTestCase extends TestCase
             // La MEME connexion que les fixtures du test : sans cela, la page ne
             // verrait rien de ce que le test vient d'inserer dans sa transaction.
             $this->container->instance(\PDO::class, $this->pdo);
+            // Extensions démarrées d'abord : un service déjà présent dans le conteneur
+            // l'emporterait sur les leurs et serait journalisé comme un conflit.
+            $this->container->get(\APress\Core\Extension\Hooks::class);
             // Aucun test n'appelle le réseau : le géocodage (BAN) est doublé.
-            $this->container->instance(\App\Service\Shipping\Geocoder::class, $this->geocodeur);
+            $this->container->instance(\APress\Boutique\Service\Shipping\Geocoder::class, $this->geocodeur);
 
             if ($this->routes !== null) {
                 $this->container->instance(\APress\Core\Router::class, new \APress\Core\Router($this->routes));

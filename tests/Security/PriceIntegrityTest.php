@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Security;
 
 use APress\Core\Csrf;
-use App\Service\Payment\FakeGateway;
-use App\Service\Payment\PaymentGateway;
+use APress\Boutique\Service\Payment\FakeGateway;
+use APress\Boutique\Service\Payment\PaymentGateway;
 use Tests\Support\Factory\ArtworkFactory;
 use Tests\Support\Factory\CategoryFactory;
 use Tests\Support\FunctionalTestCase;
