@@ -19,6 +19,7 @@ use APress\Core\Config;
 use APress\Core\Contact\ContactListener;
 use APress\Core\Contact\ContactMailer;
 use APress\Core\Contact\ContactSubjects;
+use APress\Core\Contact\ContactDetails;
 use APress\Core\Contact\SiteContact;
 use APress\Core\Container;
 use APress\Core\Content\HtmlSanitizer;
@@ -298,6 +299,8 @@ final class EditorialServices
             $view->share('blockTypes', static fn (): BlockRegistry => Resolve::get($c, BlockRegistry::class));
             $view->share('homeBlocks', static fn (): HomeBlocks => Resolve::get($c, HomeBlocks::class));
             $view->share('feuillesExtensions', static fn (): array => Resolve::get($c, Hooks::class)->publicStyles());
+            $view->share('scriptsExtensions', static fn (): array => Resolve::get($c, Hooks::class)->publicScripts());
+            $view->share('outilsEntete', static fn (): array => Resolve::get($c, Hooks::class)->headerTools());
             foreach (Resolve::get($c, Hooks::class)->sharedData() as $nom => $valeur) {
                 $view->share($nom, static fn (): mixed => $valeur($c));
             }
@@ -382,7 +385,20 @@ final class EditorialServices
             Resolve::get($c, Chrome::class),
         ));
 
-        $c->set(SiteContact::class, static fn (Container $c): SiteContact => new SiteContact($env, Resolve::get($c, SiteIdentityProvider::class)));
+        $c->set(SiteContact::class, static fn (Container $c): SiteContact => new SiteContact(
+            $env,
+            Resolve::get($c, SiteIdentityProvider::class),
+            static function () use ($c): array {
+                foreach (new Contributions($c, ContactDetails::class) as $details) {
+                    $contact = $details->contactDetails();
+                    if ($contact['name'] !== '' || $contact['email'] !== '') {
+                        return $contact;
+                    }
+                }
+
+                return ['name' => '', 'email' => ''];
+            },
+        ));
         // Courrier sortant, par le client SMTP du cœur (variables MAIL_*).
         $c->set(EmailSender::class, static fn (Container $c): EmailSender => new SiteSender(
             MailerFactory::forSite(

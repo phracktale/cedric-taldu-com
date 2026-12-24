@@ -107,7 +107,14 @@ $media = $medias[$oeuvre->primaryMediaId] ?? null;
       <?php if ($oeuvre->copiesLeft($locale) !== null) : ?>
       <p class="exemplaires"><?= e($oeuvre->copiesLeft($locale)) ?></p>
       <?php endif; ?>
+      <?php // Bouton d'achat de l'extension qui vend (Site\ArtworkSeller). ?>
+      <?php if (is_string($data['encartAchat'] ?? null)) : ?>
+        <?= $partial($data['encartAchat'], $data) ?>
+      <?php endif; ?>
     </section>
+    <?php if (is_string($data['encartOffres'] ?? null)) : ?>
+      <?= $partial($data['encartOffres'], $data) ?>
+    <?php endif; ?>
 
     <?php // « Poser une question » — action tertiaire,
           // Sans JavaScript, lien vers le formulaire de contact

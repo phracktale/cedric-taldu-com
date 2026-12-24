@@ -18,7 +18,7 @@ use APress\Galerie\Domain\Category;
 use APress\Core\Media\Media;
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
-use App\Domain\Shop\ProductKind;
+use APress\Boutique\Domain\Shop\ProductKind;
 
 /** @var Locale $locale */
 $locale = $data['locale'];
@@ -30,7 +30,7 @@ $rubrique = $data['category'];
 $liees = $data['related'];
 /** @var array<int, Media> $medias */
 $medias = $data['medias'];
-/** @var list<App\Domain\Shop\Product> $products */
+/** @var list<APress\Boutique\Domain\Shop\Product> $products */
 $products = is_array($data['products'] ?? null) ? $data['products'] : [];
 /** @var string $cartAddUrl */
 $cartAddUrl = is_string($data['cartAddUrl'] ?? null) ? $data['cartAddUrl'] : '';

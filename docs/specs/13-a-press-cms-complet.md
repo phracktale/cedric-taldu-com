@@ -258,6 +258,24 @@ test, et la boutique vend les originaux avec Prodigi désactivé.
 - **Inchangé.** Les adresses `/webhooks/prodigi/…` et `/impression/…`, les variables
   `PRODIGI_*` et les colonnes `prodigi_*`, qui servent désormais à tout imprimeur.
 
+**Seconde livraison le 2026-12-24** (cœur 0.26.0, galerie 1.1.0, `a-press/boutique` 1.0.0,
+`a-press/prodigi` 1.0.0) :
+
+- **Deux paquets.** Code, écrans, gabarits, libellés, scripts et tests ont quitté le site. Un
+  site neuf vend avec le seul thème neutre : `BoutiqueTest` y joue achat, facture et
+  remboursement, `ProdigiTest` une commande d'impression, prestataires doublés.
+- **Tables.** L'extension livre `0001_boutique.sql`. Ce site adopte ses douze tables sans rien
+  exécuter (`AdoptionDesTablesTest`). Les contraintes `CHECK` ne sont pas comparées.
+- **Newsletter.** Elle reste au site jusqu'au lot A5 : il la prête à la boutique par le contrat
+  `MailingList`. Sans liste, ni le tunnel ni l'espace client ne la proposent.
+- **Clés de production hors production.** Le refus passe par `StartupCheck`, seul contrôle
+  d'extension qui arrête le site au lieu d'être journalisé.
+- **Gardé tel quel.** Les commandes de tout site portent le préfixe `CT-` et le panier le
+  cookie `ct_cart`.
+
+**Reste à constater** : le passage réel en mode test chez Stripe et Prodigi. La préproduction n'a
+pas de clé `PRODIGI_SANDBOX_API_KEY`, ni de tirage publié.
+
 ### Lot A5 — Extension Newsletter
 `feature/extension-newsletter`
 

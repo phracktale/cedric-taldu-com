@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 use APress\Core\I18n\Locale;
 use APress\Core\Money;
-use App\Domain\Shop\CartValuation;
+use APress\Boutique\Domain\Shop\CartValuation;
 
 /** @var Locale $locale */
 $locale = $data['locale'];
@@ -59,7 +59,7 @@ $deliveryTo = $data['deliveryTo'];
 
 $cgvUrl = $url->route('page.terms', ['locale' => $locale->value]);
 // Version PDF des CGV, par langue (réglage shop.terms_pdf), si elle existe.
-$cgvPdf = ($data['termsPdf'] ?? null) instanceof App\Domain\Editorial\TermsPdf ? $data['termsPdf']->path($locale) : null;
+$cgvPdf = ($data['termsPdf'] ?? null) instanceof APress\Boutique\Domain\Order\TermsPdf ? $data['termsPdf']->path($locale) : null;
 $cgvPdfUrl = $cgvPdf === null ? null : $url->asset($cgvPdf);
 
 // Montants affichés, par mode de remise. L'expédition peut être « sur devis »

@@ -21,6 +21,7 @@ use APress\Core\Content\ContentApi;
 use APress\Core\Content\ContentModel;
 use APress\Core\Content\EntryValidator;
 use APress\Core\Content\PreviewToken;
+use APress\Core\CookieFactory;
 use APress\Core\Csrf;
 use APress\Core\Database;
 use APress\Core\Env;
@@ -102,6 +103,12 @@ final class Application
         $c->set(PDO::class, static fn (): PDO => Database::fromEnv($env)->connect());
         $c->set(SessionInterface::class, static fn (): SessionInterface
             => new PhpSession($config->basePath, $config->url !== '' && str_starts_with($config->url, 'https://'), $sitePath . '/storage/sessions'));
+
+        $c->set(CookieFactory::class, static fn (Container $c): CookieFactory => new CookieFactory(
+            $config->basePath,
+            str_starts_with($config->url, 'https://'),
+            self::get($c, ClockInterface::class),
+        ));
 
         // Avant le reste : ce qui suit peut remplacer un service éditorial.
         EditorialServices::register($c, $config, $env, $sitePath);

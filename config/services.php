@@ -15,154 +15,91 @@
 
 declare(strict_types=1);
 
-use APress\Core\ClockInterface;
-use APress\Core\Config;
-use APress\Core\Container;
-use APress\Core\CookieFactory;
-use APress\Core\Extension\ExtensionManager;
-use APress\Core\Extension\Hooks;
-use APress\Core\Csrf;
-use APress\Core\Database;
-use APress\Core\Env;
-use APress\Core\ErrorResponder;
-use APress\Core\FileLogger;
-use APress\Core\Kernel;
-use APress\Core\LoggerInterface;
-use APress\Core\PhpSession;
-use APress\Core\RandomInterface;
-use APress\Core\Request;
-use APress\Core\Router;
-use APress\Core\SecureRandom;
-use APress\Core\SessionInterface;
-use APress\Core\SystemClock;
-use APress\Core\Validator;
-use APress\Core\View\View;
-use APress\Core\Admin\SessionPolicy;
 use App\Http\Controller\Admin\AccountController;
-use App\Http\Controller\Admin\AuthController;
-use App\Http\Controller\Admin\PasswordController;
-use App\Http\Controller\Admin\DashboardController;
 use App\Http\Controller\Admin\AppearanceController;
-use App\Http\Controller\Admin\DeliveryController;
-use App\Http\Controller\Admin\PrintSettingsController;
+use App\Http\Controller\Admin\AuthController;
+use App\Http\Controller\Admin\DashboardController;
 use App\Http\Controller\Admin\LegacyController;
-use APress\Core\Contact\SiteContact;
-use APress\Core\Editorial\SiteIdentityProvider;
-use App\Repository\Admin\ShippingAdminRepository;
-use APress\Core\Site\Contributions;
-use App\Service\Fulfillment\Printers;
-use App\Service\Fulfillment\PrintOnDemand;
-use App\Service\Fulfillment\ShipmentRecorder;
-use App\Service\Fulfillment\TrackingRefresh;
-use App\Service\Prodigi\ProdigiServices;
 use App\Http\Controller\Admin\NewsletterController as AdminNewsletterController;
+use App\Http\Controller\Admin\PasswordController;
 use App\Http\Controller\Front\NewsletterController;
-use App\Http\Controller\Front\AccountController as CustomerAccountController;
-use App\Repository\CustomerLoginRepository;
-use APress\Core\Repository\PasswordResetRepository;
-use App\Service\Account\CustomerLogin;
-use App\Service\Account\CustomerSession;
-use App\Service\Mail\AccountMailer;
-use App\Service\Invoice\InvoiceDownload;
-use App\Service\Invoice\InvoiceRenderer;
-use App\Http\Controller\Admin\BillingController;
-use App\Http\Controller\Admin\OrderController as AdminOrderController;
-use App\Http\Controller\Admin\ProductController as AdminProductController;
-use App\Http\Controller\Front\CartController;
-use App\Http\Controller\Front\CheckoutController;
-use App\Http\Controller\Front\StripeWebhookController;
-use APress\Galerie\Repository\GalleryFigures;
-use App\Repository\Admin\OrderAdminRepository;
-use App\Repository\Admin\ProductAdminRepository;
-use APress\Core\Repository\SettingsAdminRepository;
-use APress\Galerie\Repository\ArtworkRepository;
-use APress\Core\Repository\AuditLogRepository;
 use App\Repository\NewsletterRepository;
-use App\Repository\ProductRepository;
-use APress\Core\Repository\RateLimitRepository;
-use APress\Core\Repository\SettingRepository;
-use APress\Core\Repository\UserRepository;
+use App\Service\Mail\AccountMailer;
+use App\Service\Media\SiteMediaPanels;
+use App\Service\Newsletter\Newsletter;
+use App\Service\Newsletter\UnsubscribeToken;
+use App\Service\Site\NewsletterMailingList;
+use App\Service\Site\NewsletterOptIn;
+use App\Service\Site\SiteHooks;
+use App\Service\View\AdminChrome;
+use APress\Core\Admin\SessionPolicy;
 use APress\Core\Auth\AdminSession;
 use APress\Core\Auth\AuditTrail;
 use APress\Core\Auth\Authenticator;
 use APress\Core\Auth\BackupCodes;
 use APress\Core\Auth\PasswordHasher;
 use APress\Core\Auth\PasswordReset;
+use APress\Core\Auth\RateLimiter;
+use APress\Core\Auth\Throttle;
 use APress\Core\Auth\Totp;
+use APress\Core\ClockInterface;
+use APress\Core\Config;
+use APress\Core\Container;
+use APress\Core\CookieFactory;
+use APress\Core\Csrf;
+use APress\Core\Database;
+use APress\Core\Editorial\HomeSectionForm;
+use APress\Core\Env;
+use APress\Core\ErrorResponder;
+use APress\Core\Extension\ExtensionManager;
+use APress\Core\Extension\Hooks;
+use APress\Core\FileLogger;
+use APress\Core\Front\Chrome;
 use APress\Core\I18n\Translator;
 use APress\Core\I18n\UrlGenerator;
-use App\Repository\FulfillmentRepository;
-use APress\Core\Media\MediaStore;
-use App\Repository\CartRepository;
-use App\Repository\OrderRepository;
-use App\Repository\ShippingRepository;
-use App\Repository\StockRepository;
-use App\Repository\StripeEventRepository;
-use App\Repository\VatRepository;
-use App\Repository\PersistedOrder;
+use APress\Core\Kernel;
+use APress\Core\LoggerInterface;
 use APress\Core\Mail\EmailSender;
-use App\Service\Media\SiteMediaPanels;
-use App\Service\Mail\OrderMailer;
-use App\Service\Payment\CheckoutService;
-use App\Service\Payment\OrderRefund;
-use App\Service\Payment\PaymentEventHandler;
-use App\Service\Payment\ShippingPricer;
-use App\Service\Payment\PaymentGateway;
-use App\Service\Payment\StripeCheckoutGateway;
-use App\Service\Payment\StripeConfig;
-use APress\Core\Auth\RateLimiter;
-use APress\Core\Spam\SpamGuard;
-use APress\Core\Auth\Throttle;
-use APress\Core\Repository\PageAdminRepository;
-use APress\Core\StaticSite\GenerationStore;
-use APress\Core\StaticSite\Invalidator;
-use Stripe\StripeClient;
-use App\Service\View\AdminChrome;
-use App\Domain\Order\SellerIdentity;
-use App\Service\Site\CartContext;
-use App\Service\Site\CartState;
-use App\Service\Site\ShopSeller;
-use App\Service\Site\NewsletterOptIn;
-use App\Service\Site\SiteHooks;
-use APress\Core\Editorial\HomeSectionForm;
+use APress\Core\Media\MediaStore;
 use APress\Core\Navigation\LinkDirectory;
+use APress\Core\PhpSession;
+use APress\Core\RandomInterface;
+use APress\Core\Repository\AuditLogRepository;
+use APress\Core\Repository\PageAdminRepository;
+use APress\Core\Repository\PasswordResetRepository;
+use APress\Core\Repository\RateLimitRepository;
+use APress\Core\Repository\SettingRepository;
+use APress\Core\Repository\SettingsAdminRepository;
+use APress\Core\Repository\UserRepository;
+use APress\Core\Request;
+use APress\Core\Router;
+use APress\Core\SecureRandom;
+use APress\Core\SessionInterface;
 use APress\Core\Site\EditorialRoutes;
 use APress\Core\Site\EditorialServices;
 use APress\Core\Site\ExtensionServices;
 use APress\Core\Site\MediaServices;
+use APress\Core\Site\SitePath;
+use APress\Core\Spam\SpamGuard;
+use APress\Core\StaticSite\GenerationStore;
+use APress\Core\SystemClock;
 use APress\Core\Ui\AdminPages;
-use App\Service\Newsletter\Newsletter;
-use App\Service\Newsletter\UnsubscribeToken;
-use App\Service\Shipping\BanGeocoder;
-use App\Service\Shipping\CarrierRegistry;
-use App\Service\Shipping\ColissimoCarrier;
-use App\Service\Shipping\Geocoder;
-use APress\Core\Front\Chrome;
+use APress\Core\Validator;
+use APress\Core\View\View;
+use APress\Galerie\Repository\GalleryFigures;
 
 return static function (Config $config, Request $request, string $rootPath, ?Env $env = null): Container {
     // La connexion se construit depuis l'environnement, comme le reste. Le
     // parametre permet aux tests de fournir le leur sans toucher au fichier.
     $env ??= Env::load($rootPath . '/.env', array_filter(getenv(), 'is_string'));
 
-    // Resolution AU DEMARRAGE de la configuration Stripe (06-securite §7) :
-    // STRIPE_ENV choisit la paire de cles (test | prod), et l'invariant est
-    // verifie ici, avant qu'une seule requete ne soit servie — une cle live
-    // activee hors production, ou une cle incoherente avec le mode, arrete tout.
-    $stripeConfig = StripeConfig::resolve(
-        $env->getOptional('STRIPE_ENV', StripeConfig::MODE_TEST) ?? StripeConfig::MODE_TEST,
-        $config->env,
-        [
-            'testKey' => $env->getOptional('STRIPE_TEST_SECRET_KEY', '') ?? '',
-            'testWebhook' => $env->getOptional('STRIPE_TEST_WEBHOOK_SECRET', '') ?? '',
-            'liveKey' => $env->getOptional('STRIPE_LIVE_SECRET_KEY', '') ?? '',
-            'liveWebhook' => $env->getOptional('STRIPE_LIVE_WEBHOOK_SECRET', '') ?? '',
-        ],
-    );
-
     $container = new Container();
 
     $container->instance(Config::class, $config);
     $container->instance(Request::class, $request);
+    // Lus par les extensions : variables de .env, dossiers de storage/.
+    $container->instance(Env::class, $env);
+    $container->instance(SitePath::class, new SitePath($rootPath));
 
     $container->set(ClockInterface::class, static fn (): ClockInterface => new SystemClock());
     $container->set(RandomInterface::class, static fn (): RandomInterface => new SecureRandom());
@@ -225,15 +162,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     $container->set(AdminPages::class, static fn (Container $c): AdminPages => $c->get(AdminChrome::class));
 
-    // Panier et vente des œuvres, branchés par l'extension « boutique ».
-    $container->set(CartContext::class, static fn (Container $c): CartContext => new CartContext($c->get(CartState::class)));
-    $container->set(ShopSeller::class, static fn (Container $c): ShopSeller => new ShopSeller(
-        $c->get(ProductRepository::class),
-        $c->get(ProductAdminRepository::class),
-        $c->get(UrlGenerator::class),
-        $c->get(Printers::class),
-    ));
-    $container->set(CartState::class, static fn (Container $c): CartState => new CartState($c->get(CartRepository::class)));
     $container->set(NewsletterOptIn::class, static fn (Container $c): NewsletterOptIn => new NewsletterOptIn($c->get(Newsletter::class)));
 
     $container->set(CookieFactory::class, static fn (Container $c): CookieFactory => new CookieFactory(
@@ -282,38 +210,7 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
     // --- Médiathèque, portée par le cœur ; les extensions la complètent ----
     MediaServices::register($container, $rootPath);
     $container->set(SiteMediaPanels::class, static fn (Container $c): SiteMediaPanels => new SiteMediaPanels(
-        $c->get(SettingRepository::class),
         $c->get(PageAdminRepository::class),
-    ));
-
-    // Impression à la demande : l'imprimeur en service est celui qu'une extension
-    // apporte (contrat PrintOnDemand), ou aucun.
-    $container->set(FulfillmentRepository::class, static fn (Container $c): FulfillmentRepository
-        => new FulfillmentRepository($c->get(PDO::class)));
-    $container->set(Printers::class, static fn (Container $c): Printers
-        => new Printers(new Contributions($c, PrintOnDemand::class)));
-    ProdigiServices::register($container, $config, $env, $rootPath);
-
-    // Port : barème de l'atelier, plus le devis de l'imprimeur pour ses tirages.
-    $container->set(ShippingPricer::class, static fn (Container $c): ShippingPricer => new ShippingPricer(
-        $c->get(ShippingRepository::class),
-        $c->get(Printers::class)->current(),
-    ));
-
-    // Suivi des envois de l'imprimeur : ses rappels et « Actualiser le suivi ».
-    $container->set(ShipmentRecorder::class, static fn (Container $c): ShipmentRecorder => new ShipmentRecorder(
-        $c->get(FulfillmentRepository::class),
-        $c->get(OrderRepository::class),
-        $c->get(OrderMailer::class),
-        $c->get(UrlGenerator::class),
-        $c->get(ClockInterface::class),
-        $c->get(LoggerInterface::class),
-    ));
-    $container->set(TrackingRefresh::class, static fn (Container $c): TrackingRefresh => new TrackingRefresh(
-        $c->get(FulfillmentRepository::class),
-        $c->get(Printers::class),
-        $c->get(ShipmentRecorder::class),
-        $c->get(LoggerInterface::class),
     ));
 
     // --- Authentification --------------------------------------------------
@@ -395,93 +292,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         static fn (): array => $c->get(Hooks::class)->adminAssets(),
     ));
 
-    // --- Paiement ---------------------------------------------------------
-    //
-    // 06-securite §7 : les cles vivent dans .env, et un controle au demarrage
-    // interdit une cle de test en production comme une cle de production hors
-    // production.
-
-    $container->set(PaymentGateway::class, static fn (Container $c): PaymentGateway => new StripeCheckoutGateway(
-        // Clés déjà résolues et validées au démarrage (voir StripeConfig). Sans
-        // clé, on ne bascule PAS silencieusement sur un double : le site
-        // annoncerait des paiements qui n'existent pas. La passerelle de test
-        // n'est câblée que par les tests, explicitement. La clé reste une chaîne :
-        // la passerelle ne construit son StripeClient qu'au premier paiement.
-        $stripeConfig->secretKey,
-        $stripeConfig->webhookSecret,
-    ));
-
-    $container->set(StripeEventRepository::class, static fn (Container $c): StripeEventRepository
-        => new StripeEventRepository($c->get(PDO::class)));
-
-    $container->set(StockRepository::class, static fn (Container $c): StockRepository
-        => new StockRepository($c->get(PDO::class)));
-
-    $container->set(OrderRepository::class, static fn (Container $c): OrderRepository
-        => new OrderRepository($c->get(PDO::class)));
-
-    $container->set(CartRepository::class, static fn (Container $c): CartRepository
-        => new CartRepository($c->get(PDO::class), $c->get(Printers::class)->current() !== null));
-
-    $container->set(ProductRepository::class, static fn (Container $c): ProductRepository
-        => new ProductRepository($c->get(PDO::class), $c->get(Printers::class)->current() !== null));
-
-    $container->set(VatRepository::class, static fn (Container $c): VatRepository
-        => new VatRepository($c->get(PDO::class)));
-
-    $container->set(ShippingRepository::class, static fn (Container $c): ShippingRepository
-        => new ShippingRepository($c->get(PDO::class)));
-
-    // Adresses de l'artiste : celle de Facturation à défaut de variable ARTIST_*.
-    $container->set(SiteContact::class, static fn (Container $c): SiteContact => new SiteContact(
-        $env,
-        $c->get(SiteIdentityProvider::class),
-        static function () use ($c): array {
-            $vendeur = SellerIdentity::fromSetting($c->get(SettingRepository::class)->json(SellerIdentity::SETTING));
-
-            return ['name' => $vendeur->name, 'email' => $vendeur->email];
-        },
-    ));
-
-    $container->set(OrderMailer::class, static fn (Container $c): OrderMailer => new OrderMailer(
-        $c->get(View::class),
-        $c->get(EmailSender::class),
-        $c->get(SiteContact::class)->email(),
-        $c->get(SiteContact::class)->name(),
-    ));
-
-    $container->set(PaymentEventHandler::class, static fn (Container $c): PaymentEventHandler
-        => new PaymentEventHandler(
-            $c->get(PDO::class),
-            $c->get(StripeEventRepository::class),
-            $c->get(OrderRepository::class),
-            $c->get(StockRepository::class),
-            $c->get(LoggerInterface::class),
-            $c->get(OrderMailer::class),
-            // Lien de consultation signe (03-boutique §7) : reference + jeton,
-            // construits cote serveur a partir de la commande.
-            static fn (PersistedOrder $order): string => $c->get(UrlGenerator::class)->absolute(
-                'checkout.confirmation',
-                ['locale' => $order->locale->value, 'reference' => $order->reference],
-            ) . '?t=' . $order->accessToken,
-            $c->get(Printers::class)->current(),
-            $c->get(Invalidator::class),
-        ));
-
-    $container->set(CheckoutService::class, static fn (Container $c): CheckoutService => new CheckoutService(
-        $c->get(PDO::class),
-        $c->get(CartRepository::class),
-        $c->get(OrderRepository::class),
-        $c->get(StockRepository::class),
-        $c->get(VatRepository::class),
-        $c->get(ShippingPricer::class),
-        $c->get(PaymentGateway::class),
-        $c->get(UrlGenerator::class),
-        $c->get(LoggerInterface::class),
-    ));
-
-    // --- Controleurs ------------------------------------------------------
-
     // --- Controleurs d'administration --------------------------------------
 
     $container->set(AuthController::class, static fn (Container $c): AuthController => new AuthController(
@@ -519,15 +329,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $config,
     ));
 
-    $container->set(DeliveryController::class, static fn (Container $c): DeliveryController => new DeliveryController(
-        $c->get(AdminChrome::class),
-        $c->get(SettingRepository::class),
-        $c->get(SettingsAdminRepository::class),
-        $c->get(Geocoder::class),
-        $c->get(CarrierRegistry::class),
-        new ShippingAdminRepository($c->get(PDO::class)),
-    ));
-
     $container->set(AppearanceController::class, static fn (Container $c): AppearanceController => new AppearanceController(
         $c->get(AdminChrome::class),
         $c->get(SettingRepository::class),
@@ -537,35 +338,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(MediaStore::class),
     ));
 
-    $container->set(CheckoutController::class, static fn (Container $c): CheckoutController => new CheckoutController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
-        $c->get(CartRepository::class),
-        $c->get(OrderRepository::class),
-        $c->get(CheckoutService::class),
-        $c->get(UrlGenerator::class),
-        $c->get(LoggerInterface::class),
-        $c->get(ShippingPricer::class),
-        $c->get(Geocoder::class),
-        $c->get(SettingRepository::class),
-        $c->get(CarrierRegistry::class),
-        $c->get(Newsletter::class),
-        $c->get(ArtworkRepository::class),
-    ));
-
-    // Géocodage de la remise en main propre (Base Adresse Nationale, côté serveur).
-    $container->set(Geocoder::class, static fn (): Geocoder => new BanGeocoder());
-
-    // Transporteurs branchés (revue du 2026-09-24). Colissimo d'abord ; son API
-    // reste désactivée tant que le contrat et son mot de passe manquent.
-    // Le module choisi en back-office (réglage shipping.carrier) passe en tête.
-    $container->set(CarrierRegistry::class, static fn (Container $c): CarrierRegistry => CarrierRegistry::preferring([
-        new ColissimoCarrier(
-            $env->getOptional('COLISSIMO_CONTRACT_NUMBER', '') ?? '',
-            $env->getOptional('COLISSIMO_PASSWORD', '') ?? '',
-        ),
-    ], $c->get(SettingRepository::class)->json('shipping')['carrier'] ?? null));
-
     // Newsletter (revue du 2026-09-24) : abonnés, jeton de désinscription signé.
     $container->set(NewsletterRepository::class, static fn (Container $c): NewsletterRepository
         => new NewsletterRepository($c->get(PDO::class)));
@@ -574,15 +346,10 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(Translator::class),
         $c->get(ClockInterface::class),
     ));
+    $container->set(NewsletterMailingList::class, static fn (Container $c): NewsletterMailingList
+        => new NewsletterMailingList($c->get(Newsletter::class), $c->get(NewsletterRepository::class)));
     $container->set(UnsubscribeToken::class, static fn (): UnsubscribeToken
         => new UnsubscribeToken($config->securityPepper));
-    // Espace client par lien e-mail (revue du 2026-09-24).
-    $container->set(CustomerLoginRepository::class, static fn (Container $c): CustomerLoginRepository
-        => new CustomerLoginRepository($c->get(PDO::class)));
-    $container->set(CustomerLogin::class, static fn (Container $c): CustomerLogin => new CustomerLogin(
-        $c->get(CustomerLoginRepository::class),
-        $c->get(ClockInterface::class),
-    ));
     // Mot de passe oublié de l'administration (2026-10-19).
     $container->set(PasswordResetRepository::class, static fn (Container $c): PasswordResetRepository
         => new PasswordResetRepository($c->get(PDO::class)));
@@ -590,42 +357,9 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
         $c->get(PasswordResetRepository::class),
         $c->get(ClockInterface::class),
     ));
-    $container->set(CustomerSession::class, static fn (Container $c): CustomerSession => new CustomerSession(
-        $c->get(SessionInterface::class),
-        $c->get(Csrf::class),
-    ));
     $container->set(AccountMailer::class, static fn (Container $c): AccountMailer => new AccountMailer(
         $c->get(View::class),
         $c->get(EmailSender::class),
-        $c->get(SiteContact::class)->email(),
-    ));
-    // Factures PDF (revue du 2026-09-24).
-    $container->set(InvoiceDownload::class, static fn (Container $c): InvoiceDownload => new InvoiceDownload(
-        new InvoiceRenderer(),
-        $c->get(SettingRepository::class),
-        $c->get(SiteContact::class)->name(),
-        $c->get(SiteContact::class)->email(),
-    ));
-    $container->set(BillingController::class, static fn (Container $c): BillingController => new BillingController(
-        $c->get(AdminChrome::class),
-        $c->get(SettingsAdminRepository::class),
-        $c->get(InvoiceDownload::class),
-        $c->get(VatRepository::class),
-    ));
-
-    $container->set(CustomerAccountController::class, static fn (Container $c): CustomerAccountController => new CustomerAccountController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
-        $c->get(CustomerSession::class),
-        $c->get(CustomerLogin::class),
-        $c->get(OrderRepository::class),
-        $c->get(NewsletterRepository::class),
-        $c->get(Newsletter::class),
-        $c->get(AccountMailer::class),
-        $c->get(Throttle::class),
-        $c->get(UrlGenerator::class),
-        $c->get(LoggerInterface::class),
-        $c->get(InvoiceDownload::class),
     ));
 
     $container->set(NewsletterController::class, static fn (Container $c): NewsletterController
@@ -644,55 +378,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
             $c->get(UrlGenerator::class),
         ));
 
-    $container->set(CartController::class, static fn (Container $c): CartController => new CartController(
-        $c->get(View::class),
-        $c->get(Chrome::class),
-        $c->get(CartRepository::class),
-        $c->get(CookieFactory::class),
-        $c->get(UrlGenerator::class),
-    ));
-
-    $container->set(OrderAdminRepository::class, static fn (Container $c): OrderAdminRepository
-        => new OrderAdminRepository($c->get(PDO::class)));
-
-    $container->set(ProductAdminRepository::class, static fn (Container $c): ProductAdminRepository
-        => new ProductAdminRepository($c->get(PDO::class)));
-
-    $container->set(AdminProductController::class, static fn (Container $c): AdminProductController
-        => new AdminProductController(
-            $c->get(AdminChrome::class),
-            $c->get(ProductAdminRepository::class),
-            $c->get(Printers::class),
-        ));
-
-    $container->set(AdminOrderController::class, static fn (Container $c): AdminOrderController
-        => new AdminOrderController(
-            $c->get(AdminChrome::class),
-            $c->get(OrderAdminRepository::class),
-            $c->get(OrderRepository::class),
-            $c->get(OrderMailer::class),
-            $c->get(UrlGenerator::class),
-            $c->get(FulfillmentRepository::class),
-            $c->get(Printers::class),
-            $c->get(CarrierRegistry::class),
-            $c->get(InvoiceDownload::class),
-            $c->get(TrackingRefresh::class),
-            new OrderRefund(
-                $c->get(PaymentGateway::class),
-                $c->get(PaymentEventHandler::class),
-                $c->get(LoggerInterface::class),
-            ),
-        ));
-
-    $container->set(
-        StripeWebhookController::class,
-        static fn (Container $c): StripeWebhookController => new StripeWebhookController(
-            $c->get(PaymentGateway::class),
-            $c->get(PaymentEventHandler::class),
-            $c->get(LoggerInterface::class),
-        )
-    );
-
     $container->set(DashboardController::class, static fn (Container $c): DashboardController => new DashboardController(
         $c->get(AdminChrome::class),
         // Les tables du catalogue existent ici même si l'extension est désactivée.
@@ -704,11 +389,6 @@ return static function (Config $config, Request $request, string $rootPath, ?Env
 
     $container->set(LegacyController::class, static fn (Container $c): LegacyController => new LegacyController(
         $c->get(PageAdminRepository::class),
-    ));
-    $container->set(PrintSettingsController::class, static fn (Container $c): PrintSettingsController => new PrintSettingsController(
-        $c->get(AdminChrome::class),
-        $c->get(SettingRepository::class),
-        $c->get(SettingsAdminRepository::class),
     ));
 
     $container->set(Kernel::class, static fn (Container $c): Kernel => new Kernel(

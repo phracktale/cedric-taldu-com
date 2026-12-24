@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 use APress\Core\I18n\Locale;
-use App\Domain\Shop\Product;
+use APress\Boutique\Domain\Shop\Product;
 
 /** @var Product $product */
 $product = $data['product'];

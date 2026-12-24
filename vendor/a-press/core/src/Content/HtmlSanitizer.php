@@ -53,8 +53,8 @@ final class HtmlSanitizer
     /**
      * Balises dont le CONTENU disparait avec elles.
      *
-     * Ailleurs on conserve le texte — retirer « <span>Amiens</span> » ne doit
-     * pas faire disparaitre « Amiens ». Mais conserver le texte d'un <script>
+     * Ailleurs on conserve le texte — retirer « <span>Paris</span> » ne doit
+     * pas faire disparaitre « Paris ». Mais conserver le texte d'un <script>
      * afficherait le code de l'attaque au milieu de la page.
      */
     private const DROP_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'noscript'];

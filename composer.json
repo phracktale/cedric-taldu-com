@@ -13,20 +13,31 @@
             "type": "path",
             "url": "../a-press/extensions/galerie",
             "options": { "symlink": false }
+        },
+        {
+            "type": "path",
+            "url": "../a-press/extensions/boutique",
+            "options": { "symlink": false }
+        },
+        {
+            "type": "path",
+            "url": "../a-press/extensions/prodigi",
+            "options": { "symlink": false }
         }
     ],
     "require": {
         "php": ">=8.2",
-        "a-press/core": "^0.25",
-        "a-press/galerie": "^1.0",
+        "a-press/boutique": "^1.0",
+        "a-press/core": "^0.26",
+        "a-press/galerie": "^1.1",
+        "a-press/prodigi": "^1.0",
         "ext-fileinfo": "*",
         "ext-gd": "*",
         "ext-intl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",
-        "ext-pdo_mysql": "*",
-        "stripe/stripe-php": "^21.0"
+        "ext-pdo_mysql": "*"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",

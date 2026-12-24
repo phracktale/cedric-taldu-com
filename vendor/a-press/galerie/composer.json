@@ -3,10 +3,10 @@
     "description": "A-Press : extension Galerie (galeries, series, oeuvres)",
     "type": "library",
     "license": "proprietary",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "require": {
         "php": ">=8.2",
-        "a-press/core": "^0.25"
+        "a-press/core": "^0.26"
     },
     "autoload": {
         "psr-4": {

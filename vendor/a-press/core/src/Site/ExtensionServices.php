@@ -10,6 +10,7 @@ use APress\Core\CoreMigrations;
 use APress\Core\Extension\ExtensionManager;
 use APress\Core\Extension\Hooks;
 use APress\Core\Extension\Manifest;
+use APress\Core\Extension\StartupCheck;
 use APress\Core\LoggerInterface;
 use APress\Core\LogLevel;
 use APress\Core\Migrator;
@@ -55,6 +56,9 @@ final class ExtensionServices
     /**
      * Démarre les extensions actives. Un service d'extension ne remplace jamais
      * un service déjà déclaré : la collision est journalisée, l'entrée ignorée.
+     *
+     * Les contrôles de démarrage passent en dernier, et leur refus remonte : c'est
+     * le seul cas où une extension arrête le site (voir StartupCheck).
      */
     public static function boot(Container $c, Hooks $hooks): Hooks
     {
@@ -67,6 +71,12 @@ final class ExtensionServices
                 continue;
             }
             $c->set($id, $factory);
+        }
+
+        foreach ($hooks->contributors(StartupCheck::class) as $id) {
+            $check = $c->get($id);
+            assert($check instanceof StartupCheck);
+            $check->check();
         }
 
         return $hooks;

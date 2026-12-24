@@ -1,0 +1,17 @@
+{
+    "name": "a-press/prodigi",
+    "description": "A-Press : extension Prodigi (impression a la demande des tirages)",
+    "type": "library",
+    "license": "proprietary",
+    "version": "1.0.0",
+    "require": {
+        "php": ">=8.2",
+        "a-press/core": "^0.26",
+        "a-press/boutique": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "APress\\Prodigi\\": "src/"
+        }
+    }
+}

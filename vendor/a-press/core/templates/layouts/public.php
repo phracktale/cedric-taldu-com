@@ -81,6 +81,9 @@ $site = ($data['site'] ?? null) instanceof APress\Core\Editorial\SiteIdentity
 <style nonce="<?= attr($nonce) ?>"><?= e($data['themeCss']) ?></style>
 <?php endif; ?>
 <script type="module" src="<?= attr($url->asset('apress/site.js')) ?>" nonce="<?= attr($nonce) ?>" defer></script>
+<?php foreach (is_array($data['scriptsExtensions'] ?? null) ? $data['scriptsExtensions'] : [] as $script) : ?>
+<script type="module" src="<?= attr($url->asset('apress/' . $script)) ?>" nonce="<?= attr($nonce) ?>"></script>
+<?php endforeach; ?>
 <?php // Mesure d'audience Matomo, sans cookie (revue du 2026-09-24) : seulement si configurée. ?>
 <?php if (($data['matomo'] ?? null) instanceof APress\Core\Analytics\MatomoConfig) : ?>
 <script type="module" src="<?= attr($url->asset('apress/analytics.js')) ?>" nonce="<?= attr($nonce) ?>" data-matomo-url="<?= attr($data['matomo']->url) ?>" data-matomo-site="<?= attr($data['matomo']->siteId) ?>"></script>

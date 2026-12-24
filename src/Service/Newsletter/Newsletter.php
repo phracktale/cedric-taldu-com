@@ -19,8 +19,6 @@ use APress\Core\I18n\Translator;
 final class Newsletter
 {
     public const SOURCE_CONTACT = 'contact';
-    public const SOURCE_CHECKOUT = 'checkout';
-    public const SOURCE_ACCOUNT = 'account';
 
     public function __construct(
         private readonly NewsletterRepository $subscribers,
